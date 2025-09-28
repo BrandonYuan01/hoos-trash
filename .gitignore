@@ -1,1 +1,31 @@
+# Flutter and Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+build/
+generated/
+
+# IntelliJ and VSCode
+.idea/
+.vscode/
+*.iml
+
+# Android
+android/app/release/
+android/local.properties
+android/key.properties
+
+# iOS
+ios/Flutter/Flutter.podspec
+ios/Pods/
+ios/Runner/GeneratedPluginRegistrant.*
+
+# Firebase Config
 **/google-services.json
+**/GoogleService-Info.plist
+
+# Godot export cache
+export.cfg
+export_presets.cfg
