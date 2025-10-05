@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:hoostrash/screens/global_leaderboard.dart';
 import 'package:hoostrash/screens/friends_leaderboard.dart';
 import 'firebase_options.dart';
+import 'package:hoostrash/screens/input_trash.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,9 +27,10 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      //home: const LoginScreen(),
-      home: const FriendsLeaderboardScreen(),
+      home: const LoginScreen(),
+      //home: const FriendsLeaderboardScreen(),
       //home: const GlobalLeaderboardScreen()
+      //home: const LogTrashScreen(),
     );
   }
 }
