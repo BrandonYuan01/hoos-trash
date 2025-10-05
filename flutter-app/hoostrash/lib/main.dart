@@ -26,9 +26,9 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const LoginScreen(),
-      //home: const FriendsLeaderboardScreen(),
-      // to test home: const GlobalLeaderboardScreen()
+      //home: const LoginScreen(),
+      home: const FriendsLeaderboardScreen(),
+      //home: const GlobalLeaderboardScreen()
     );
   }
 }

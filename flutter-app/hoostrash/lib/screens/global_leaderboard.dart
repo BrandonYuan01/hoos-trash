@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'friends_leaderboard.dart';
 
 class GlobalLeaderboardScreen extends StatelessWidget {
   const GlobalLeaderboardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    //stand in data
     final List<Map<String, dynamic>> globalLeaders = [
       {'name': 'abcde', 'xp': 200},
       {'name': 'fghil', 'xp': 190},
@@ -26,30 +26,58 @@ class GlobalLeaderboardScreen extends StatelessWidget {
       ),
       body: Column(
         children: [
-          // Header
+          // Header with toggle button
           Container(
             color: const Color(0xFFAAD293),
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: const Text(
-              'Leaderboard',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-              textAlign: TextAlign.center,
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Leaderboard',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                // 👥 Switch to Friends
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blueGrey.shade400,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  ),
+                  onPressed: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const FriendsLeaderboardScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.people, color: Colors.white, size: 18),
+                  label: const Text(
+                    'Friends',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ),
+              ],
             ),
           ),
 
-          // Daily + total stats
           const SizedBox(height: 10),
           const Text(
             '59 pieces picked up today!\n563 in total!',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 16, color: Colors.black87),
           ),
-
           const SizedBox(height: 12),
 
           // Leaderboard list
@@ -72,23 +100,13 @@ class GlobalLeaderboardScreen extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final item = globalLeaders[index];
                     final rank = index + 1;
-
                     return ListTile(
-                      leading: Text(
-                        '$rank',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                        ),
-                      ),
-                      title: Text(
-                        item['name'],
-                        style: const TextStyle(color: Colors.black),
-                      ),
-                      trailing: Text(
-                        '${item['xp']}xp',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
+                      leading: Text('$rank',
+                          style: const TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 18)),
+                      title: Text(item['name']),
+                      trailing: Text('${item['xp']}xp',
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
                     );
                   },
                 ),
@@ -97,19 +115,13 @@ class GlobalLeaderboardScreen extends StatelessWidget {
           ),
 
           const SizedBox(height: 10),
-
-          // Footer text
           const Text(
             "You're 10th in the global leaderboard",
-            style: TextStyle(
-              color: Colors.black87,
-              fontSize: 15,
-            ),
+            style: TextStyle(fontSize: 15, color: Colors.black87),
           ),
-
           const SizedBox(height: 10),
 
-          // Bottom nav bar (static)
+          // Bottom nav icons
           Container(
             color: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 8),
