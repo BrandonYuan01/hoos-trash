@@ -10,10 +10,15 @@ import 'package:hoostrash/screens/input_trash.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );  
-runApp(const MyApp());
+  //await Firebase.initializeApp(
+  //  options: DefaultFirebaseOptions.currentPlatform,
+  //);
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    print('Firebase already initialized: $e');
+  }
+  runApp(MyApp());
 }
 
 class MyApp extends StatelessWidget {
