@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'tab1.dart';
+import 'leaderboard_screen.dart';
+import 'map_screen.dart';
 import 'tab2.dart';
-import 'tab3.dart';
 import 'profile_tab.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -15,9 +15,9 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
   final List<Widget> _pages = const [
-    Tab1(),
-    Tab2(),
-    Tab3(),
+    MapScreen(),
+    LeaderboardScreen(),
+    PetScreen(),
     ProfileTab(),
   ];
 
@@ -33,9 +33,9 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedIndex: _selectedIndex,
         onDestinationSelected: _onItemTapped,
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home), label: '1'),
-          NavigationDestination(icon: Icon(Icons.explore), label: '2'),
-          NavigationDestination(icon: Icon(Icons.notifications), label: '3'),
+          NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+          NavigationDestination(icon: Icon(Icons.leaderboard), label: 'Leaderboard'),
+          NavigationDestination(icon: Icon(Icons.pets), label: 'Pet'),
           NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
         ],
       ),
