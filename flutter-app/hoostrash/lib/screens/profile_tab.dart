@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../auth_service.dart';
+import 'edit_profile_tab.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
@@ -12,21 +14,48 @@ class ProfileTab extends StatefulWidget {
 class _ProfileTabState extends State<ProfileTab> {
   User? _user;
   final _authService = AuthService();
+  Map<String, dynamic>? _profileData;
+  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
     _user = FirebaseAuth.instance.currentUser;
+    if (_user != null) _loadProfileData();
   }
 
   Future<void> _handleSignIn() async {
     final user = await _authService.signInWithGoogle();
-    if (user != null) setState(() => _user = user);
+    if (user != null) {
+      setState(() => _user = user);
+      await _loadProfileData();
+    }
+    ;
   }
 
   Future<void> _handleSignOut() async {
     await _authService.signOut();
     setState(() => _user = null);
+  }
+
+  Future<void> _loadProfileData() async {
+    if (_user == null) return;
+    setState(() => _isLoading = true);
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(_user!.uid)
+          .get();
+      if (doc.exists) {
+        setState(() => _profileData = doc.data());
+      } else {
+        setState(() => _profileData = {});
+      }
+    } catch (e) {
+      debugPrint("Error loading profile: $e");
+    } finally {
+      setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -42,15 +71,21 @@ class _ProfileTabState extends State<ProfileTab> {
         ),
         centerTitle: true,
       ),
-      body: Container(
-        alignment: Alignment.center,
-        child: _user == null
-            ? ElevatedButton.icon(
+      body: _user == null
+          ? Center(
+              child: ElevatedButton.icon(
                 onPressed: _handleSignIn,
                 icon: const Icon(Icons.login),
                 label: const Text("Sign in with Google"),
-              )
-            : SingleChildScrollView(
+              ),
+            )
+          // main content
+          : _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: _loadProfileData,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 child: Padding(
                   padding: const EdgeInsets.all(20.0),
                   child: Column(
@@ -60,22 +95,34 @@ class _ProfileTabState extends State<ProfileTab> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          // pfp
+                          // profile picture
                           CircleAvatar(
-                            backgroundImage: _user?.photoURL != null
-                                ? NetworkImage(_user!.photoURL!)
+                            backgroundImage:
+                                (_profileData?['photoUrl'] ??
+                                        _user?.photoURL) !=
+                                    null
+                                ? NetworkImage(
+                                    _profileData?['photoUrl'] ??
+                                        _user!.photoURL!,
+                                  )
                                 : null,
                             radius: 40,
-                            child: _user?.photoURL == null
+                            child:
+                                (_profileData?['photoUrl'] ??
+                                        _user?.photoURL) ==
+                                    null
                                 ? const Icon(Icons.person, size: 40)
                                 : null,
                           ),
+
                           // username + member since
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _user!.displayName ?? "unique_username",
+                                _profileData?['name'] ??
+                                    _user!.displayName ??
+                                    "unique_username",
                                 style: const TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,
@@ -90,39 +137,51 @@ class _ProfileTabState extends State<ProfileTab> {
                               ),
                             ],
                           ),
+
                           // edit profile button
                           ElevatedButton(
-                            onPressed: () {},
+                            onPressed: () async {
+                              await Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const EditProfilePage(),
+                                ),
+                              );
+                              await _loadProfileData(); // refresh after editing
+                            },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.blue[200],
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
+                              backgroundColor: Color.fromARGB(255, 45, 61, 104),
+                              foregroundColor: Colors.white,
                             ),
-                            child: const Text("Edit profile"),
+                            child: const Text("Edit Profile"),
                           ),
                         ],
                       ),
 
-                      // bio
-                      const Text(
-                        "Bio. This is space for a bio.",
-                        textAlign: TextAlign.left,
-                        style: TextStyle(color: Colors.black54),
+                      const SizedBox(height: 20),
+
+                      // Bio section
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          _profileData?['bio'] ??
+                              "Add a bio to tell others about yourself.",
+                          textAlign: TextAlign.left,
+                          style: const TextStyle(color: Colors.black54),
+                        ),
                       ),
+
                       const SizedBox(height: 40),
 
-                      // Stats section
+                      // Stats section (placeholder)
                       Column(
                         children: [
-                          // points
                           _buildStatCard(
                             icon: Icons.tag,
                             number: 50,
                             label: "points",
                             color: Colors.blue[50]!,
                           ),
-                          // badges
                           const SizedBox(height: 16),
                           _buildStatCard(
                             icon: Icons.star_border,
@@ -132,9 +191,10 @@ class _ProfileTabState extends State<ProfileTab> {
                           ),
                         ],
                       ),
+
                       const SizedBox(height: 30),
 
-                      // signout button
+                      // Sign out button
                       ElevatedButton(
                         onPressed: _handleSignOut,
                         style: ElevatedButton.styleFrom(
@@ -149,7 +209,7 @@ class _ProfileTabState extends State<ProfileTab> {
                   ),
                 ),
               ),
-      ),
+            ),
     );
   }
 }

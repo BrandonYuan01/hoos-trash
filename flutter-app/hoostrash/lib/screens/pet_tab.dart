@@ -7,6 +7,7 @@ class PetScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeGreen = const Color(0xFFAAD293);
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: themeGreen,
         centerTitle: true,
@@ -20,6 +21,24 @@ class PetScreen extends StatelessWidget {
       body: Column(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
+          const SizedBox(height: 20),
+
+          // message
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: Text(
+              "Get more points to make your pet evolve!",
+              style: TextStyle(
+                color: Color.fromARGB(255, 30, 41, 70),
+                fontSize: 27,
+                fontWeight: FontWeight.w500,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+
+          const SizedBox(height: 30),
+
           // xp bar
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 40),
@@ -64,24 +83,12 @@ class PetScreen extends StatelessWidget {
           ),
           const SizedBox(height: 45),
 
-          // message
-          const Text(
-            "Get more points to make your pet evolve!",
-            style: TextStyle(
-              color: Color.fromARGB(255, 30, 41, 70),
-              fontSize: 25,
-              fontWeight: FontWeight.w500,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 40),
-
           // pet image
           Center(
             child: Image.asset(
               'assets/img/pet.png',
               height: 250,
-              color: Color.fromARGB(255, 254, 247, 255),
+              color: Colors.white,
               colorBlendMode: BlendMode.multiply,
             ),
           ),
