@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'profile_picture_tab.dart';
+import 'profile_picture_component.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});

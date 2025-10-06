@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../auth_service.dart';
-import 'edit_profile_tab.dart';
+import '../../auth_service.dart';
+import 'edit_profile_component.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ProfileTab extends StatefulWidget {

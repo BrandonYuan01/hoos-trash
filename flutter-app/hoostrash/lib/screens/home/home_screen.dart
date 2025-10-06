@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'leaderboard_screen.dart';
+import '../leaderboard/leaderboard_screen.dart';
 import 'map_screen.dart';
-import 'pet_tab.dart';
-import 'profile_tab.dart';
+import '../pet/pet_screen.dart';
+import '../profile/profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

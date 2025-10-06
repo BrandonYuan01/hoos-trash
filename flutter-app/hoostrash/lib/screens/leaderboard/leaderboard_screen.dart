@@ -41,68 +41,72 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF9F9F9),
       appBar: AppBar(
-        title: const Text('Social', style: TextStyle(color: Colors.grey)),
+        title: const Text(
+          'Leaderboard',
+          style: TextStyle(
+            color: Colors.black87,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
       ),
       body: Column(
         children: [
-          // Header and toggle
+          // 🟩 Green header (summary + toggle buttons)
           Container(
+            width: double.infinity,
             color: const Color(0xFFAAD293),
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Expanded(
-                  child: Text(
-                    'Leaderboard',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+                // Toggle buttons aligned top-right
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      summaryText,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Colors.black87,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    children: [
-                      _iconToggleButton(
-                        icon: Icons.public, // 🌍
-                        isActive: showGlobal,
-                        onPressed: () {
-                          setState(() => showGlobal = true);
-                        },
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
                       ),
-                      _iconToggleButton(
-                        icon: Icons.people, // 👥
-                        isActive: !showGlobal,
-                        onPressed: () {
-                          setState(() => showGlobal = false);
-                        },
+                      child: Row(
+                        children: [
+                          _iconToggleButton(
+                            icon: Icons.public, // 🌍
+                            isActive: showGlobal,
+                            onPressed: () {
+                              setState(() => showGlobal = true);
+                            },
+                          ),
+                          _iconToggleButton(
+                            icon: Icons.people, // 👥
+                            isActive: !showGlobal,
+                            onPressed: () {
+                              setState(() => showGlobal = false);
+                            },
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
 
-          const SizedBox(height: 10),
-          Text(
-            summaryText,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 16, color: Colors.black87),
-          ),
           const SizedBox(height: 12),
 
-          // Leaderboard list
+          // 🧾 Leaderboard list
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -125,9 +129,13 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     final isYou =
                         item['name'].toString().toLowerCase() == 'you';
                     return ListTile(
-                      leading: Text('$rank',
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 18)),
+                      leading: Text(
+                        '$rank',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                        ),
+                      ),
                       title: Text(
                         item['name'],
                         style: TextStyle(
@@ -154,7 +162,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           ),
           const SizedBox(height: 10),
 
-          // Bottom navigation
+          // 🔘 Bottom navigation
           Container(
             color: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -172,7 +180,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     );
   }
 
-  // 🔘 Icon toggle buttons
+  // 🌍 / 👥 Icon toggle buttons
   Widget _iconToggleButton({
     required IconData icon,
     required bool isActive,
