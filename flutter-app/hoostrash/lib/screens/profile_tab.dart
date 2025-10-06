@@ -43,6 +43,7 @@ class _ProfileTabState extends State<ProfileTab> {
         centerTitle: true,
       ),
       body: Container(
+        alignment: Alignment.center,
         child: _user == null
             ? ElevatedButton.icon(
                 onPressed: _handleSignIn,
@@ -53,12 +54,13 @@ class _ProfileTabState extends State<ProfileTab> {
                 child: Padding(
                   padding: const EdgeInsets.all(20.0),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       // Profile section
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
+                          // pfp
                           CircleAvatar(
                             backgroundImage: _user?.photoURL != null
                                 ? NetworkImage(_user!.photoURL!)
@@ -68,10 +70,10 @@ class _ProfileTabState extends State<ProfileTab> {
                                 ? const Icon(Icons.person, size: 40)
                                 : null,
                           ),
+                          // username + member since
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const SizedBox(height: 8),
                               Text(
                                 _user!.displayName ?? "unique_username",
                                 style: const TextStyle(
@@ -86,15 +88,9 @@ class _ProfileTabState extends State<ProfileTab> {
                                   color: Colors.black54,
                                 ),
                               ),
-                              const SizedBox(height: 6),
-                              const Text(
-                                "Bio",
-                                style: TextStyle(color: Colors.black54),
-                              ),
-                              const SizedBox(height: 10),
                             ],
                           ),
-
+                          // edit profile button
                           ElevatedButton(
                             onPressed: () {},
                             style: ElevatedButton.styleFrom(
@@ -107,7 +103,14 @@ class _ProfileTabState extends State<ProfileTab> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 30),
+
+                      // bio
+                      const Text(
+                        "Bio. This is space for a bio.",
+                        textAlign: TextAlign.left,
+                        style: TextStyle(color: Colors.black54),
+                      ),
+                      const SizedBox(height: 40),
 
                       // Stats section
                       Column(
@@ -130,6 +133,7 @@ class _ProfileTabState extends State<ProfileTab> {
                         ],
                       ),
                       const SizedBox(height: 30),
+
                       // signout button
                       ElevatedButton(
                         onPressed: _handleSignOut,
@@ -145,25 +149,6 @@ class _ProfileTabState extends State<ProfileTab> {
                   ),
                 ),
               ),
-        /*
-            : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircleAvatar(
-                    backgroundImage: NetworkImage(_user!.photoURL ?? ""),
-                    radius: 40,
-                  ),
-                  const SizedBox(height: 15),
-                  Text("Hello, ${_user!.displayName}"),
-                  Text(_user!.email ?? ""),
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: _handleSignOut,
-                    child: const Text("Sign Out"),
-                  ),
-                ],
-              ),
-              */
       ),
     );
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'leaderboard_screen.dart';
 import 'map_screen.dart';
-import 'tab2.dart';
+import 'pet_tab.dart';
 import 'profile_tab.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -34,7 +34,10 @@ class _HomeScreenState extends State<HomeScreen> {
         onDestinationSelected: _onItemTapped,
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.leaderboard), label: 'Leaderboard'),
+          NavigationDestination(
+            icon: Icon(Icons.leaderboard),
+            label: 'Leaderboard',
+          ),
           NavigationDestination(icon: Icon(Icons.pets), label: 'Pet'),
           NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
         ],
