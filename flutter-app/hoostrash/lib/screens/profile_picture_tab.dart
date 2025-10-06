@@ -13,6 +13,8 @@ class ProfilePicturePage extends StatelessWidget {
         backgroundColor: const Color(0xFFAAD293),
         elevation: 0,
         centerTitle: true,
+
+        // close pfp edit
         leading: TextButton(
           onPressed: () => Navigator.pop(context),
           style: TextButton.styleFrom(
@@ -24,6 +26,8 @@ class ProfilePicturePage extends StatelessWidget {
           'Profile Picture',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
+
+        // close pfp edit
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -45,6 +49,8 @@ class ProfilePicturePage extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 20),
+
+            // pfp options (**needs work!!**)
             Expanded(
               child: GridView.builder(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(

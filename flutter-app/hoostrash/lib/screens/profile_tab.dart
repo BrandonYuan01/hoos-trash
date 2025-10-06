@@ -60,17 +60,18 @@ class _ProfileTabState extends State<ProfileTab> {
 
   @override
   Widget build(BuildContext context) {
-    final themeGreen = const Color(0xFFAAD293);
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: themeGreen,
+        backgroundColor: Color(0xFFAAD293),
         title: const Text(
-          "Trash Profile",
+          "Profile",
           style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
       ),
+
+      // signin button
       body: _user == null
           ? Center(
               child: ElevatedButton.icon(
@@ -85,7 +86,6 @@ class _ProfileTabState extends State<ProfileTab> {
           : RefreshIndicator(
               onRefresh: _loadProfileData,
               child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
                 child: Padding(
                   padding: const EdgeInsets.all(20.0),
                   child: Column(
@@ -95,7 +95,7 @@ class _ProfileTabState extends State<ProfileTab> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          // profile picture
+                          // pfp (if no customized pfp, then use gmail pfp)
                           CircleAvatar(
                             backgroundImage:
                                 (_profileData?['photoUrl'] ??
@@ -115,7 +115,7 @@ class _ProfileTabState extends State<ProfileTab> {
                                 : null,
                           ),
 
-                          // username + member since
+                          // username + member since info
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -173,7 +173,7 @@ class _ProfileTabState extends State<ProfileTab> {
 
                       const SizedBox(height: 40),
 
-                      // Stats section (placeholder)
+                      // Stats section (**placeholder**)
                       Column(
                         children: [
                           _buildStatCard(

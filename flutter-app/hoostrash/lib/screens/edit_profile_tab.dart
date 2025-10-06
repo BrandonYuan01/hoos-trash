@@ -62,6 +62,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         backgroundColor: const Color(0xFFAAD293),
         elevation: 0,
         centerTitle: true,
+        // close edit
         leading: TextButton(
           onPressed: () => Navigator.pop(context),
           style: TextButton.styleFrom(
@@ -73,6 +74,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           'Edit Profile',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
+        // save edit
         actions: [
           TextButton(
             onPressed: _isSaving ? null : _saveProfile,
@@ -87,6 +89,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
           child: Column(
             children: [
               const SizedBox(height: 20),
+
+              // edit picture
               GestureDetector(
                 onTap: () async {
                   final newPhoto = await Navigator.push(
@@ -129,6 +133,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 child: const Text("Change Picture"),
               ),
               const Divider(),
+
+              // edit username
               TextFormField(
                 controller: _usernameController,
                 decoration: const InputDecoration(labelText: "Username"),
@@ -136,12 +142,16 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     value == null || value.isEmpty ? 'Enter a username' : null,
               ),
               const SizedBox(height: 20),
+
+              // edit bio
               TextFormField(
                 controller: _bioController,
                 decoration: const InputDecoration(labelText: "Bio"),
                 maxLines: 3,
               ),
               const SizedBox(height: 30),
+
+              // delete profile **needs work!!**
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
                 onPressed: () async {
