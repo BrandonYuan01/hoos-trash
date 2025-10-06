@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../leaderboard/leaderboard_screen.dart';
-import 'map_screen.dart';
+import 'map_component.dart';
 import '../pet/pet_screen.dart';
 import '../profile/profile_screen.dart';
 
