@@ -3,7 +3,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 class LogTrashScreen extends StatefulWidget {
-  const LogTrashScreen({super.key});
+  const LogTrashScreen({super.key, this.initialPosition});
+  final LatLng? initialPosition;
 
   @override
   State<LogTrashScreen> createState() => _LogTrashScreenState();
@@ -15,22 +16,22 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
   String? _trashType;
   String? _binType;
 
-  LatLng _pinPosition = LatLng(38.0336, -78.5080); 
+  late LatLng _pinPosition;
   late final MapController _mapController;
 
   @override
   void initState() {
     super.initState();
     _mapController = MapController();
+    _pinPosition = widget.initialPosition ?? LatLng(38.0336, -78.5080);
   }
 
-   @override
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final now = DateTime.now();
     final formattedTime = TimeOfDay.now().format(context);
-    _dateController.text =
-        "${now.month}/${now.day}/${now.year} $formattedTime";
+    _dateController.text = "${now.month}/${now.day}/${now.year} $formattedTime";
   }
 
   @override
@@ -54,9 +55,9 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
           TextButton(
             onPressed: () {
               // TODO: Save data to Firestore if needed
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Trash saved!')),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('Trash saved!')));
               Navigator.pop(context);
             },
             child: const Text('Save', style: TextStyle(color: Colors.blue)),
@@ -123,8 +124,10 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
               const SizedBox(height: 16),
 
               // Date & time
-              const Text('Date & time',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text(
+                'Date & time',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 4),
               TextField(
                 controller: _dateController,
@@ -162,7 +165,10 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
               const SizedBox(height: 16),
 
               // Trash field
-              const Text('Trash', style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text(
+                'Trash',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 4),
               TextField(
                 controller: _trashController,
@@ -179,8 +185,10 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
               const SizedBox(height: 16),
 
               // Trash type dropdown
-              const Text('Trash type',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text(
+                'Trash type',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 4),
               DropdownButtonFormField<String>(
                 initialValue: _trashType,
@@ -193,18 +201,20 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
                   ),
                 ),
                 items: ['Plastic', 'Paper', 'Metal', 'Glass', 'Other']
-                    .map((type) => DropdownMenuItem(
-                          value: type,
-                          child: Text(type),
-                        ))
+                    .map(
+                      (type) =>
+                          DropdownMenuItem(value: type, child: Text(type)),
+                    )
                     .toList(),
                 onChanged: (value) => setState(() => _trashType = value),
               ),
               const SizedBox(height: 16),
 
               // Bin type dropdown
-              const Text('Bin type',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text(
+                'Bin type',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 4),
               DropdownButtonFormField<String>(
                 initialValue: _binType,
@@ -217,10 +227,10 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
                   ),
                 ),
                 items: ['Plastic', 'Recycling', 'Compost', 'Landfill']
-                    .map((type) => DropdownMenuItem(
-                          value: type,
-                          child: Text(type),
-                        ))
+                    .map(
+                      (type) =>
+                          DropdownMenuItem(value: type, child: Text(type)),
+                    )
                     .toList(),
                 onChanged: (value) => setState(() => _binType = value),
               ),
