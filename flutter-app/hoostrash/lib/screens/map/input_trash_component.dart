@@ -183,7 +183,7 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
                   style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
               DropdownButtonFormField<String>(
-                value: _trashType,
+                initialValue: _trashType,
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: Colors.grey.shade200,
@@ -207,7 +207,7 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
                   style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
               DropdownButtonFormField<String>(
-                value: _binType,
+                initialValue: _binType,
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: Colors.grey.shade200,

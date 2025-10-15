@@ -30,7 +30,6 @@ class _ProfileTabState extends State<ProfileTab> {
       setState(() => _user = user);
       await _loadProfileData();
     }
-    ;
   }
 
   Future<void> _handleSignOut() async {
