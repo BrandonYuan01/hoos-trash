@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class LogTrashScreen extends StatefulWidget {
   const LogTrashScreen({super.key, this.initialPosition});
@@ -53,12 +55,51 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
         centerTitle: true,
         actions: [
           TextButton(
-            onPressed: () {
-              // TODO: Save data to Firestore if needed
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(const SnackBar(content: Text('Trash saved!')));
-              Navigator.pop(context);
+            onPressed: () async {
+              final user = FirebaseAuth.instance.currentUser;
+              if (user == null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('User not logged in!')),
+                );
+                return;
+              }
+
+              final userRef = FirebaseFirestore.instance.collection('users').doc(user.uid);
+              final logData = {
+                'dateTime': DateTime.now(),
+                'trash': _trashController.text.trim(),
+                'trashType': _trashType,
+                'binType': _binType,
+                'lat': _pinPosition.latitude,
+                'lng': _pinPosition.longitude,
+                'createdAt': FieldValue.serverTimestamp(),
+              };
+
+              final batch = FirebaseFirestore.instance.batch();
+
+              // Add the log
+              final logRef = userRef.collection('trashLogs').doc();
+              batch.set(logRef, logData);
+
+              // Increment counters
+              batch.update(userRef, {
+                'totalTrash': FieldValue.increment(1),
+                'xp': FieldValue.increment(10),
+                'weeklyScore': FieldValue.increment(1),
+                'monthlyScore': FieldValue.increment(1),
+              });
+
+              try {
+                await batch.commit();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Trash saved!')),
+                );
+                Navigator.pop(context);
+              } catch (e) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Error saving: $e')),
+                );
+              }
             },
             child: const Text('Save', style: TextStyle(color: Colors.blue)),
           ),
