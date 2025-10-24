@@ -85,8 +85,8 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
               batch.update(userRef, {
                 'totalTrash': FieldValue.increment(1),
                 'xp': FieldValue.increment(10),
-                'weeklyScore': FieldValue.increment(1),
-                'monthlyScore': FieldValue.increment(1),
+                'weeklyScore': FieldValue.increment(10),
+                'monthlyScore': FieldValue.increment(10),
               });
 
               try {

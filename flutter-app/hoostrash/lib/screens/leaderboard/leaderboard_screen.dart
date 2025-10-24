@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
@@ -8,36 +10,45 @@ class LeaderboardScreen extends StatefulWidget {
 }
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
-  bool showGlobal = true;
+  bool showGlobal = true; // Global vs friends leaderboard
+  String period = 'weekly'; // 'weekly', 'monthly', or 'permanent'
 
-  final List<Map<String, dynamic>> globalLeaders = [
-    {'name': 'abcde', 'xp': 200},
-    {'name': 'fghil', 'xp': 190},
-    {'name': '12345', 'xp': 180},
-    {'name': 'qwerty', 'xp': 170},
-    {'name': 'plastic', 'xp': 160},
-    {'name': 'yay', 'xp': 150},
-    {'name': 'okkk', 'xp': 140},
-  ];
+  final _firestore = FirebaseFirestore.instance;
+  final _auth = FirebaseAuth.instance;
 
-  final List<Map<String, dynamic>> friendLeaders = [
-    {'name': 'qwerty', 'xp': 170},
-    {'name': 'you', 'xp': 120},
-    {'name': 'hello', 'xp': 100},
-    {'name': 'asdfg', 'xp': 60},
-  ];
+  // dynamically returns the correct Firestore query
+  Query<Map<String, dynamic>> _getLeaderboardQuery() {
+    String field;
+    switch (period) {
+      case 'weekly':
+        field = 'weeklyScore';
+        break;
+      case 'monthly':
+        field = 'monthlyScore';
+        break;
+      default:
+        field = 'xp';
+    }
+
+    if (showGlobal) {
+      // Global leaderboard
+      return _firestore
+          .collection('users')
+          .orderBy(field, descending: true)
+          .limit(50);
+    } else {
+      // Friends leaderboard
+      final uid = _auth.currentUser!.uid;
+      return _firestore
+          .collection('users')
+          .where('friends', arrayContains: uid)
+          .orderBy(field, descending: true)
+          .limit(50);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final leaders = showGlobal ? globalLeaders : friendLeaders;
-    final summaryText = showGlobal
-        ? "59 pieces picked up today!\n563 in total!"
-        : "16 pieces picked up today!\n121 in total!";
-    final rankText = showGlobal
-        ? "You're 10th in the global leaderboard"
-        : "You're 2nd in your friend group";
-    final rankColor = showGlobal ? Colors.black87 : Colors.green;
-
     return Scaffold(
       backgroundColor: const Color(0xFFF9F9F9),
       appBar: AppBar(
@@ -54,80 +65,32 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       ),
       body: Column(
         children: [
-          // 🟩 Green header (summary + toggle buttons)
-          Container(
-            width: double.infinity,
-            color: const Color(0xFFAAD293),
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Toggle buttons aligned top-right
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      summaryText,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: Colors.black87,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        children: [
-                          _iconToggleButton(
-                            icon: Icons.public, // 🌍
-                            isActive: showGlobal,
-                            onPressed: () {
-                              setState(() => showGlobal = true);
-                            },
-                          ),
-                          _iconToggleButton(
-                            icon: Icons.people, // 👥
-                            isActive: !showGlobal,
-                            onPressed: () {
-                              setState(() => showGlobal = false);
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // 🧾 Leaderboard list
+          _buildHeader(),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      blurRadius: 4,
-                      color: Colors.black.withOpacity(0.1),
-                    ),
-                  ],
-                ),
-                child: ListView.builder(
-                  itemCount: leaders.length,
+            child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+              stream: _getLeaderboardQuery().snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                  return const Center(child: Text("No leaderboard data yet"));
+                }
+
+                final docs = snapshot.data!.docs;
+                return ListView.builder(
+                  itemCount: docs.length,
                   itemBuilder: (context, index) {
-                    final item = leaders[index];
+                    final data = docs[index].data();
                     final rank = index + 1;
-                    final isYou =
-                        item['name'].toString().toLowerCase() == 'you';
+                    final isYou = data['uid'] == _auth.currentUser?.uid;
+
+                    final scoreField = switch (period) {
+                      'weekly' => 'weeklyScore',
+                      'monthly' => 'monthlyScore',
+                      _ => 'xp',
+                    };
+
                     return ListTile(
                       leading: Text(
                         '$rank',
@@ -137,7 +100,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                         ),
                       ),
                       title: Text(
-                        item['name'],
+                        data['name'] ?? 'Unnamed',
                         style: TextStyle(
                           color: isYou ? Colors.green : Colors.black,
                           fontWeight:
@@ -145,34 +108,13 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                         ),
                       ),
                       trailing: Text(
-                        '${item['xp']}xp',
+                        '${data[scoreField] ?? 0} xp',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     );
                   },
-                ),
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 10),
-          Text(
-            rankText,
-            style: TextStyle(fontSize: 15, color: rankColor),
-          ),
-          const SizedBox(height: 10),
-
-          // 🔘 Bottom navigation
-          Container(
-            color: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: const [
-                Icon(Icons.map, color: Colors.green),
-                Icon(Icons.groups, color: Colors.blueGrey),
-                Icon(Icons.recycling, color: Colors.green),
-              ],
+                );
+              },
             ),
           ),
         ],
@@ -180,14 +122,56 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     );
   }
 
-  // 🌍 / 👥 Icon toggle buttons
+  // green header with toggle + dropdown
+  Widget _buildHeader() {
+    return Container(
+      width: double.infinity,
+      color: const Color(0xFFAAD293),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // toggle for  global vs friends
+          Row(
+            children: [
+              _iconToggleButton(
+                icon: Icons.public,
+                isActive: showGlobal,
+                onPressed: () => setState(() => showGlobal = true),
+              ),
+              _iconToggleButton(
+                icon: Icons.people,
+                isActive: !showGlobal,
+                onPressed: () => setState(() => showGlobal = false),
+              ),
+            ],
+          ),
+
+          // dropdown for period
+          DropdownButton<String>(
+            value: period,
+            dropdownColor: Colors.white,
+            underline: Container(),
+            onChanged: (value) => setState(() => period = value!),
+            items: const [
+              DropdownMenuItem(value: 'weekly', child: Text('Weekly')),
+              DropdownMenuItem(value: 'monthly', child: Text('Monthly')),
+              DropdownMenuItem(value: 'permanent', child: Text('Permanent')),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // icon toggle buttons
   Widget _iconToggleButton({
     required IconData icon,
     required bool isActive,
     required VoidCallback onPressed,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor:
@@ -198,11 +182,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           minimumSize: const Size(40, 40),
         ),
         onPressed: onPressed,
-        child: Icon(
-          icon,
-          color: Colors.white,
-          size: 20,
-        ),
+        child: Icon(icon, color: Colors.white, size: 20),
       ),
     );
   }
