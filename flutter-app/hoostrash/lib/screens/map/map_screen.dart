@@ -123,29 +123,14 @@ class _MapScreenState extends State<MapScreen> {
           // Hover floating button
           Positioned(
             bottom: 30,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFAAD293),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 14,
-                  ),
-                  elevation: 6,
-                ),
-                icon: const Icon(Icons.delete_outline, color: Colors.black),
-                label: const Text(
-                  "Log Trash Here",
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+            right: 20, // change to left: 20 for bottom-left
+            child: SizedBox(
+              width: 60,
+              height: 60,
+              child: FloatingActionButton(
+                backgroundColor: Colors.grey[800],
+                elevation: 6,
+                shape: const CircleBorder(), // ✅ forces a circular shape
                 onPressed: () {
                   if (_currentPosition != null) {
                     Navigator.push(
@@ -153,7 +138,7 @@ class _MapScreenState extends State<MapScreen> {
                       MaterialPageRoute(
                         builder: (context) => LogTrashScreen(
                           key: UniqueKey(),
-                          initialPosition: _currentPosition, // Pass location
+                          initialPosition: _currentPosition,
                         ),
                       ),
                     );
@@ -165,9 +150,15 @@ class _MapScreenState extends State<MapScreen> {
                     );
                   }
                 },
+                child: const Icon(
+                  Icons.delete_outline,
+                  color: Colors.white,
+                  size: 30,
+                ),
               ),
             ),
           ),
+
         ],
       ),
     );

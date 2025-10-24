@@ -10,13 +10,15 @@ class LeaderboardScreen extends StatefulWidget {
 }
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
-  bool showGlobal = true; // Global vs friends leaderboard
-  String period = 'weekly'; // 'weekly', 'monthly', or 'permanent'
+  bool showGlobal = true;
+  String period = 'weekly';
 
   final _firestore = FirebaseFirestore.instance;
   final _auth = FirebaseAuth.instance;
 
-  // dynamically returns the correct Firestore query
+  // Replace this with your actual theme color constant if needed
+  final Color themeGreen = const Color(0xFFAAD293);
+
   Query<Map<String, dynamic>> _getLeaderboardQuery() {
     String field;
     switch (period) {
@@ -31,13 +33,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     }
 
     if (showGlobal) {
-      // Global leaderboard
       return _firestore
           .collection('users')
           .orderBy(field, descending: true)
           .limit(50);
     } else {
-      // Friends leaderboard
       final uid = _auth.currentUser!.uid;
       return _firestore
           .collection('users')
@@ -51,21 +51,71 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF9F9F9),
+
+      // title block
       appBar: AppBar(
+        backgroundColor: themeGreen,
+        centerTitle: true,
+        elevation: 0,
         title: const Text(
           'Leaderboard',
           style: TextStyle(
-            color: Colors.black87,
+            color: Colors.black,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
       ),
+
+      // main parts of page
       body: Column(
         children: [
-          _buildHeader(),
+          // control menu (leaderboard and period toggle)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // toggle between friends and global leaderboard
+                Container(
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.blueGrey.shade300,
+                    borderRadius: BorderRadius.circular(25),
+                  ),
+                  child: Row(
+                    children: [
+                      _toggleButton(
+                        icon: Icons.public,
+                        isActive: showGlobal,
+                        onTap: () => setState(() => showGlobal = true),
+                      ),
+                      _toggleButton(
+                        icon: Icons.people,
+                        isActive: !showGlobal,
+                        onTap: () => setState(() => showGlobal = false),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Dropdown menu for period
+                DropdownButton<String>(
+                  value: period,
+                  dropdownColor: Colors.white,
+                  underline: Container(),
+                  onChanged: (value) => setState(() => period = value!),
+                  items: const [
+                    DropdownMenuItem(value: 'weekly', child: Text('Weekly')),
+                    DropdownMenuItem(value: 'monthly', child: Text('Monthly')),
+                    DropdownMenuItem(
+                        value: 'permanent', child: Text('Permanent')),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          // leaderboard list
           Expanded(
             child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
               stream: _getLeaderboardQuery().snapshots(),
@@ -122,67 +172,27 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     );
   }
 
-  // green header with toggle + dropdown
-  Widget _buildHeader() {
-    return Container(
-      width: double.infinity,
-      color: const Color(0xFFAAD293),
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // toggle for  global vs friends
-          Row(
-            children: [
-              _iconToggleButton(
-                icon: Icons.public,
-                isActive: showGlobal,
-                onPressed: () => setState(() => showGlobal = true),
-              ),
-              _iconToggleButton(
-                icon: Icons.people,
-                isActive: !showGlobal,
-                onPressed: () => setState(() => showGlobal = false),
-              ),
-            ],
-          ),
-
-          // dropdown for period
-          DropdownButton<String>(
-            value: period,
-            dropdownColor: Colors.white,
-            underline: Container(),
-            onChanged: (value) => setState(() => period = value!),
-            items: const [
-              DropdownMenuItem(value: 'weekly', child: Text('Weekly')),
-              DropdownMenuItem(value: 'monthly', child: Text('Monthly')),
-              DropdownMenuItem(value: 'permanent', child: Text('Permanent')),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // icon toggle buttons
-  Widget _iconToggleButton({
+  Widget _toggleButton({
     required IconData icon,
     required bool isActive,
-    required VoidCallback onPressed,
+    required VoidCallback onTap,
   }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor:
-              isActive ? Colors.blueGrey.shade400 : Colors.grey.shade300,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          padding: const EdgeInsets.all(8),
-          minimumSize: const Size(40, 40),
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeInOut,
+        width: 60,
+        height: 40,
+        decoration: BoxDecoration(
+          color: isActive ? Colors.blue.shade100 : Colors.transparent,
+          borderRadius: BorderRadius.circular(25),
         ),
-        onPressed: onPressed,
-        child: Icon(icon, color: Colors.white, size: 20),
+        child: Icon(
+          icon,
+          color: Colors.black87,
+          size: 22,
+        ),
       ),
     );
   }
