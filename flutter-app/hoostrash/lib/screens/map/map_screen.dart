@@ -173,31 +173,53 @@ class _MapScreenState extends State<MapScreen> {
           // --- Floating Button ---
           Positioned(
             bottom: 30,
-            right: 20,
-            child: FloatingActionButton(
-              backgroundColor: Colors.grey[800],
-              shape: const CircleBorder(),
-              onPressed: () {
-                if (_currentPosition != null) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => LogTrashScreen(
-                        key: UniqueKey(),
-                        initialPosition: _currentPosition,
+            right: 0,
+            left: 0,
+            child: Center(
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  if (_currentPosition != null) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => LogTrashScreen(
+                          key: UniqueKey(),
+                          initialPosition: _currentPosition,
+                        ),
                       ),
-                    ),
-                  );
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Location not found yet...')),
-                  );
-                }
-              },
-              child: const Icon(
-                Icons.delete_outline,
-                color: Colors.white,
-                size: 30,
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Location not found yet...'),
+                      ),
+                    );
+                  }
+                },
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: Colors.white,
+                  size: 24,
+                ),
+                label: const Text(
+                  'Log Trash',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 20,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF759EBD),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 10,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  elevation: 4,
+                ),
               ),
             ),
           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -40,7 +41,16 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF9F9F9),
-      appBar: AppBar(
+      appBar: GreenHeaderBar(
+        title: 'New Trash',
+        showClose: true,
+        showSave: true,
+        onClose: () => Navigator.pop(context),
+        onSave: () {
+          _handleSave(context);
+        },
+      ),
+      /*appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: const Color(0xFFAAD293),
         elevation: 0,
@@ -108,7 +118,7 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
           onPressed: () => Navigator.pop(context),
           child: const Text('Close', style: TextStyle(color: Colors.blue)),
         ),
-      ),
+      ),*/
 
       // Body
       body: SingleChildScrollView(
@@ -281,5 +291,53 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _handleSave(BuildContext content) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('User not logged in!')));
+      return;
+    }
+    final userRef = FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid);
+    final logData = {
+      'dateTime': DateTime.now(),
+      'trash': _trashController.text.trim(),
+      'trashType': _trashType,
+      'binType': _binType,
+      'lat': _pinPosition.latitude,
+      'lng': _pinPosition.longitude,
+      'createdAt': FieldValue.serverTimestamp(),
+    };
+
+    final batch = FirebaseFirestore.instance.batch();
+
+    // Add the log
+    final logRef = userRef.collection('trashLogs').doc();
+    batch.set(logRef, logData);
+
+    // Increment counters
+    batch.update(userRef, {
+      'totalTrash': FieldValue.increment(1),
+      'xp': FieldValue.increment(10),
+      'weeklyScore': FieldValue.increment(10),
+      'monthlyScore': FieldValue.increment(10),
+    });
+
+    try {
+      await batch.commit();
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Trash saved!')));
+      Navigator.pop(context);
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error saving: $e')));
+    }
   }
 }
