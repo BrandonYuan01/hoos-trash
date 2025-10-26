@@ -71,7 +71,10 @@ class _NavShellState extends State<_NavShell> {
             NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
           ]
         : const <NavigationDestination>[
-            NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+            NavigationDestination(
+              icon: Icon(Icons.location_on_outlined),
+              label: 'Home',
+            ),
             NavigationDestination(
               icon: Icon(Icons.leaderboard),
               label: 'Leaderboard',
@@ -88,9 +91,9 @@ class _NavShellState extends State<_NavShell> {
           labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
           iconTheme: MaterialStateProperty.resolveWith<IconThemeData>((states) {
             if (states.contains(MaterialState.selected)) {
-              return const IconThemeData(color: Color(0XFF759EBD));
+              return const IconThemeData(color: Color(0XFF759EBD), size: 32);
             }
-            return const IconThemeData(color: Colors.black);
+            return const IconThemeData(color: Colors.black, size: 28);
           }),
         ),
         child: NavigationBar(
