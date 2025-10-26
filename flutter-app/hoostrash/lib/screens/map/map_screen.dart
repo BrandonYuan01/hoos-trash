@@ -15,6 +15,18 @@ class _MapScreenState extends State<MapScreen> {
   LatLng? _currentPosition;
   late final MapController _mapController;
   bool _isLoading = true;
+  double? _nearestDistance;
+  LatLng? _nearestTrashCan;
+
+  // --- TRASH CAN COORDINATES ---
+  final List<LatLng> _trashCans = const [
+    LatLng(38.03360, -78.50915),
+    LatLng(38.03369, -78.51012),
+    LatLng(38.03322, -78.51046),
+    LatLng(38.03205, -78.51104),
+    LatLng(38.03170, -78.51126),
+    LatLng(38.03273, -78.50988),
+  ];
 
   @override
   void initState() {
@@ -27,7 +39,7 @@ class _MapScreenState extends State<MapScreen> {
     bool serviceEnabled;
     LocationPermission permission;
 
-    // Check if location services are enabled
+    // --- Check location services ---
     serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -37,7 +49,7 @@ class _MapScreenState extends State<MapScreen> {
       return;
     }
 
-    // Check permissions
+    // --- Permissions ---
     permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
@@ -60,18 +72,37 @@ class _MapScreenState extends State<MapScreen> {
       return;
     }
 
-    // Get current location
+    // --- Get user location ---
     final position = await Geolocator.getCurrentPosition(
       desiredAccuracy: LocationAccuracy.high,
     );
+    final userLatLng = LatLng(position.latitude, position.longitude);
+
+    // --- Compute nearest trash can ---
+    final nearestData = _findNearestTrashCan(userLatLng);
 
     setState(() {
-      _currentPosition = LatLng(position.latitude, position.longitude);
+      _currentPosition = userLatLng;
+      _nearestTrashCan = nearestData['location'];
+      _nearestDistance = nearestData['distance'];
       _isLoading = false;
     });
 
-    // Move map to current position
-    _mapController.move(_currentPosition!, 16);
+    _mapController.move(userLatLng, 16);
+  }
+
+  Map<String, dynamic> _findNearestTrashCan(LatLng current) {
+    final distance = const Distance();
+    double minDist = double.infinity;
+    LatLng? nearest;
+    for (final can in _trashCans) {
+      final d = distance(current, can);
+      if (d < minDist) {
+        minDist = d;
+        nearest = can;
+      }
+    }
+    return {'location': nearest, 'distance': minDist};
   }
 
   @override
@@ -79,13 +110,13 @@ class _MapScreenState extends State<MapScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // Map layer
+          // --- Map Layer ---
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
               initialCenter:
                   _currentPosition ?? const LatLng(38.0336, -78.5080),
-              initialZoom: 14,
+              initialZoom: 15,
               interactionOptions: const InteractionOptions(
                 flags: InteractiveFlag.all,
               ),
@@ -96,69 +127,110 @@ class _MapScreenState extends State<MapScreen> {
                     'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
                 subdomains: const ['a', 'b', 'c'],
               ),
+
+              // --- User Marker ---
               if (_currentPosition != null)
                 MarkerLayer(
                   markers: [
                     Marker(
                       point: _currentPosition!,
-                      width: 40,
-                      height: 40,
+                      width: 45,
+                      height: 45,
                       child: const Icon(
-                        Icons.location_pin,
-                        color: Colors.green,
-                        size: 40,
+                        Icons.person_pin_circle,
+                        color: Colors.blue,
+                        size: 45,
                       ),
                     ),
                   ],
                 ),
+
+              // --- Trash Can Markers (nearest highlighted) ---
+              MarkerLayer(
+                markers: _trashCans.map((pos) {
+                  bool isNearest = pos == _nearestTrashCan;
+                  return Marker(
+                    point: pos,
+                    width: isNearest ? 45 : 35,
+                    height: isNearest ? 45 : 35,
+                    child: Icon(
+                      Icons.delete,
+                      color: isNearest ? Colors.orange : Colors.blue,
+                      size: isNearest ? 45 : 35,
+                    ),
+                  );
+                }).toList(),
+              ),
             ],
           ),
 
-          // Loading indicator if waiting for location
+          // --- Loading Spinner ---
           if (_isLoading)
             const Center(
               child: CircularProgressIndicator(color: Color(0xFFAAD293)),
             ),
 
-          // Hover floating button
+          // --- Floating Button ---
           Positioned(
             bottom: 30,
-            right: 20, // change to left: 20 for bottom-left
-            child: SizedBox(
-              width: 60,
-              height: 60,
-              child: FloatingActionButton(
-                backgroundColor: Colors.grey[800],
-                elevation: 6,
-                shape: const CircleBorder(), // ✅ forces a circular shape
-                onPressed: () {
-                  if (_currentPosition != null) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => LogTrashScreen(
-                          key: UniqueKey(),
-                          initialPosition: _currentPosition,
-                        ),
+            right: 20,
+            child: FloatingActionButton(
+              backgroundColor: Colors.grey[800],
+              shape: const CircleBorder(),
+              onPressed: () {
+                if (_currentPosition != null) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => LogTrashScreen(
+                        key: UniqueKey(),
+                        initialPosition: _currentPosition,
                       ),
-                    );
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Location not found yet...'),
-                      ),
-                    );
-                  }
-                },
-                child: const Icon(
-                  Icons.delete_outline,
-                  color: Colors.white,
-                  size: 30,
-                ),
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Location not found yet...')),
+                  );
+                }
+              },
+              child: const Icon(
+                Icons.delete_outline,
+                color: Colors.white,
+                size: 30,
               ),
             ),
           ),
 
+          // --- Nearest Trash Can Distance Banner ---
+          if (_nearestDistance != null && !_isLoading)
+            Positioned(
+              top: 50,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.9),
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: const [
+                      BoxShadow(blurRadius: 4, color: Colors.black26),
+                    ],
+                  ),
+                  child: Text(
+                    'Nearest trash can: ${_nearestDistance!.toStringAsFixed(1)} meters away',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
