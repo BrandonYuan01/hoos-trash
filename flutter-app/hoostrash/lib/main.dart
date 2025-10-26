@@ -17,7 +17,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'HoosTrash',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0XFFAAD293)),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0XFFCFE4AC)),
         useMaterial3: true,
       ),
       home: const HomeScreen(),

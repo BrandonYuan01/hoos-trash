@@ -31,8 +31,6 @@ class HomeScreen extends StatelessWidget {
       },
     );
   }
-
-  //State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _NavShell extends StatefulWidget {
@@ -61,7 +59,10 @@ class _NavShellState extends State<_NavShell> {
     // Bottom-nav destinations for each state.
     final List<NavigationDestination> destinations = widget.isAuthed
         ? const <NavigationDestination>[
-            NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+            NavigationDestination(
+              icon: Icon(Icons.location_on_outlined),
+              label: 'Home',
+            ),
             NavigationDestination(
               icon: Icon(Icons.leaderboard),
               label: 'Leaderboard',
@@ -79,12 +80,24 @@ class _NavShellState extends State<_NavShell> {
           ];
 
     return Scaffold(
-      // Keeps each tab's state alive while switching
       body: IndexedStack(index: _index, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: destinations,
+      bottomNavigationBar: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          backgroundColor: const Color(0XFFCFE4AC),
+          indicatorColor: Colors.transparent,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+          iconTheme: MaterialStateProperty.resolveWith<IconThemeData>((states) {
+            if (states.contains(MaterialState.selected)) {
+              return const IconThemeData(color: Color(0XFF759EBD));
+            }
+            return const IconThemeData(color: Colors.black);
+          }),
+        ),
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: destinations,
+        ),
       ),
     );
   }
