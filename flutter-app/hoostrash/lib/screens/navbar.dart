@@ -1,43 +1,90 @@
 import 'package:flutter/material.dart';
+
 import 'leaderboard/leaderboard_screen.dart';
 import 'map/map_screen.dart';
 import 'pet/pet_screen.dart';
 import 'profile/profile_screen.dart';
 
-class HomeScreen extends StatefulWidget {
+import 'package:firebase_auth/firebase_auth.dart';
+import '../auth_service.dart';
+
+/**This is the HomeScreen page
+ * It shows the Map Page as the landing page
+ * It handles the bottom nav bar logic
+ */
+
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  Widget build(BuildContext context) {
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snap) {
+        if (snap.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final isAuthed = snap.data != null;
+        return _NavShell(isAuthed: isAuthed);
+      },
+    );
+  }
+
+  //State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  int _selectedIndex = 0;
+class _NavShell extends StatefulWidget {
+  final bool isAuthed;
+  const _NavShell({super.key, required this.isAuthed});
 
-  final List<Widget> _pages = const [
-    MapScreen(),
-    LeaderboardScreen(),
-    PetScreen(),
-    ProfileTab(),
-  ];
+  @override
+  State<_NavShell> createState() => _NavShellState();
+}
 
-  void _onItemTapped(int index) {
-    setState(() => _selectedIndex = index);
-  }
+class _NavShellState extends State<_NavShell> {
+  int _index = 0;
 
   @override
   Widget build(BuildContext context) {
+    // Pages shown in each tab (order matches destinations below).
+    final List<Widget> pages = widget.isAuthed
+        ? const <Widget>[
+            MapScreen(),
+            LeaderboardScreen(),
+            PetScreen(),
+            ProfileTab(),
+          ]
+        : const <Widget>[MapScreen(), LeaderboardScreen(), ProfileTab()];
+
+    // Bottom-nav destinations for each state.
+    final List<NavigationDestination> destinations = widget.isAuthed
+        ? const <NavigationDestination>[
+            NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+            NavigationDestination(
+              icon: Icon(Icons.leaderboard),
+              label: 'Leaderboard',
+            ),
+            NavigationDestination(icon: Icon(Icons.pets), label: 'Pet'),
+            NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
+          ]
+        : const <NavigationDestination>[
+            NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+            NavigationDestination(
+              icon: Icon(Icons.leaderboard),
+              label: 'Leaderboard',
+            ),
+            NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
+          ];
+
     return Scaffold(
-      body: _pages[_selectedIndex],
+      // Keeps each tab's state alive while switching
+      body: IndexedStack(index: _index, children: pages),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: _onItemTapped,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.leaderboard), label: 'Leaderboard'),
-          NavigationDestination(icon: Icon(Icons.pets), label: 'Pet'),
-          NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
-        ],
+        selectedIndex: _index,
+        onDestinationSelected: (i) => setState(() => _index = i),
+        destinations: destinations,
       ),
     );
   }
