@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 
 class PetScreen extends StatelessWidget {
   const PetScreen({super.key});
@@ -8,15 +9,7 @@ class PetScreen extends StatelessWidget {
     final themeGreen = const Color(0xFFAAD293);
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: themeGreen,
-        centerTitle: true,
-        title: const Text(
-          "Your Pet",
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-        ),
-      ),
-
+      appBar: GreenHeaderBar(title: 'Your Pet'),
       // content
       body: Column(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,

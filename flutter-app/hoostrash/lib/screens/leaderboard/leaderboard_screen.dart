@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import '../widgets/login_prompt.dart';
 
 class LeaderboardScreen extends StatefulWidget {
@@ -54,6 +55,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     if (user == null) {
       return Scaffold(
         backgroundColor: const Color(0xFFF9F9F9),
+        appBar: GreenHeaderBar(title: 'HoosTrash'),
         body: const LoginPrompt(
           featureName: 'Leaderboard',
           title: 'Join the community!',
@@ -67,16 +69,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       backgroundColor: const Color(0xFFF9F9F9),
 
       // title block
-      appBar: AppBar(
-        backgroundColor: themeGreen,
-        centerTitle: true,
-        elevation: 0,
-        title: const Text(
-          'Leaderboard',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-        ),
-      ),
-
+      appBar: GreenHeaderBar(title: 'Leaderboard'),
       // main parts of page
       body: Column(
         children: [

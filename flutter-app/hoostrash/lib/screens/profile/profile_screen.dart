@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import '../../auth_service.dart';
 import 'edit_profile_component.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -59,15 +60,13 @@ class _ProfileTabState extends State<ProfileTab> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isLoggedIn = _user != null;
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Color(0xFFAAD293),
-        title: const Text(
-          "Profile",
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
+      appBar: GreenHeaderBar(
+        title: isLoggedIn ? 'Profile' : 'HoosTrash',
+        showClose: false,
+        showSave: false,
       ),
       body: _user == null
           ? LoginPrompt(
