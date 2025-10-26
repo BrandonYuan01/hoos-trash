@@ -27,7 +27,7 @@ class HomeScreen extends StatelessWidget {
           );
         }
         final isAuthed = snap.data != null;
-        return _NavShell(isAuthed: isAuthed);
+        return _NavShell(key: ValueKey(isAuthed), isAuthed: isAuthed);
       },
     );
   }
@@ -81,7 +81,7 @@ class _NavShellState extends State<_NavShell> {
             ),
             NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
           ];
-
+    final safeIndex = _index.clamp(0, destinations.length - 1);
     return Scaffold(
       body: IndexedStack(index: _index, children: pages),
       bottomNavigationBar: NavigationBarTheme(
@@ -97,7 +97,7 @@ class _NavShellState extends State<_NavShell> {
           }),
         ),
         child: NavigationBar(
-          selectedIndex: _index,
+          selectedIndex: safeIndex,
           onDestinationSelected: (i) => setState(() => _index = i),
           destinations: destinations,
         ),
