@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../widgets/login_prompt.dart';
 
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
@@ -49,6 +50,19 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFF9F9F9),
+        body: const LoginPrompt(
+          featureName: 'Leaderboard',
+          title: 'Join the community!',
+          message:
+              'Log in to add friends, view the leaderboard,\n'
+              'and celebrate every contribution.',
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: const Color(0xFFF9F9F9),
 
@@ -59,10 +73,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         elevation: 0,
         title: const Text(
           'Leaderboard',
-          style: TextStyle(
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
         ),
       ),
 
@@ -108,7 +119,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     DropdownMenuItem(value: 'weekly', child: Text('Weekly')),
                     DropdownMenuItem(value: 'monthly', child: Text('Monthly')),
                     DropdownMenuItem(
-                        value: 'permanent', child: Text('Permanent')),
+                      value: 'permanent',
+                      child: Text('Permanent'),
+                    ),
                   ],
                 ),
               ],
@@ -153,8 +166,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                         data['name'] ?? 'Unnamed',
                         style: TextStyle(
                           color: isYou ? Colors.green : Colors.black,
-                          fontWeight:
-                              isYou ? FontWeight.bold : FontWeight.normal,
+                          fontWeight: isYou
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                         ),
                       ),
                       trailing: Text(
@@ -188,11 +202,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           color: isActive ? Colors.blue.shade100 : Colors.transparent,
           borderRadius: BorderRadius.circular(25),
         ),
-        child: Icon(
-          icon,
-          color: Colors.black87,
-          size: 22,
-        ),
+        child: Icon(icon, color: Colors.black87, size: 22),
       ),
     );
   }
