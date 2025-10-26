@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import 'profile_picture_component.dart';
 
 class EditProfilePage extends StatefulWidget {
@@ -58,29 +59,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFAAD293),
-        elevation: 0,
-        centerTitle: true,
-        // close edit
-        leading: TextButton(
-          onPressed: () => Navigator.pop(context),
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          ),
-          child: const Text('Close', style: TextStyle(color: Colors.black)),
-        ),
-        title: const Text(
-          'Edit Profile',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        // save edit
-        actions: [
-          TextButton(
-            onPressed: _isSaving ? null : _saveProfile,
-            child: const Text('Save', style: TextStyle(color: Colors.black)),
-          ),
-        ],
+      appBar: GreenHeaderBar(
+        title: 'Edit Profile',
+        showClose: true,
+        showSave: true,
+        onClose: () => Navigator.pop(context),
+        onSave: _isSaving ? null : _saveProfile,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
