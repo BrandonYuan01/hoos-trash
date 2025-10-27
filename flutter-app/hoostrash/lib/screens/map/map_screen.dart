@@ -19,6 +19,7 @@ class _MapScreenState extends State<MapScreen> {
   bool _isLoading = true;
   double? _nearestDistance;
   LatLng? _nearestTrashCan;
+  final List<LatLng> _loggedTrash = [];
 
   // --- TRASH CAN COORDINATES ---
   final List<LatLng> _trashCans = const [
@@ -165,6 +166,22 @@ class _MapScreenState extends State<MapScreen> {
                   );
                 }).toList(),
               ),
+              // Logged trash markers (simple purple pins)
+              MarkerLayer(
+                markers: _loggedTrash.map((pos) {
+                  return Marker(
+                    point: pos,
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.topCenter,
+                    child: const Icon(
+                      Icons.location_pin,
+                      size: 40,
+                      color: Colors.green,
+                    ),
+                  );
+                }).toList(),
+              ),
             ],
           ),
 
@@ -181,9 +198,9 @@ class _MapScreenState extends State<MapScreen> {
             left: 0,
             child: Center(
               child: ElevatedButton.icon(
-                onPressed: () {
+                onPressed: () async {
                   if (_currentPosition != null) {
-                    Navigator.push(
+                    final result = await Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (context) => LogTrashScreen(
@@ -192,12 +209,21 @@ class _MapScreenState extends State<MapScreen> {
                         ),
                       ),
                     );
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Location not found yet...'),
-                      ),
-                    );
+
+                    if (result is LatLng) {
+                      setState(() {
+                        _loggedTrash.add(result);
+                        _mapController.move(result, 16.0);
+                      });
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Save canceled or no location returned',
+                          ),
+                        ),
+                      );
+                    }
                   }
                 },
                 icon: const Icon(

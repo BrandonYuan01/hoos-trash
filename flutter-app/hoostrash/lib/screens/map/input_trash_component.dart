@@ -50,75 +50,6 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
           _handleSave(context);
         },
       ),
-      /*appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: const Color(0xFFAAD293),
-        elevation: 0,
-        title: const Text(
-          'New trash',
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
-          ),
-        ),
-        centerTitle: true,
-        actions: [
-          TextButton(
-            onPressed: () async {
-              final user = FirebaseAuth.instance.currentUser;
-              if (user == null) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('User not logged in!')),
-                );
-                return;
-              }
-
-              final userRef = FirebaseFirestore.instance.collection('users').doc(user.uid);
-              final logData = {
-                'dateTime': DateTime.now(),
-                'trash': _trashController.text.trim(),
-                'trashType': _trashType,
-                'binType': _binType,
-                'lat': _pinPosition.latitude,
-                'lng': _pinPosition.longitude,
-                'createdAt': FieldValue.serverTimestamp(),
-              };
-
-              final batch = FirebaseFirestore.instance.batch();
-
-              // Add the log
-              final logRef = userRef.collection('trashLogs').doc();
-              batch.set(logRef, logData);
-
-              // Increment counters
-              batch.update(userRef, {
-                'totalTrash': FieldValue.increment(1),
-                'xp': FieldValue.increment(10),
-                'weeklyScore': FieldValue.increment(10),
-                'monthlyScore': FieldValue.increment(10),
-              });
-
-              try {
-                await batch.commit();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Trash saved!')),
-                );
-                Navigator.pop(context);
-              } catch (e) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Error saving: $e')),
-                );
-              }
-            },
-            child: const Text('Save', style: TextStyle(color: Colors.blue)),
-          ),
-        ],
-        leading: TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Close', style: TextStyle(color: Colors.blue)),
-        ),
-      ),*/
 
       // Body
       body: SingleChildScrollView(
@@ -330,10 +261,12 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
 
     try {
       await batch.commit();
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Trash saved!')));
-      Navigator.pop(context);
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Trash saved!')));
+        Navigator.pop(context, _pinPosition);
+      }
     } catch (e) {
       ScaffoldMessenger.of(
         context,
