@@ -3,6 +3,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'input_trash_component.dart';
+import '../widgets/current_location_dot.dart';
+import '../widgets/trash_pin.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -134,13 +136,10 @@ class _MapScreenState extends State<MapScreen> {
                   markers: [
                     Marker(
                       point: _currentPosition!,
-                      width: 45,
-                      height: 45,
-                      child: const Icon(
-                        Icons.person_pin_circle,
-                        color: Colors.blue,
-                        size: 45,
-                      ),
+                      width: 24,
+                      height: 24,
+                      child: const BlueDot(),
+                      alignment: Alignment.center,
                     ),
                   ],
                 ),
@@ -148,15 +147,20 @@ class _MapScreenState extends State<MapScreen> {
               // --- Trash Can Markers (nearest highlighted) ---
               MarkerLayer(
                 markers: _trashCans.map((pos) {
-                  bool isNearest = pos == _nearestTrashCan;
+                  final isNearest = pos == _nearestTrashCan;
+                  final double size = isNearest ? 46 : 38;
                   return Marker(
                     point: pos,
-                    width: isNearest ? 45 : 35,
-                    height: isNearest ? 45 : 35,
-                    child: Icon(
-                      Icons.delete,
-                      color: isNearest ? Colors.orange : Colors.blue,
-                      size: isNearest ? 45 : 35,
+                    width: size,
+                    height: size,
+                    alignment: Alignment.topCenter,
+                    child: TrashPin(
+                      icon: Icons.delete, // trash icon inside
+                      pinColor: isNearest
+                          ? Colors.orange
+                          : const Color(0xFF759EBD),
+                      iconColor: Colors.white,
+                      size: size,
                     ),
                   );
                 }).toList(),
