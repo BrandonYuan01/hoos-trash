@@ -253,6 +253,21 @@ class _MapScreenState extends State<MapScreen> {
               ),
             ),
           ),
+          Positioned(
+            right: 16,
+            bottom: 50, // keep it above the "Log Trash" button
+            child: Material(
+              color: Colors.white,
+              shape: const CircleBorder(),
+              elevation: 3,
+              clipBehavior: Clip.antiAlias,
+              child: IconButton(
+                icon: const Icon(Icons.my_location),
+                tooltip: 'Recenter to current location',
+                onPressed: _recenterToUser,
+              ),
+            ),
+          ),
 
           // --- Nearest Trash Can Distance Banner ---
           if (_nearestDistance != null && !_isLoading)
@@ -286,5 +301,26 @@ class _MapScreenState extends State<MapScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _recenterToUser() async {
+    if (_currentPosition != null) {
+      _mapController.move(_currentPosition!, 16.0);
+      return;
+    }
+    // Fallback: try to fetch a fresh fix if we don't have one yet
+    try {
+      final pos = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+      final userLatLng = LatLng(pos.latitude, pos.longitude);
+      setState(() => _currentPosition = userLatLng);
+      _mapController.move(userLatLng, 16.0);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to get current location')),
+      );
+    }
   }
 }
