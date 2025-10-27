@@ -190,68 +190,8 @@ class _ProfileTabState extends State<ProfileTab> {
 
                       const SizedBox(height: 40),
 
-<<<<<<< HEAD
-                      StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-                        stream: FirebaseFirestore.instance
-                            .collection('users')
-                            .doc(_user!.uid)
-                            .snapshots(),
-                        builder: (context, snapshot) {
-                          if (snapshot.connectionState ==
-                              ConnectionState.waiting) {
-                            return const Center(
-                              child: CircularProgressIndicator(),
-                            );
-                          }
-                          if (!snapshot.hasData || !snapshot.data!.exists) {
-                            return Column(
-                              children: [
-                                _buildStatCard(
-                                  icon: Icons.tag,
-                                  number: 0,
-                                  label: "points",
-                                  color: Colors.blue[50]!,
-                                ),
-                                const SizedBox(height: 16),
-                                _buildStatCard(
-                                  icon: Icons.star_border,
-                                  number: 0,
-                                  label: "badge",
-                                  color: Colors.green[50]!,
-                                ),
-                              ],
-                            );
-                          }
-                          final data = snapshot.data!.data()!;
-                          final int points =
-                              (data['xp'] ?? 0)
-                                  as int; // adjust if your field differs
-                          final int badges = (data['badges'] ?? 0) as int;
-                          return Column(
-                            children: [
-                              _buildStatCard(
-                                icon: Icons.tag,
-                                number: points,
-                                label: "points",
-                                color: Colors.blue[50]!,
-                              ),
-                              const SizedBox(height: 16),
-                              _buildStatCard(
-                                icon: Icons.star_border,
-                                number: badges,
-                                label: "badge",
-                                color: Colors.green[50]!,
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                      // Stats (placeholders)
-                      /*Column(
-=======
                       // Stats
                       Column(
->>>>>>> profile_page
                         children: [
                           _buildStatCard(
                             icon: Icons.tag,
@@ -286,7 +226,7 @@ class _ProfileTabState extends State<ProfileTab> {
                             },
                           ),
                         ],
-                      ),*/
+                      ),
                       const SizedBox(height: 30),
                       // Sign out button
                       ElevatedButton(
