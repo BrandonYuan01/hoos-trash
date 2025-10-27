@@ -22,7 +22,8 @@ dependencies:
   flutter_map: ^8.2.2
   latlong2: ^0.9.1
   geolocator: ^13.0.1
-  
+  flutter_svg: ^2.2.1
+  flame: ^1.15.0
 
 dev_dependencies:
   flutter_test:
@@ -32,4 +33,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/img/pet.png
+    - assets/images/
+    - assets/images/badges/
+    - assets/images/pfps/
