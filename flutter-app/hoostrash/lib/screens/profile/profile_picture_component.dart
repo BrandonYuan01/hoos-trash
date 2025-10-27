@@ -3,7 +3,12 @@ import 'package:flutter/material.dart';
 class ProfilePicturePage extends StatelessWidget {
   const ProfilePicturePage({super.key});
 
-  final List<String> _images = const ['assets/img/pet.png'];
+  final List<String> images = const [
+    'assets/images/pfps/trash.png',
+    'assets/images/pfps/paper.png',
+    'assets/images/pfps/metal.png',
+    'assets/images/pfps/plastic.png',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +32,7 @@ class ProfilePicturePage extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
 
-        // close pfp edit
+        // save pfp edit
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -58,13 +63,13 @@ class ProfilePicturePage extends StatelessWidget {
                   crossAxisSpacing: 15,
                   mainAxisSpacing: 15,
                 ),
-                itemCount: _images.length,
+                itemCount: images.length,
                 itemBuilder: (context, index) {
-                  final imageUrl = _images[index];
+                  final imageUrl = images[index];
                   return GestureDetector(
                     onTap: () => Navigator.pop(context, imageUrl),
                     child: CircleAvatar(
-                      backgroundImage: NetworkImage(imageUrl),
+                      backgroundImage: AssetImage(imageUrl),
                       radius: 30,
                     ),
                   );

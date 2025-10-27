@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hoostrash/screens/widgets/green_header_bar.dart';
+import 'package:flame/game.dart';
+import '../widgets/pet_animation.dart';
 
 class PetScreen extends StatelessWidget {
   const PetScreen({super.key});
@@ -15,22 +17,6 @@ class PetScreen extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           const SizedBox(height: 20),
-
-          // message
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Text(
-              "Get more points to make your pet evolve!",
-              style: TextStyle(
-                color: Color.fromARGB(255, 30, 41, 70),
-                fontSize: 27,
-                fontWeight: FontWeight.w500,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-
-          const SizedBox(height: 30),
 
           // xp bar
           Padding(
@@ -51,7 +37,7 @@ class PetScreen extends StatelessWidget {
                     Container(
                       height: 30,
                       width:
-                          (125 / 500) * MediaQuery.of(context).size.width * 0.8,
+                          (50 / 500) * MediaQuery.of(context).size.width * 0.8,
                       decoration: BoxDecoration(
                         color: Colors.lightGreen,
                         borderRadius: BorderRadius.circular(10),
@@ -60,7 +46,7 @@ class PetScreen extends StatelessWidget {
                     const Positioned.fill(
                       child: Center(
                         child: Text(
-                          "125 / 500 XP",
+                          "50 / 500 XP",
                           style: TextStyle(
                             color: Color.fromARGB(255, 30, 41, 70),
                             fontWeight: FontWeight.bold,
@@ -74,15 +60,29 @@ class PetScreen extends StatelessWidget {
               ],
             ),
           ),
+
+          // message
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: Text(
+              "Get more points to make your pet evolve!",
+              style: TextStyle(
+                color: Color.fromARGB(255, 30, 41, 70),
+                fontSize: 27,
+                fontWeight: FontWeight.w500,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+
           const SizedBox(height: 45),
 
-          // pet image
+          // pet animation
           Center(
-            child: Image.asset(
-              'assets/img/pet.png',
+            child: SizedBox(
               height: 250,
-              color: Colors.white,
-              colorBlendMode: BlendMode.multiply,
+              width: 250,
+              child: GameWidget(game: PetAnimation()),
             ),
           ),
         ],

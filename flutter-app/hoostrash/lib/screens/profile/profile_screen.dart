@@ -5,6 +5,9 @@ import '../../auth_service.dart';
 import 'edit_profile_component.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../widgets/login_prompt.dart';
+import '../stats/achievement_screen.dart';
+import '../stats/player_stats_screen.dart';
+import '../models/achievement.dart';
 
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
@@ -57,6 +60,9 @@ class _ProfileTabState extends State<ProfileTab> {
       setState(() => _isLoading = false);
     }
   }
+
+  // for achievements page
+  final achievementManager = AchievementManager();
 
   @override
   Widget build(BuildContext context) {
@@ -184,21 +190,40 @@ class _ProfileTabState extends State<ProfileTab> {
 
                       const SizedBox(height: 40),
 
-                      // Stats (placeholders)
+                      // Stats
                       Column(
                         children: [
                           _buildStatCard(
                             icon: Icons.tag,
-                            number: 50,
-                            label: "points",
+                            number: _profileData?['xp'] ?? 0,
+                            label: "xp",
                             color: Colors.blue[50]!,
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const PlayerStatsScreen(),
+                                ),
+                              );
+                            },
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 20),
                           _buildStatCard(
                             icon: Icons.star_border,
-                            number: 1,
-                            label: "badge",
+                            number: 0,
+                            label: "achievements",
                             color: Colors.green[50]!,
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => AchievementsScreen(
+                                    manager: achievementManager,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                         ],
                       ),
@@ -225,32 +250,36 @@ class _ProfileTabState extends State<ProfileTab> {
   }
 }
 
-// --- original helper (unchanged) ---
+// widgets for stats and achievements cards
 Widget _buildStatCard({
   required IconData icon,
   required int number,
   required String label,
   required Color color,
+  required VoidCallback onPressed,
 }) {
-  return Container(
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(16),
-    ),
-    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-    child: Row(
-      children: [
-        Icon(icon, color: Colors.grey[700]),
-        const SizedBox(width: 10),
-        Text(
-          number.toString(),
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(width: 6),
-        Text(label, style: const TextStyle(fontSize: 16)),
-        const Spacer(),
-        const Icon(Icons.arrow_forward_ios, size: 18, color: Colors.grey),
-      ],
+  return InkWell(
+    onTap: onPressed,
+    child: Container(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      child: Row(
+        children: [
+          Icon(icon, color: Colors.grey[700]),
+          const SizedBox(width: 10),
+          Text(
+            number.toString(),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(width: 6),
+          Text(label, style: const TextStyle(fontSize: 16)),
+          const Spacer(),
+          const Icon(Icons.arrow_forward_ios, size: 18, color: Colors.grey),
+        ],
+      ),
     ),
   );
 }
