@@ -28,13 +28,13 @@ class _ProfileTabState extends State<ProfileTab> {
     if (_user != null) _loadProfileData();
   }
 
-  Future<void> _handleSignIn() async {
+  /*Future<void> _handleSignIn() async {
     final user = await _authService.signInWithGoogle();
     if (user != null) {
       setState(() => _user = user);
       await _loadProfileData();
     }
-  }
+  }*/
 
   Future<void> _handleSignOut() async {
     await _authService.signOut();
@@ -77,9 +77,6 @@ class _ProfileTabState extends State<ProfileTab> {
       body: _user == null
           ? LoginPrompt(
               featureName: 'Profile',
-              // You can keep your original _handleSignIn if you want to bypass the prompt’s internal call.
-              // If you prefer that, pass onSignedIn: _handleSignIn; and change the prompt’s button to call it.
-              // For now we rely on AuthService inside LoginPrompt, and just refresh state after success:
               onSignedIn: () async {
                 // mirror original behavior: sync local state & fetch profile
                 _user = FirebaseAuth.instance.currentUser;

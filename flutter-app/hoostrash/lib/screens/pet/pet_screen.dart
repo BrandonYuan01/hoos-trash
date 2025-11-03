@@ -11,7 +11,6 @@ class PetScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeGreen = const Color(0xFFAAD293);
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: GreenHeaderBar(title: 'Your Pet'),
