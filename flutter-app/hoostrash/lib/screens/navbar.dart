@@ -8,10 +8,9 @@ import 'profile/profile_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../auth_service.dart';
 
-/**This is the HomeScreen page
- * It shows the Map Page as the landing page
- * It handles the bottom nav bar logic
- */
+/// This is the HomeScreen page
+/// It shows the Map Page as the landing page
+/// It handles the bottom nav bar logic
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});

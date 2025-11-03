@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../widgets/green_header_bar.dart';
-import '../navbar.dart';
 
 class AddFriend extends StatelessWidget {
   const AddFriend({super.key});

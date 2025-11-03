@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../widgets/green_header_bar.dart';
 import '../models/achievement.dart';
 
 class AchievementsScreen extends StatelessWidget {
