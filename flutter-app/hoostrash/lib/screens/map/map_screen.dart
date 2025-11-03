@@ -7,6 +7,7 @@ import '../widgets/current_location_dot.dart';
 import '../widgets/trash_pin.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:math';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -80,6 +81,21 @@ class _MapScreenState extends State<MapScreen> {
         context,
       ).showSnackBar(SnackBar(content: Text('Error loading saved trash: $e')));
     }
+  }
+
+  LatLng _offsetIfOverlap(LatLng newPin) {
+    const double offsetStep = 0.00005; // ~5 meters
+    for (final existing in _loggedTrash) {
+      final dist = const Distance().as(LengthUnit.Meter, newPin, existing);
+      if (dist < 5) {
+        // Slight random jitter
+        return LatLng(
+          newPin.latitude + (offsetStep * (0.5 - Random().nextDouble())),
+          newPin.longitude + (offsetStep * (0.5 - Random().nextDouble())),
+        );
+      }
+    }
+    return newPin;
   }
 
   Future<void> _getCurrentLocation() async {
@@ -255,9 +271,10 @@ class _MapScreenState extends State<MapScreen> {
                     );
 
                     if (result is LatLng) {
+                      final adjusted = _offsetIfOverlap(result);
                       setState(() {
-                        _loggedTrash.add(result);
-                        _mapController.move(result, 16.0);
+                        _loggedTrash.add(adjusted);
+                        _mapController.move(adjusted, 16.0);
                       });
                     } else {
                       ScaffoldMessenger.of(context).showSnackBar(
