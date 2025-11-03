@@ -52,7 +52,7 @@ class LoginPrompt extends StatelessWidget {
                   label: const Text('Sign in with Google'),
                   onPressed: () async {
                     try {
-                      //final user = await AuthService().signInWithGoogle();
+                      final user = await AuthService().signInWithGoogle();
                       onSignedIn?.call();
                     } catch (e) {
                       if (!context.mounted) return;

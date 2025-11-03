@@ -227,9 +227,11 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
   Future<void> _handleSave(BuildContext content) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('User not logged in!')));
+      // Optional: show a small message
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Trash saved locally for this session.')),
+      );
+      Navigator.pop(context, _pinPosition);
       return;
     }
     final userRef = FirebaseFirestore.instance
