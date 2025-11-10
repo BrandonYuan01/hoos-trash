@@ -83,21 +83,6 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
-  LatLng _offsetIfOverlap(LatLng newPin) {
-    const double offsetStep = 0.00005; // ~5 meters
-    for (final existing in _loggedTrash) {
-      final dist = const Distance().as(LengthUnit.Meter, newPin, existing);
-      if (dist < 5) {
-        // Slight random jitter
-        return LatLng(
-          newPin.latitude + (offsetStep * (0.5 - Random().nextDouble())),
-          newPin.longitude + (offsetStep * (0.5 - Random().nextDouble())),
-        );
-      }
-    }
-    return newPin;
-  }
-
   Future<void> _getCurrentLocation() async {
     bool serviceEnabled;
     LocationPermission permission;
@@ -271,7 +256,7 @@ class _MapScreenState extends State<MapScreen> {
                     );
 
                     if (result is LatLng) {
-                      final adjusted = _offsetIfOverlap(result);
+                      final adjusted = result;
                       setState(() {
                         _loggedTrash.add(adjusted);
                         _mapController.move(adjusted, 16.0);
