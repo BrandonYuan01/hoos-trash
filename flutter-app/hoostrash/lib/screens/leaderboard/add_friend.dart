@@ -21,32 +21,7 @@ class _AddFriendState extends State<AddFriend> {
   }
 
   Future<void> _handleSendRequest() async {
-    //testing
-    try {
-      final user = FirebaseAuth.instance.currentUser;
-      debugPrint('CURRENT USER: ${user?.uid}, email: ${user?.email}');
-
-      // TEST 1: simple write
-      await FirebaseFirestore.instance
-          .collection('debugTest')
-          .doc('testDoc')
-          .set({'time': DateTime.now().toIso8601String()});
-      debugPrint('SIMPLE WRITE: OK');
-
-      // TEST 2: simple read
-      final snap = await FirebaseFirestore.instance
-          .collection('users')
-          .limit(1)
-          .get();
-      debugPrint('SIMPLE READ: OK, docs: ${snap.docs.length}');
-    } catch (e, st) {
-      debugPrint('DEBUG TEST FAILED: $e');
-      debugPrint(st.toString());
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('DEBUG ERROR: $e')));
-    }
-    /*final email = _emailController.text.trim();
+    final email = _emailController.text.trim();
     if (email.isEmpty) {
       ScaffoldMessenger.of(
         context,
@@ -68,7 +43,7 @@ class _AddFriendState extends State<AddFriend> {
       ).showSnackBar(SnackBar(content: Text(e.toString())));
     } finally {
       if (mounted) setState(() => _isLoading = false);
-    }*/
+    }
   }
 
   @override
