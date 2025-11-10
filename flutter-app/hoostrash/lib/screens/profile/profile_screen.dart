@@ -20,6 +20,7 @@ class _ProfileTabState extends State<ProfileTab> {
   final _authService = AuthService();
   Map<String, dynamic>? _profileData;
   bool _isLoading = false;
+  int _friendsCount = 0;
 
   @override
   void initState() {
@@ -41,6 +42,14 @@ class _ProfileTabState extends State<ProfileTab> {
           .collection('users')
           .doc(_user!.uid)
           .get();
+
+      final friendsSnapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(_user!.uid)
+          .collection('friends')
+          .get();
+
+      _friendsCount = friendsSnapshot.size;
       if (doc.exists) {
         setState(() => _profileData = doc.data());
       } else {
@@ -212,6 +221,19 @@ class _ProfileTabState extends State<ProfileTab> {
                                   ),
                                 ),
                               );
+                            },
+                          ),
+                          const SizedBox(height: 20),
+                          _buildStatCard(
+                            icon: Icons.group,
+                            number: _friendsCount,
+                            label: "friends",
+                            color: Colors.purple[50]!,
+                            onPressed: () {
+                              // TODO: navigate to Friends screen when you have one
+                              // Navigator.push(context,
+                              //   MaterialPageRoute(builder: (_) => const FriendsScreen()),
+                              // );
                             },
                           ),
                         ],
