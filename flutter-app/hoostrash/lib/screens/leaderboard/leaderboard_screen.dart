@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import '../widgets/login_prompt.dart';
-import 'add_friend.dart';
+import '../stats/add_friend.dart';
 
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
@@ -190,48 +190,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               ),
             ],
           ),
-          if (!showGlobal)
-            Positioned(
-              bottom: 30,
-              right: 0,
-              left: 0,
-              child: Center(
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const AddFriend(),
-                      ),
-                    );
-                  },
-                  icon: const Icon(
-                    Icons.person_add_alt_1,
-                    color: Colors.white,
-                    size: 24,
-                  ),
-                  label: const Text(
-                    'Add Friend',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 20,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF759EBD),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 10,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    elevation: 4,
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );

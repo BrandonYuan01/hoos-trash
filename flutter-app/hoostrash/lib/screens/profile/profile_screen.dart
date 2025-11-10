@@ -8,6 +8,7 @@ import '../widgets/login_prompt.dart';
 import '../stats/achievement_screen.dart';
 import '../stats/player_stats_screen.dart';
 import '../models/achievement.dart';
+import '../stats/friends_list.dart';
 
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
@@ -230,10 +231,12 @@ class _ProfileTabState extends State<ProfileTab> {
                             label: "friends",
                             color: Colors.purple[50]!,
                             onPressed: () {
-                              // TODO: navigate to Friends screen when you have one
-                              // Navigator.push(context,
-                              //   MaterialPageRoute(builder: (_) => const FriendsScreen()),
-                              // );
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const FriendsList(),
+                                ),
+                              );
                             },
                           ),
                         ],
