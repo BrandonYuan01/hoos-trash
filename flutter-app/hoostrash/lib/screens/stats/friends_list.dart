@@ -53,8 +53,9 @@ class _FriendsListState extends State<FriendsList> {
                   );
                 }
                 final docs = snapshot.data?.docs ?? [];
+                final hasFriends = docs.isNotEmpty;
 
-                if (docs.isEmpty) {
+                /*if (docs.isEmpty) {
                   return const Center(
                     child: Text(
                       "You don't have any friends yet.\nSend some friend requests! 👋",
@@ -62,114 +63,128 @@ class _FriendsListState extends State<FriendsList> {
                       style: TextStyle(fontSize: 16),
                     ),
                   );
-                }
-                final rows = docs.map((doc) {
-                  final data = doc.data();
-                  final friendName = (data['name'] ?? 'Unknown') as String;
-                  final friendEmail = (data['email'] ?? '—') as String;
+                }*/
+                final rows = hasFriends
+                    ? docs.map((doc) {
+                        final data = doc.data();
+                        final friendName =
+                            (data['name'] ?? 'Unknown') as String;
+                        final friendEmail = (data['email'] ?? '—') as String;
 
-                  String friendsSince = '—';
-                  final createdAt = data['createdAt'];
-                  if (createdAt is Timestamp) {
-                    final dt = createdAt.toDate().toLocal();
-                    friendsSince = _dateFormatter.format(dt);
-                  }
-                  return DataRow(
-                    cells: [
-                      DataCell(
-                        Center(
-                          child: Text(
-                            friendName,
-                            style: const TextStyle(fontSize: 15),
-                          ),
-                        ),
-                      ),
-                      DataCell(
-                        Center(
-                          child: Text(
-                            friendEmail,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: Colors.black87,
+                        String friendsSince = '—';
+                        final createdAt = data['createdAt'];
+                        if (createdAt is Timestamp) {
+                          final dt = createdAt.toDate().toLocal();
+                          friendsSince = _dateFormatter.format(dt);
+                        }
+                        return DataRow(
+                          cells: [
+                            DataCell(
+                              Center(
+                                child: Text(
+                                  friendName,
+                                  style: const TextStyle(fontSize: 15),
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                      ),
-                      DataCell(
-                        Center(
-                          child: Text(
-                            friendsSince,
-                            style: const TextStyle(fontSize: 14),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                }).toList();
+                            DataCell(
+                              Center(
+                                child: Text(
+                                  friendEmail,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            DataCell(
+                              Center(
+                                child: Text(
+                                  friendsSince,
+                                  style: const TextStyle(fontSize: 14),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      }).toList()
+                    : <DataRow>[];
+
                 return Center(
                   child: SingleChildScrollView(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // existing table container
-                        Container(
-                          width: 320,
-                          margin: const EdgeInsets.only(top: 30, bottom: 20),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 16,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.1),
-                                blurRadius: 6,
-                                spreadRadius: 2,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Text(
-                                'Your Friends',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
+                        // If there are friends, show the table card
+                        if (hasFriends)
+                          Container(
+                            width: 320,
+                            margin: const EdgeInsets.only(top: 30, bottom: 20),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 16,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.1),
+                                  blurRadius: 6,
+                                  spreadRadius: 2,
+                                  offset: const Offset(0, 2),
                                 ),
-                              ),
-                              const SizedBox(height: 12),
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: DataTable(
-                                  headingRowColor: WidgetStateProperty.all(
-                                    const Color(0xFFCFE4AC),
+                              ],
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Text(
+                                  'Your Friends',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
                                   ),
-                                  columnSpacing: 24,
-                                  columns: const [
-                                    DataColumn(
-                                      label: Center(child: Text('Friend')),
-                                    ),
-                                    DataColumn(
-                                      label: Center(child: Text('Email')),
-                                    ),
-                                    DataColumn(
-                                      label: Center(
-                                        child: Text('Friends since'),
-                                      ),
-                                    ),
-                                  ],
-                                  rows: rows,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 12),
+                                SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: DataTable(
+                                    headingRowColor: WidgetStateProperty.all(
+                                      const Color(0xFFCFE4AC),
+                                    ),
+                                    columnSpacing: 24,
+                                    columns: const [
+                                      DataColumn(
+                                        label: Center(child: Text('Friend')),
+                                      ),
+                                      DataColumn(
+                                        label: Center(child: Text('Email')),
+                                      ),
+                                      DataColumn(
+                                        label: Center(
+                                          child: Text('Friends since'),
+                                        ),
+                                      ),
+                                    ],
+                                    rows: rows,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        else
+                          const Padding(
+                            padding: EdgeInsets.only(top: 40, bottom: 16),
+                            child: Text(
+                              "You don't have any friends yet.\nSend some friend requests! 👋",
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 16),
+                            ),
                           ),
-                        ),
 
-                        // 👇 ADD FRIEND BUTTON HERE 👇
+                        // 👇 Add Friend button always visible
                         ElevatedButton.icon(
                           onPressed: () {
                             Navigator.push(
