@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../widgets/green_header_bar.dart';
+import 'package:intl/intl.dart';
 
 class PlayerStatsScreen extends StatelessWidget {
   const PlayerStatsScreen({super.key});
@@ -9,11 +10,6 @@ class PlayerStatsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
-
-    /* final userDoc = FirebaseFirestore.instance
-        .collection('users')
-        .doc(user.uid)
-        .snapshots();*/
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -36,7 +32,7 @@ class PlayerStatsScreen extends StatelessWidget {
                     .collection('users')
                     .doc(user.uid)
                     .collection('trashLogs')
-                    .orderBy('dateTime', descending: true) // newest first
+                    .orderBy('dateTime', descending: true)
                     .snapshots(),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
@@ -61,6 +57,7 @@ class PlayerStatsScreen extends StatelessWidget {
                   }
 
                   // Build table rows
+                  final dateFormatter = DateFormat('MM/dd');
                   final rows = docs.map((doc) {
                     final data = doc.data() as Map<String, dynamic>;
 
@@ -71,10 +68,17 @@ class PlayerStatsScreen extends StatelessWidget {
                     final trash = (data['trash'] ?? '') as String;
                     final xp = (data['xp'] ?? 10).toString();
 
-                    final formattedDate =
-                        "${dateTime.month.toString().padLeft(2, '0')}/"
-                        "${dateTime.day.toString().padLeft(2, '0')}/"
-                        "${dateTime.year}";
+                    String formattedDate;
+                    final diff = DateTime.now().difference(dateTime).inDays;
+                    if (diff == 0) {
+                      formattedDate = "Today";
+                    } else if (diff == 1) {
+                      formattedDate = "1 day ago";
+                    } else if (diff <= 7) {
+                      formattedDate = "$diff days ago";
+                    } else {
+                      formattedDate = dateFormatter.format(dateTime);
+                    }
 
                     return DataRow(
                       cells: [
