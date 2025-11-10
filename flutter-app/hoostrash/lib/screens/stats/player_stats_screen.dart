@@ -222,7 +222,7 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
                           SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: DataTable(
-                              headingRowColor: MaterialStateProperty.all(
+                              headingRowColor: WidgetStateProperty.all(
                                 const Color(0xFFCFE4AC), // app green
                               ),
                               columnSpacing: 24,

@@ -88,8 +88,8 @@ class _NavShellState extends State<_NavShell> {
           backgroundColor: const Color(0XFFCFE4AC),
           indicatorColor: Colors.transparent,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-          iconTheme: MaterialStateProperty.resolveWith<IconThemeData>((states) {
-            if (states.contains(MaterialState.selected)) {
+          iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((states) {
+            if (states.contains(WidgetState.selected)) {
               return const IconThemeData(color: Color(0XFF759EBD), size: 32);
             }
             return const IconThemeData(color: Colors.black, size: 28);
