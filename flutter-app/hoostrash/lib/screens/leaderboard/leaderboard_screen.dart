@@ -13,7 +13,7 @@ class LeaderboardScreen extends StatefulWidget {
 }
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
-  bool showGlobal = false;
+  bool showGlobal = true;
   String period = 'weekly';
 
   final _firestore = FirebaseFirestore.instance;
@@ -95,14 +95,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                       child: Row(
                         children: [
                           _toggleButton(
-                            icon: Icons.people,
-                            isActive: !showGlobal,
-                            onTap: () => setState(() => showGlobal = false),
-                          ),
-                          _toggleButton(
                             icon: Icons.public,
                             isActive: showGlobal,
                             onTap: () => setState(() => showGlobal = true),
+                          ),
+                          _toggleButton(
+                            icon: Icons.people,
+                            isActive: !showGlobal,
+                            onTap: () => setState(() => showGlobal = false),
                           ),
                         ],
                       ),
