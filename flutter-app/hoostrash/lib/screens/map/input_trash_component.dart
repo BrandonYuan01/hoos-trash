@@ -182,12 +182,13 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
                     borderSide: BorderSide.none,
                   ),
                 ),
-                items: ['Plastic', 'Paper', 'Metal', 'Glass', 'Other']
-                    .map(
-                      (type) =>
-                          DropdownMenuItem(value: type, child: Text(type)),
-                    )
-                    .toList(),
+                items:
+                    ['Plastic', 'Paper', 'Metal', 'Glass', 'Compost', 'Other']
+                        .map(
+                          (type) =>
+                              DropdownMenuItem(value: type, child: Text(type)),
+                        )
+                        .toList(),
                 onChanged: (value) => setState(() => _trashType = value),
               ),
               const SizedBox(height: 16),
@@ -208,7 +209,7 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
                     borderSide: BorderSide.none,
                   ),
                 ),
-                items: ['Plastic', 'Recycling', 'Compost', 'Landfill']
+                items: ['Recycling', 'Compost', 'Landfill']
                     .map(
                       (type) =>
                           DropdownMenuItem(value: type, child: Text(type)),
