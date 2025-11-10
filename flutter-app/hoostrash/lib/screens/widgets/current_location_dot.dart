@@ -21,7 +21,7 @@ class BlueDot extends StatelessWidget {
           width: size,
           height: size,
           decoration: const BoxDecoration(
-            color: const Color(0xFF759EBD), // blue
+            color: Color(0xFF759EBD), // blue
             shape: BoxShape.circle,
           ),
         ),

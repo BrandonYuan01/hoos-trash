@@ -5,6 +5,9 @@ import 'package:geolocator/geolocator.dart';
 import 'input_trash_component.dart';
 import '../widgets/current_location_dot.dart';
 import '../widgets/trash_pin.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:math';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -36,6 +39,48 @@ class _MapScreenState extends State<MapScreen> {
     super.initState();
     _mapController = MapController();
     _getCurrentLocation();
+    _loadUserTrashLogs();
+  }
+
+  Future<void> _loadUserTrashLogs() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      // Not logged in: do NOT load anything from Firestore
+      return;
+    }
+
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .collection('trashLogs')
+          .get();
+
+      final positions = snapshot.docs
+          .map((doc) {
+            final data = doc.data();
+            final lat = data['lat'];
+            final lng = data['lng'];
+
+            if (lat is num && lng is num) {
+              return LatLng(lat.toDouble(), lng.toDouble());
+            }
+            return null;
+          })
+          .whereType<LatLng>()
+          .toList();
+
+      if (!mounted) return;
+
+      setState(() {
+        _loggedTrash.addAll(positions);
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error loading saved trash: $e')));
+    }
   }
 
   Future<void> _getCurrentLocation() async {
@@ -211,9 +256,10 @@ class _MapScreenState extends State<MapScreen> {
                     );
 
                     if (result is LatLng) {
+                      final adjusted = result;
                       setState(() {
-                        _loggedTrash.add(result);
-                        _mapController.move(result, 16.0);
+                        _loggedTrash.add(adjusted);
+                        _mapController.move(adjusted, 16.0);
                       });
                     } else {
                       ScaffoldMessenger.of(context).showSnackBar(

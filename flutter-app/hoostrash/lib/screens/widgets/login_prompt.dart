@@ -54,14 +54,6 @@ class LoginPrompt extends StatelessWidget {
                     try {
                       final user = await AuthService().signInWithGoogle();
                       onSignedIn?.call();
-                      /*if (user == null) {
-                        if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Sign-in cancelled or failed.'),
-                          ),
-                        );
-                        return;*/
                     } catch (e) {
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(

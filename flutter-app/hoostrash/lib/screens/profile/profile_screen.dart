@@ -8,6 +8,7 @@ import '../widgets/login_prompt.dart';
 import '../stats/achievement_screen.dart';
 import '../stats/player_stats_screen.dart';
 import '../models/achievement.dart';
+import '../stats/friends_list.dart';
 
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
@@ -20,20 +21,13 @@ class _ProfileTabState extends State<ProfileTab> {
   final _authService = AuthService();
   Map<String, dynamic>? _profileData;
   bool _isLoading = false;
+  int _friendsCount = 0;
 
   @override
   void initState() {
     super.initState();
     _user = FirebaseAuth.instance.currentUser;
     if (_user != null) _loadProfileData();
-  }
-
-  Future<void> _handleSignIn() async {
-    final user = await _authService.signInWithGoogle();
-    if (user != null) {
-      setState(() => _user = user);
-      await _loadProfileData();
-    }
   }
 
   Future<void> _handleSignOut() async {
@@ -49,6 +43,14 @@ class _ProfileTabState extends State<ProfileTab> {
           .collection('users')
           .doc(_user!.uid)
           .get();
+
+      final friendsSnapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(_user!.uid)
+          .collection('friends')
+          .get();
+
+      _friendsCount = friendsSnapshot.size;
       if (doc.exists) {
         setState(() => _profileData = doc.data());
       } else {
@@ -77,9 +79,6 @@ class _ProfileTabState extends State<ProfileTab> {
       body: _user == null
           ? LoginPrompt(
               featureName: 'Profile',
-              // You can keep your original _handleSignIn if you want to bypass the prompt’s internal call.
-              // If you prefer that, pass onSignedIn: _handleSignIn; and change the prompt’s button to call it.
-              // For now we rely on AuthService inside LoginPrompt, and just refresh state after success:
               onSignedIn: () async {
                 // mirror original behavior: sync local state & fetch profile
                 _user = FirebaseAuth.instance.currentUser;
@@ -221,6 +220,21 @@ class _ProfileTabState extends State<ProfileTab> {
                                   builder: (context) => AchievementsScreen(
                                     manager: achievementManager,
                                   ),
+                                ),
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 20),
+                          _buildStatCard(
+                            icon: Icons.group,
+                            number: _friendsCount,
+                            label: "friends",
+                            color: Colors.purple[50]!,
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const FriendsList(),
                                 ),
                               );
                             },

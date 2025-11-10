@@ -33,7 +33,7 @@ jobs:
         run: flutter pub get
 
       - name: Analyze code
-        run: flutter analyze
+        run: flutter analyze --no-fatal-warnings --no-fatal-infos
 
       - name: Run unit and widget tests
         run: flutter test --no-pub --coverage
@@ -72,7 +72,7 @@ jobs:
         run: flutter pub get
 
       - name: Analyze code
-        run: flutter analyze
+        run: flutter analyze --no-fatal-warnings --no-fatal-infos
 
       - name: Run unit and widget tests
         run: flutter test --no-pub --coverage

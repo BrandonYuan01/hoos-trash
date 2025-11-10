@@ -8,10 +8,9 @@ import 'profile/profile_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../auth_service.dart';
 
-/**This is the HomeScreen page
- * It shows the Map Page as the landing page
- * It handles the bottom nav bar logic
- */
+/// This is the HomeScreen page
+/// It shows the Map Page as the landing page
+/// It handles the bottom nav bar logic
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -89,8 +88,8 @@ class _NavShellState extends State<_NavShell> {
           backgroundColor: const Color(0XFFCFE4AC),
           indicatorColor: Colors.transparent,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-          iconTheme: MaterialStateProperty.resolveWith<IconThemeData>((states) {
-            if (states.contains(MaterialState.selected)) {
+          iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((states) {
+            if (states.contains(WidgetState.selected)) {
               return const IconThemeData(color: Color(0XFF759EBD), size: 32);
             }
             return const IconThemeData(color: Colors.black, size: 28);

@@ -182,12 +182,13 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
                     borderSide: BorderSide.none,
                   ),
                 ),
-                items: ['Plastic', 'Paper', 'Metal', 'Glass', 'Other']
-                    .map(
-                      (type) =>
-                          DropdownMenuItem(value: type, child: Text(type)),
-                    )
-                    .toList(),
+                items:
+                    ['Plastic', 'Paper', 'Metal', 'Glass', 'Compost', 'Other']
+                        .map(
+                          (type) =>
+                              DropdownMenuItem(value: type, child: Text(type)),
+                        )
+                        .toList(),
                 onChanged: (value) => setState(() => _trashType = value),
               ),
               const SizedBox(height: 16),
@@ -208,7 +209,7 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
                     borderSide: BorderSide.none,
                   ),
                 ),
-                items: ['Plastic', 'Recycling', 'Compost', 'Landfill']
+                items: ['Recycling', 'Compost', 'Landfill']
                     .map(
                       (type) =>
                           DropdownMenuItem(value: type, child: Text(type)),
@@ -227,14 +228,18 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
   Future<void> _handleSave(BuildContext content) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('User not logged in!')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Trash saved locally for this session.')),
+      );
+      Navigator.pop(context, _pinPosition);
       return;
     }
+    const int xpEarnerd = 10;
+
     final userRef = FirebaseFirestore.instance
         .collection('users')
         .doc(user.uid);
+
     final logData = {
       'dateTime': DateTime.now(),
       'trash': _trashController.text.trim(),
@@ -243,6 +248,7 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
       'lat': _pinPosition.latitude,
       'lng': _pinPosition.longitude,
       'createdAt': FieldValue.serverTimestamp(),
+      'xp': xpEarnerd,
     };
 
     final batch = FirebaseFirestore.instance.batch();
