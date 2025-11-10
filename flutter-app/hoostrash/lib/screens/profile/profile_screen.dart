@@ -28,14 +28,6 @@ class _ProfileTabState extends State<ProfileTab> {
     if (_user != null) _loadProfileData();
   }
 
-  /*Future<void> _handleSignIn() async {
-    final user = await _authService.signInWithGoogle();
-    if (user != null) {
-      setState(() => _user = user);
-      await _loadProfileData();
-    }
-  }*/
-
   Future<void> _handleSignOut() async {
     await _authService.signOut();
     setState(() => _user = null);
