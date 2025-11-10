@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../models/achievement.dart';
+import '../widgets/green_header_bar.dart';
 
 class AchievementsScreen extends StatelessWidget {
   final AchievementManager manager;
@@ -12,7 +13,11 @@ class AchievementsScreen extends StatelessWidget {
     final achievements = manager.achievements;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Achievements')),
+      appBar: GreenHeaderBar(
+        title: 'Achievements',
+        showClose: true,
+        onClose: () => Navigator.pop(context),
+      ),
       body: ListView.builder(
         itemCount: achievements.length,
         itemBuilder: (context, index) {
