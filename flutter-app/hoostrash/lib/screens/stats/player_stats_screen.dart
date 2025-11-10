@@ -65,6 +65,7 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
                 }
 
                 final now = DateTime.now();
+                final today = DateTime(now.year, now.month, now.day);
                 final dateFormatter = DateFormat('MM/dd');
 
                 // Filter logs depending on toggle
@@ -73,8 +74,11 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
                         final data = d.data() as Map<String, dynamic>;
                         final ts = data['dateTime'] as Timestamp?;
                         if (ts == null) return false;
-                        final dt = ts.toDate();
-                        return _isSameDay(dt, now);
+
+                        final dt = ts.toDate().toLocal();
+                        final logDate = DateTime(dt.year, dt.month, dt.day);
+
+                        return logDate == today; // same calendar date
                       }).toList()
                     : docs;
 
@@ -97,13 +101,21 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
                   final trash = (data['trash'] ?? '') as String;
                   final xp = (data['xp'] ?? 10) as int;
 
+                  final logDate = DateTime(
+                    dateTime.year,
+                    dateTime.month,
+                    dateTime.day,
+                  );
                   String formattedDate;
-                  final diffDays = now.difference(dateTime).inDays;
+                  print(logDate);
+
+                  final diffDays = today.difference(logDate).inDays;
+                  print(diffDays);
                   if (diffDays == 0) {
                     formattedDate = "Today";
                   } else if (diffDays == 1) {
-                    formattedDate = "1 day ago";
-                  } else if (diffDays <= 7) {
+                    formattedDate = "Yesterday";
+                  } else if (diffDays > 1 && diffDays <= 7) {
                     formattedDate = "$diffDays days ago";
                   } else {
                     formattedDate = dateFormatter.format(dateTime);
