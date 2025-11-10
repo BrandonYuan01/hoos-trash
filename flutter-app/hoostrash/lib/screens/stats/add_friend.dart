@@ -151,9 +151,14 @@ Future<void> sendFriendRequestByEmail(String emailInput) async {
     throw Exception('Friend request already sent.');
   }
 
+  final myProfileSnap = await usersRef.doc(myUid).get();
+  final myProfile = myProfileSnap.data() ?? {};
+
   // 4. Create friend request under TARGET user
   await usersRef.doc(targetUid).collection('friendRequests').doc(myUid).set({
     'fromUid': myUid,
+    'fromName': myProfile['name'] ?? currentUser.displayName ?? 'Unknown user',
+    'fromEmail': myProfile['email'] ?? currentUser.email ?? '',
     'status': 'pending',
     'createdAt': FieldValue.serverTimestamp(),
   });
