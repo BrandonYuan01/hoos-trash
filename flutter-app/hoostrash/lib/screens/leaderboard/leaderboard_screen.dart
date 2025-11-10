@@ -3,7 +3,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import '../widgets/login_prompt.dart';
-import '../stats/add_friend.dart';
 
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});

@@ -7,7 +7,6 @@ import '../widgets/current_location_dot.dart';
 import '../widgets/trash_pin.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'dart:math';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
