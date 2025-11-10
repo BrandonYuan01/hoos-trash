@@ -228,16 +228,18 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
   Future<void> _handleSave(BuildContext content) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
-      // Optional: show a small message
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Trash saved locally for this session.')),
       );
       Navigator.pop(context, _pinPosition);
       return;
     }
+    const int xpEarnerd = 10;
+
     final userRef = FirebaseFirestore.instance
         .collection('users')
         .doc(user.uid);
+
     final logData = {
       'dateTime': DateTime.now(),
       'trash': _trashController.text.trim(),
@@ -246,6 +248,7 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
       'lat': _pinPosition.latitude,
       'lng': _pinPosition.longitude,
       'createdAt': FieldValue.serverTimestamp(),
+      'xp': xpEarnerd,
     };
 
     final batch = FirebaseFirestore.instance.batch();
