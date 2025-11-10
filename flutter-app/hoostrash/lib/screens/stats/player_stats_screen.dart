@@ -95,22 +95,21 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
                 // Build rows like the mockup: Trash | 10xp | 2 days ago
                 final rows = visibleDocs.map((doc) {
                   final data = doc.data() as Map<String, dynamic>;
-                  final dateTime =
-                      (data['dateTime'] as Timestamp?)?.toDate() ??
-                      DateTime.now();
                   final trash = (data['trash'] ?? '') as String;
                   final xp = (data['xp'] ?? 10) as int;
 
-                  final logDate = DateTime(
-                    dateTime.year,
-                    dateTime.month,
-                    dateTime.day,
-                  );
-                  String formattedDate;
-                  print(logDate);
+                  final ts = data['dateTime'] as Timestamp?;
+                  final rawDate = ts?.toDate().toLocal() ?? now;
 
+                  final logDate = DateTime(
+                    rawDate.year,
+                    rawDate.month,
+                    rawDate.day,
+                  );
                   final diffDays = today.difference(logDate).inDays;
-                  print(diffDays);
+
+                  String formattedDate;
+
                   if (diffDays == 0) {
                     formattedDate = "Today";
                   } else if (diffDays == 1) {
@@ -118,7 +117,7 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
                   } else if (diffDays > 1 && diffDays <= 7) {
                     formattedDate = "$diffDays days ago";
                   } else {
-                    formattedDate = dateFormatter.format(dateTime);
+                    formattedDate = dateFormatter.format(rawDate);
                   }
 
                   return DataRow(
