@@ -1,8 +1,50 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../widgets/green_header_bar.dart';
 
-class AddFriend extends StatelessWidget {
+class AddFriend extends StatefulWidget {
   const AddFriend({super.key});
+
+  @override
+  State<AddFriend> createState() => _AddFriendState();
+}
+
+class _AddFriendState extends State<AddFriend> {
+  final TextEditingController _emailController = TextEditingController();
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleSendRequest() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Please enter an email.')));
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      await sendFriendRequestByEmail(email);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Friend request sent')));
+      Navigator.pop(context);
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,8 +66,9 @@ class AddFriend extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            // Friend identifier (email, username, or code — wire up as you prefer)
             TextField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
               decoration: InputDecoration(
                 hintText: 'Enter friend email',
                 filled: true,
@@ -37,22 +80,20 @@ class AddFriend extends StatelessWidget {
                 prefixIcon: const Icon(Icons.person_add_alt_1),
               ),
             ),
-            const SizedBox(height: 12),
 
             const Spacer(),
 
-            // Primary action button
             SizedBox(
               height: 48,
               child: FilledButton(
-                onPressed: () {
-                  // TODO: implement add-friend logic (Firestore write or Cloud Function)
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Friend request sent')),
-                  );
-                  Navigator.pop(context);
-                },
-                child: const Text('Send request'),
+                onPressed: _isLoading ? null : _handleSendRequest,
+                child: _isLoading
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Send request'),
               ),
             ),
           ],
@@ -60,4 +101,60 @@ class AddFriend extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> sendFriendRequestByEmail(String emailInput) async {
+  final currentUser = FirebaseAuth.instance.currentUser;
+  if (currentUser == null) {
+    throw Exception('You must be signed in.');
+  }
+
+  final firestore = FirebaseFirestore.instance;
+  final usersRef = firestore.collection('users');
+  final myUid = currentUser.uid;
+
+  // 1. Find the target user by email
+  final query = await usersRef
+      .where('email', isEqualTo: emailInput.trim())
+      .limit(1)
+      .get();
+
+  if (query.docs.isEmpty) {
+    throw Exception('No user found with that email.');
+  }
+
+  final targetDoc = query.docs.first;
+  final targetUid = targetDoc.id;
+
+  if (targetUid == myUid) {
+    throw Exception('You cannot add yourself.');
+  }
+
+  // 2. Already friends?
+  final friendDoc = await usersRef
+      .doc(myUid)
+      .collection('friends')
+      .doc(targetUid)
+      .get();
+  if (friendDoc.exists) {
+    throw Exception('You are already friends.');
+  }
+
+  // 3. Request already sent?
+  final existingReq = await usersRef
+      .doc(targetUid)
+      .collection('friendRequests')
+      .doc(myUid)
+      .get();
+  if (existingReq.exists &&
+      (existingReq.data()?['status'] ?? 'pending') == 'pending') {
+    throw Exception('Friend request already sent.');
+  }
+
+  // 4. Create friend request under TARGET user
+  await usersRef.doc(targetUid).collection('friendRequests').doc(myUid).set({
+    'fromUid': myUid,
+    'status': 'pending',
+    'createdAt': FieldValue.serverTimestamp(),
+  });
 }
