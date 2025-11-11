@@ -18,8 +18,24 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   final _firestore = FirebaseFirestore.instance;
   final _auth = FirebaseAuth.instance;
 
-  // Replace this with your actual theme color constant if needed
   final Color themeGreen = const Color(0xFFAAD293);
+
+  Widget _trophyForRank(int rank) {
+    switch (rank) {
+      case 1:
+        return const Icon(Icons.emoji_events, color: Colors.amber, size: 26); // Gold
+      case 2:
+        return const Icon(Icons.emoji_events, color: Colors.grey, size: 24); // Silver
+      case 3:
+        return const Icon(Icons.emoji_events, color: Color(0xFFCD7F32), size: 24); // Bronze
+      default:
+        return Text(
+          '$rank',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        );
+    }
+  }
+
 
   Query<Map<String, dynamic>> _getLeaderboardQuery() {
     String field;
@@ -34,19 +50,60 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         field = 'xp';
     }
 
-    if (showGlobal) {
-      return _firestore
+    // GLOBAL leaderboard works already
+    return _firestore
+        .collection('users')
+        .orderBy(field, descending: true)
+        .limit(50);
+  }
+
+  /// ✅ NEW: Fetch friend leaderboard fully client-side
+  Future<List<Map<String, dynamic>>> _fetchFriendsLeaderboard() async {
+    final uid = _auth.currentUser!.uid;
+
+    // Step 1: get friend UIDs from subcollection
+    final friendsSnap = await _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('friends')
+        .get();
+
+    List<String> friendUids = friendsSnap.docs
+        .map((doc) => doc.data()['uid'] as String)
+        .toList();
+
+    // Include yourself
+    friendUids.add(uid);
+
+    if (friendUids.isEmpty) return [];
+
+    // Determine which score field to use
+    final scoreField = switch (period) {
+      'weekly' => 'weeklyScore',
+      'monthly' => 'monthlyScore',
+      _ => 'xp',
+    };
+
+    // Step 2: Firestore whereIn max = 10 → query in batches
+    List<Map<String, dynamic>> results = [];
+    for (var i = 0; i < friendUids.length; i += 10) {
+      final chunk = friendUids.sublist(
+        i,
+        (i + 10 > friendUids.length) ? friendUids.length : i + 10,
+      );
+
+      final querySnap = await _firestore
           .collection('users')
-          .orderBy(field, descending: true)
-          .limit(50);
-    } else {
-      final uid = _auth.currentUser!.uid;
-      return _firestore
-          .collection('users')
-          .where('friends', arrayContains: uid)
-          .orderBy(field, descending: true)
-          .limit(50);
+          .where('uid', whereIn: chunk)
+          .get();
+
+      results.addAll(querySnap.docs.map((d) => d.data()));
     }
+
+    // Step 3: Sort client-side
+    results.sort((a, b) => (b[scoreField] ?? 0).compareTo(a[scoreField] ?? 0));
+
+    return results;
   }
 
   @override
@@ -65,26 +122,21 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         ),
       );
     }
+
     return Scaffold(
       backgroundColor: const Color(0xFFF9F9F9),
-
-      // title block
       appBar: GreenHeaderBar(title: 'Leaderboard'),
-      // main parts of page
       body: Stack(
         children: [
           Column(
             children: [
-              // control menu (leaderboard and period toggle)
+              // controls
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 20,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // toggle between friends and global leaderboard
+                    // toggle global/friends
                     Container(
                       height: 40,
                       decoration: BoxDecoration(
@@ -107,90 +159,106 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                       ),
                     ),
 
-                    // Dropdown menu for period
+                    // time period dropdown
                     DropdownButton<String>(
                       value: period,
-                      dropdownColor: Colors.white,
                       underline: Container(),
                       onChanged: (value) => setState(() => period = value!),
                       items: const [
-                        DropdownMenuItem(
-                          value: 'weekly',
-                          child: Text('Weekly'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'monthly',
-                          child: Text('Monthly'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'permanent',
-                          child: Text('Permanent'),
-                        ),
+                        DropdownMenuItem(value: 'weekly', child: Text('Weekly')),
+                        DropdownMenuItem(value: 'monthly', child: Text('Monthly')),
+                        DropdownMenuItem(value: 'permanent', child: Text('Permanent')),
                       ],
                     ),
                   ],
                 ),
               ),
 
-              // leaderboard list
+              /// ✅ Leaderboard display section
               Expanded(
-                child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                  stream: _getLeaderboardQuery().snapshots(),
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                      return const Center(
-                        child: Text("No leaderboard data yet"),
-                      );
-                    }
-
-                    final docs = snapshot.data!.docs;
-                    return ListView.builder(
-                      itemCount: docs.length,
-                      itemBuilder: (context, index) {
-                        final data = docs[index].data();
-                        final rank = index + 1;
-                        final isYou = data['uid'] == _auth.currentUser?.uid;
-
-                        final scoreField = switch (period) {
-                          'weekly' => 'weeklyScore',
-                          'monthly' => 'monthlyScore',
-                          _ => 'xp',
-                        };
-
-                        return ListTile(
-                          leading: Text(
-                            '$rank',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 18,
-                            ),
-                          ),
-                          title: Text(
-                            data['name'] ?? 'Unnamed',
-                            style: TextStyle(
-                              color: isYou ? Colors.green : Colors.black,
-                              fontWeight: isYou
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
-                            ),
-                          ),
-                          trailing: Text(
-                            '${data[scoreField] ?? 0} xp',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
+                child: showGlobal
+                    ? _buildGlobalLeaderboard()
+                    : _buildFriendLeaderboard(),
               ),
             ],
           ),
         ],
       ),
+    );
+  }
+
+  /// Global leaderboard UI — unchanged
+  Widget _buildGlobalLeaderboard() {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: _getLeaderboardQuery().snapshots(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        final docs = snapshot.data!.docs;
+        if (docs.isEmpty) return const Center(child: Text("No leaderboard data yet"));
+
+        final scoreField = switch (period) {
+          'weekly' => 'weeklyScore',
+          'monthly' => 'monthlyScore',
+          _ => 'xp',
+        };
+
+        return ListView.builder(
+          itemCount: docs.length,
+          itemBuilder: (context, index) {
+            final data = docs[index].data();
+            final isYou = data['uid'] == _auth.currentUser?.uid;
+            return ListTile(
+              leading: _trophyForRank(index + 1),
+              title: Text(
+                data['name'] ?? 'Unnamed',
+                style: TextStyle(
+                  color: isYou ? Colors.green : Colors.black,
+                  fontWeight: isYou ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+              trailing: Text("${data[scoreField] ?? 0} xp"),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  /// ✅ Friend leaderboard UI
+  Widget _buildFriendLeaderboard() {
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: _fetchFriendsLeaderboard(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        final docs = snapshot.data!;
+        if (docs.isEmpty) return const Center(child: Text("No friends yet."));
+
+        final scoreField = switch (period) {
+          'weekly' => 'weeklyScore',
+          'monthly' => 'monthlyScore',
+          _ => 'xp',
+        };
+
+        return ListView.builder(
+          itemCount: docs.length,
+          itemBuilder: (context, index) {
+            final data = docs[index];
+            final isYou = data['uid'] == _auth.currentUser?.uid;
+
+            return ListTile(
+              leading: _trophyForRank(index + 1),
+              title: Text(
+                data['name'] ?? 'Unnamed',
+                style: TextStyle(
+                  color: isYou ? Colors.green : Colors.black,
+                  fontWeight: isYou ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+              trailing: Text("${data[scoreField] ?? 0} xp"),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -203,7 +271,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOut,
         width: 60,
         height: 40,
         decoration: BoxDecoration(
