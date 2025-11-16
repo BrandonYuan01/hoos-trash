@@ -25,15 +25,9 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -60,19 +54,40 @@ class DefaultFirebaseOptions {
     messagingSenderId: '113916549871',
     projectId: 'hoostrash-adc47',
     storageBucket: 'hoostrash-adc47.firebasestorage.app',
-    androidClientId: '113916549871-afa1i9not072os9nv1r2jj3f36cmfd4d.apps.googleusercontent.com',
+    androidClientId: '113916549871-4hrbfnu28nmtg8tekd2oqavfpfbrvqv6.apps.googleusercontent.com',
     iosClientId: '113916549871-jig7c9ggthmi0tn6h6lq3mnmsvmh43u1.apps.googleusercontent.com',
     iosBundleId: 'com.example.hoostrash',
   );
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAjfMzmhFIZ5DA0tgqvyPAu2SER5HZaCUk',
-    appId: '1:846829433612:web:135d5a1d997760ec600f29',
-    messagingSenderId: '846829433612',
-    projectId: 'hoostrash-6091a',
-    authDomain: 'hoostrash-6091a.firebaseapp.com',
-    storageBucket: 'hoostrash-6091a.firebasestorage.app',
-    measurementId: 'G-ZP4R33RN7P',
+    apiKey: 'AIzaSyDm8nKme50uwU-H56TQU9BN7k2-HzHQ2Nw',
+    appId: '1:113916549871:web:ec4e0943968e8a20e5991a',
+    messagingSenderId: '113916549871',
+    projectId: 'hoostrash-adc47',
+    authDomain: 'hoostrash-adc47.firebaseapp.com',
+    storageBucket: 'hoostrash-adc47.firebasestorage.app',
+    measurementId: 'G-HVK25X6QRT',
+  );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyBj7MOLmI6GP8G8VtmkRq-vbelBsL1in6o',
+    appId: '1:113916549871:ios:a9c9cbb666acd065e5991a',
+    messagingSenderId: '113916549871',
+    projectId: 'hoostrash-adc47',
+    storageBucket: 'hoostrash-adc47.firebasestorage.app',
+    androidClientId: '113916549871-4hrbfnu28nmtg8tekd2oqavfpfbrvqv6.apps.googleusercontent.com',
+    iosClientId: '113916549871-jig7c9ggthmi0tn6h6lq3mnmsvmh43u1.apps.googleusercontent.com',
+    iosBundleId: 'com.example.hoostrash',
+  );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyDm8nKme50uwU-H56TQU9BN7k2-HzHQ2Nw',
+    appId: '1:113916549871:web:3423cf73b8c92981e5991a',
+    messagingSenderId: '113916549871',
+    projectId: 'hoostrash-adc47',
+    authDomain: 'hoostrash-adc47.firebaseapp.com',
+    storageBucket: 'hoostrash-adc47.firebasestorage.app',
+    measurementId: 'G-JCN0D07NS4',
   );
 
 }

@@ -24,14 +24,7 @@ class _MapScreenState extends State<MapScreen> {
   final List<LatLng> _loggedTrash = [];
 
   // --- TRASH CAN COORDINATES ---
-  final List<LatLng> _trashCans = const [
-    LatLng(38.03360, -78.50915),
-    LatLng(38.03369, -78.51012),
-    LatLng(38.03322, -78.51046),
-    LatLng(38.03205, -78.51104),
-    LatLng(38.03170, -78.51126),
-    LatLng(38.03273, -78.50988),
-  ];
+  List<LatLng> _trashCans = [];
 
   @override
   void initState() {
@@ -39,6 +32,39 @@ class _MapScreenState extends State<MapScreen> {
     _mapController = MapController();
     _getCurrentLocation();
     _loadUserTrashLogs();
+    _loadTrashCans();
+  }
+
+  Future<void> _loadTrashCans() async {
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('trashBins')
+          .get();
+
+      final cans = snapshot.docs.map((doc) {
+        final data = doc.data();
+        return LatLng(
+          (data['lat'] as num).toDouble(),
+          (data['lng'] as num).toDouble(),
+        );
+      }).toList();
+
+      if (!mounted) return;
+
+      setState(() {
+        _trashCans = cans;
+
+        if (_currentPosition != null) {
+          final nearestData = _findNearestTrashCan(_currentPosition!);
+          _nearestTrashCan = nearestData['location'];
+          _nearestDistance = nearestData['distance'];
+        }
+      });
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error loading trash cans: $e')));
+    }
   }
 
   Future<void> _loadUserTrashLogs() async {
