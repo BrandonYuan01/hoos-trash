@@ -32,9 +32,12 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+
     final now = DateTime.now();
-    final formattedTime = TimeOfDay.now().format(context);
-    _dateController.text = "${now.month}/${now.day}/${now.year} $formattedTime";
+    final t = TimeOfDay.now();
+
+    _dateController.text =
+        "${now.month}/${now.day}/${now.year} ${t.format(context)}";
   }
 
   @override
