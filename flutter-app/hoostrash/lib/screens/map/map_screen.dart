@@ -35,6 +35,29 @@ class _MapScreenState extends State<MapScreen> {
     _loadTrashCans();
   }
 
+  Future<void> _saveTrashCan(LatLng position) async {
+    try {
+      await FirebaseFirestore.instance.collection('trashBins').add({
+        'lat': position.latitude,
+        'lng': position.longitude,
+        'addedBy': FirebaseAuth.instance.currentUser?.uid,
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+
+      setState(() {
+        _trashCans.add(position);
+      });
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Trash can added!")));
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error saving trash can: $e")));
+    }
+  }
+
   Future<void> _loadTrashCans() async {
     try {
       final snapshot = await FirebaseFirestore.instance
@@ -336,6 +359,54 @@ class _MapScreenState extends State<MapScreen> {
                 icon: const Icon(Icons.my_location),
                 tooltip: 'Recenter to current location',
                 onPressed: _recenterToUser,
+              ),
+            ),
+          ),
+
+          Positioned(
+            bottom: 100,
+            right: 0,
+            left: 0,
+            child: Center(
+              child: ElevatedButton.icon(
+                onPressed: () async {
+                  if (_currentPosition == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text("Location not ready")),
+                    );
+                    return;
+                  }
+
+                  // Save this as a trash *can*
+                  await _saveTrashCan(_currentPosition!);
+
+                  // Recompute nearest can
+                  final nearest = _findNearestTrashCan(_currentPosition!);
+                  setState(() {
+                    _nearestTrashCan = nearest['location'];
+                    _nearestDistance = nearest['distance'];
+                  });
+                },
+                icon: const Icon(Icons.delete, color: Colors.white),
+                label: const Text(
+                  "Log Trash Can",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 20,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.orange,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 10,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  elevation: 4,
+                ),
               ),
             ),
           ),
