@@ -170,120 +170,136 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
                   return sum + xp;
                 });
 
-                return Center(
-                  child: SingleChildScrollView(
-                    child: Container(
-                      width: 320,
-                      margin: const EdgeInsets.only(top: 30, bottom: 20),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 16,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.1),
-                            blurRadius: 6,
-                            spreadRadius: 2,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // Toggle menu styled like leaderboard
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF759EBD),
-                                  borderRadius: BorderRadius.circular(25),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    _toggleTextButton(
-                                      label: 'All',
-                                      isActive: !showToday,
-                                      onTap: () {
-                                        setState(() => showToday = false);
-                                      },
-                                    ),
-                                    _toggleTextButton(
-                                      label: 'Today',
-                                      isActive: showToday,
-                                      onTap: () {
-                                        setState(() => showToday = true);
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
+                return Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.1),
+                          blurRadius: 6,
+                          spreadRadius: 2,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
 
-                          // DataTable with green header
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: DataTable(
-                              headingRowColor: WidgetStateProperty.all(
-                                const Color(0xFFCFE4AC), // app green
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Toggle menu at the top
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF759EBD),
+                                borderRadius: BorderRadius.circular(25),
                               ),
-                              columnSpacing: 24,
-                              columns: [
-                                DataColumn(
-                                  label: Center(
-                                    child: Text(
-                                      'Date',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _toggleTextButton(
+                                    label: 'All',
+                                    isActive: !showToday,
+                                    onTap: () {
+                                      setState(() => showToday = false);
+                                    },
+                                  ),
+                                  _toggleTextButton(
+                                    label: 'Today',
+                                    isActive: showToday,
+                                    onTap: () {
+                                      setState(() => showToday = true);
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+
+                        Expanded(
+                          child: SingleChildScrollView(
+                            // vertical scroll
+                            child: SingleChildScrollView(
+                              // horizontal scroll
+                              scrollDirection: Axis.horizontal,
+                              child: DataTable(
+                                headingRowColor: WidgetStateProperty.all(
+                                  const Color(0xFFCFE4AC), // app green
+                                ),
+                                columnSpacing: 24,
+                                columns: [
+                                  DataColumn(
+                                    label: SizedBox(
+                                      width: 80,
+                                      child: Center(
+                                        child: Text(
+                                          'Date',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 15,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                DataColumn(
-                                  label: Center(
-                                    child: Text(
-                                      'Trash',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
+                                  DataColumn(
+                                    label: SizedBox(
+                                      width: 100,
+                                      child: Center(
+                                        child: Text(
+                                          'Trash',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 15,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                DataColumn(
-                                  label: Center(
-                                    child: Text(
-                                      'XP',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
+                                  DataColumn(
+                                    label: SizedBox(
+                                      width: 70,
+                                      child: Center(
+                                        child: Text(
+                                          'XP',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 15,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
-                              rows: rows,
+                                ],
+                                rows: rows,
+                              ),
                             ),
                           ),
-
-                          const SizedBox(height: 10),
-                          const Divider(thickness: 1),
-                          const SizedBox(height: 6),
-                          Text(
+                        ),
+                        const SizedBox(height: 16),
+                        const Divider(thickness: 1),
+                        const SizedBox(height: 6),
+                        Center(
+                          child: Text(
                             "Tot: ${totalXp}xp",
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
-                              fontSize: 15,
+                              fontSize: 20,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 );
