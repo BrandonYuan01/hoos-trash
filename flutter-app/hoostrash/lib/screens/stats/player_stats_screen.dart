@@ -226,7 +226,7 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
                         const SizedBox(height: 12),
                         Expanded(
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(18),
                             child: ScrollConfiguration(
                               behavior: const _NoBounceScrollBehavior(),
                               child: DataTable2(

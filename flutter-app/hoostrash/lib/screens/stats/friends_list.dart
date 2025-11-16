@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
+import 'package:data_table_2/data_table_2.dart';
 
 import '../widgets/green_header_bar.dart';
 import 'add_friend.dart';
@@ -185,8 +186,9 @@ class _FriendsListState extends State<FriendsList> {
                       }).toList()
                     : <DataRow>[];
 
-                return Center(
-                  child: SingleChildScrollView(
+                return SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16.0),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -197,53 +199,105 @@ class _FriendsListState extends State<FriendsList> {
                         ),
                         // If there are friends, show the table card
                         if (hasFriends)
-                          Container(
-                            width: 320,
-                            margin: const EdgeInsets.only(top: 30, bottom: 20),
+                          Padding(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 16,
+                              horizontal: 16.0,
                             ),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.1),
-                                  blurRadius: 6,
-                                  spreadRadius: 2,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const SizedBox(height: 12),
-                                SingleChildScrollView(
-                                  scrollDirection: Axis.horizontal,
-                                  child: DataTable(
-                                    headingRowColor: WidgetStateProperty.all(
-                                      const Color(0xFFCFE4AC),
-                                    ),
-                                    columnSpacing: 24,
-                                    columns: const [
-                                      DataColumn(
-                                        label: Center(child: Text('Friend')),
-                                      ),
-                                      DataColumn(
-                                        label: Center(child: Text('Email')),
-                                      ),
-                                      DataColumn(
-                                        label: Center(
-                                          child: Text('Friends since'),
+                            child: Container(
+                              margin: const EdgeInsets.only(
+                                top: 30,
+                                bottom: 20,
+                              ),
+                              padding: const EdgeInsets.fromLTRB(
+                                16,
+                                16,
+                                16,
+                                16,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(20),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.1),
+                                    blurRadius: 6,
+                                    spreadRadius: 2,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  const SizedBox(height: 8),
+                                  // Table area: rounded, scrollable, sticky header, no bounce
+                                  SizedBox(
+                                    height:
+                                        300, // give it a height so the inner table can scroll
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(20),
+                                      child: ScrollConfiguration(
+                                        behavior:
+                                            const _NoBounceScrollBehavior(),
+                                        child: DataTable2(
+                                          headingRowColor:
+                                              WidgetStateProperty.all(
+                                                const Color(
+                                                  0xFFCFE4AC,
+                                                ), // same green as history table
+                                              ),
+                                          columnSpacing: 20,
+                                          headingRowHeight: 48,
+                                          dataRowHeight: 56,
+                                          horizontalMargin: 12,
+                                          fixedTopRows: 1,
+
+                                          columns: const [
+                                            DataColumn2(
+                                              size: ColumnSize.M,
+                                              label: Center(
+                                                child: Text(
+                                                  'Friend',
+                                                  style: TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 15,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            DataColumn2(
+                                              size: ColumnSize.L,
+                                              label: Center(
+                                                child: Text(
+                                                  'Email',
+                                                  style: TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 15,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            DataColumn2(
+                                              size: ColumnSize.S,
+                                              label: Center(
+                                                child: Text(
+                                                  'Friends since',
+                                                  style: TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 15,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+
+                                          rows: rows,
                                         ),
                                       ),
-                                    ],
-                                    rows: rows,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           )
                         else
@@ -412,5 +466,15 @@ class _FriendRequestsCard extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+class _NoBounceScrollBehavior extends ScrollBehavior {
+  const _NoBounceScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    // Removes iOS-style bounce; uses Android-like clamping instead
+    return const ClampingScrollPhysics();
   }
 }
