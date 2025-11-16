@@ -186,170 +186,182 @@ class _FriendsListState extends State<FriendsList> {
                       }).toList()
                     : <DataRow>[];
 
-                return SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _FriendRequestsCard(
-                          currentUid: user.uid,
-                          onAccept: _acceptRequest,
-                          onReject: _rejectRequest,
-                        ),
-                        // If there are friends, show the table card
-                        if (hasFriends)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16.0,
-                            ),
-                            child: Container(
-                              margin: const EdgeInsets.only(
-                                top: 30,
-                                bottom: 20,
+                return Column(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16.0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _FriendRequestsCard(
+                                currentUid: user.uid,
+                                onAccept: _acceptRequest,
+                                onReject: _rejectRequest,
                               ),
-                              padding: const EdgeInsets.fromLTRB(
-                                16,
-                                16,
-                                16,
-                                16,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.1),
-                                    blurRadius: 6,
-                                    spreadRadius: 2,
-                                    offset: const Offset(0, 2),
+                              // If there are friends, show the table card
+                              if (hasFriends)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16.0,
                                   ),
-                                ],
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  const SizedBox(height: 8),
-                                  // Table area: rounded, scrollable, sticky header, no bounce
-                                  SizedBox(
-                                    height:
-                                        300, // give it a height so the inner table can scroll
-                                    child: ClipRRect(
+                                  child: Container(
+                                    margin: const EdgeInsets.only(
+                                      top: 30,
+                                      bottom: 20,
+                                    ),
+                                    padding: const EdgeInsets.fromLTRB(
+                                      16,
+                                      16,
+                                      16,
+                                      16,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
                                       borderRadius: BorderRadius.circular(20),
-                                      child: ScrollConfiguration(
-                                        behavior:
-                                            const _NoBounceScrollBehavior(),
-                                        child: DataTable2(
-                                          headingRowColor:
-                                              WidgetStateProperty.all(
-                                                const Color(
-                                                  0xFFCFE4AC,
-                                                ), // same green as history table
-                                              ),
-                                          columnSpacing: 20,
-                                          headingRowHeight: 48,
-                                          dataRowHeight: 56,
-                                          horizontalMargin: 12,
-                                          fixedTopRows: 1,
-
-                                          columns: const [
-                                            DataColumn2(
-                                              size: ColumnSize.M,
-                                              label: Center(
-                                                child: Text(
-                                                  'Friend',
-                                                  style: TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    fontSize: 15,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                            DataColumn2(
-                                              size: ColumnSize.L,
-                                              label: Center(
-                                                child: Text(
-                                                  'Email',
-                                                  style: TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    fontSize: 15,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                            DataColumn2(
-                                              size: ColumnSize.S,
-                                              label: Center(
-                                                child: Text(
-                                                  'Friends since',
-                                                  style: TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    fontSize: 15,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-
-                                          rows: rows,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.1),
+                                          blurRadius: 6,
+                                          spreadRadius: 2,
+                                          offset: const Offset(0, 2),
                                         ),
-                                      ),
+                                      ],
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        const SizedBox(height: 8),
+                                        // Table area: rounded, scrollable, sticky header, no bounce
+                                        SizedBox(
+                                          height:
+                                              300, // give it a height so the inner table can scroll
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                            child: ScrollConfiguration(
+                                              behavior:
+                                                  const _NoBounceScrollBehavior(),
+                                              child: DataTable2(
+                                                headingRowColor:
+                                                    WidgetStateProperty.all(
+                                                      const Color(
+                                                        0xFFCFE4AC,
+                                                      ), // same green as history table
+                                                    ),
+                                                columnSpacing: 20,
+                                                headingRowHeight: 48,
+                                                dataRowHeight: 56,
+                                                horizontalMargin: 12,
+                                                fixedTopRows: 1,
+
+                                                columns: const [
+                                                  DataColumn2(
+                                                    size: ColumnSize.M,
+                                                    label: Center(
+                                                      child: Text(
+                                                        'Friend',
+                                                        style: TextStyle(
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          fontSize: 15,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  DataColumn2(
+                                                    size: ColumnSize.L,
+                                                    label: Center(
+                                                      child: Text(
+                                                        'Email',
+                                                        style: TextStyle(
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          fontSize: 15,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  DataColumn2(
+                                                    size: ColumnSize.L,
+                                                    label: Center(
+                                                      child: Text(
+                                                        'Friends since',
+                                                        style: TextStyle(
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          fontSize: 15,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+
+                                                rows: rows,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                ],
-                              ),
-                            ),
-                          )
-                        else
-                          const Padding(
-                            padding: EdgeInsets.only(top: 40, bottom: 16),
-                            child: Text(
-                              "You don't have any friends yet.\nSend some friend requests! 👋",
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 16),
-                            ),
-                          ),
-
-                        // 👇 Add Friend button always visible
-                        ElevatedButton.icon(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const AddFriend(),
-                              ),
-                            );
-                          },
-                          icon: const Icon(
-                            Icons.person_add_alt_1,
-                            color: Colors.white,
-                            size: 24,
-                          ),
-                          label: const Text(
-                            'Add Friend',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 20,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF759EBD),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 10,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            elevation: 4,
+                                )
+                              else
+                                const Padding(
+                                  padding: EdgeInsets.only(top: 40, bottom: 16),
+                                  child: Text(
+                                    "You don't have any friends yet.\nSend some friend requests! 👋",
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(fontSize: 16),
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
-
-                        const SizedBox(height: 30),
-                      ],
+                      ),
                     ),
-                  ),
+
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 60.0),
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const AddFriend(),
+                            ),
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.person_add_alt_1,
+                          color: Colors.white,
+                          size: 24,
+                        ),
+                        label: const Text(
+                          'Add Friend',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 20,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF759EBD),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 10,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          elevation: 4,
+                        ),
+                      ),
+                    ),
+                  ],
                 );
               },
             ),
