@@ -225,58 +225,64 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
                         ),
                         const SizedBox(height: 12),
                         Expanded(
-                          child: DataTable2(
-                            headingRowColor: WidgetStateProperty.all(
-                              const Color(0xFFCFE4AC),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: ScrollConfiguration(
+                              behavior: const _NoBounceScrollBehavior(),
+                              child: DataTable2(
+                                headingRowColor: WidgetStateProperty.all(
+                                  const Color(0xFFCFE4AC),
+                                ),
+                                columnSpacing: 20,
+                                headingRowHeight: 48,
+                                dataRowHeight: 56,
+                                horizontalMargin: 12,
+
+                                // Make header sticky
+                                fixedTopRows: 1,
+
+                                columns: [
+                                  DataColumn2(
+                                    size: ColumnSize.S,
+                                    label: Center(
+                                      child: Text(
+                                        'Date',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  DataColumn2(
+                                    size: ColumnSize.M,
+                                    label: Center(
+                                      child: Text(
+                                        'Trash',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  DataColumn2(
+                                    size: ColumnSize.S,
+                                    label: Center(
+                                      child: Text(
+                                        'XP',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+
+                                rows: rows,
+                              ),
                             ),
-                            columnSpacing: 20,
-                            headingRowHeight: 48,
-                            dataRowHeight: 56,
-                            horizontalMargin: 12,
-
-                            // Make header sticky
-                            fixedTopRows: 1,
-
-                            columns: [
-                              DataColumn2(
-                                size: ColumnSize.S,
-                                label: Center(
-                                  child: Text(
-                                    'Date',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              DataColumn2(
-                                size: ColumnSize.M,
-                                label: Center(
-                                  child: Text(
-                                    'Trash',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              DataColumn2(
-                                size: ColumnSize.S,
-                                label: Center(
-                                  child: Text(
-                                    'XP',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-
-                            rows: rows,
                           ),
                         ),
 
@@ -328,5 +334,15 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
         ),
       ),
     );
+  }
+}
+
+class _NoBounceScrollBehavior extends ScrollBehavior {
+  const _NoBounceScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    // Removes the iOS-style bounce and uses Android-style clamping instead
+    return const ClampingScrollPhysics();
   }
 }
