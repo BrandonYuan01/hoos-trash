@@ -219,13 +219,6 @@ class _FriendsListState extends State<FriendsList> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Text(
-                                  'Your Friends',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
                                 const SizedBox(height: 12),
                                 SingleChildScrollView(
                                   scrollDirection: Axis.horizontal,
