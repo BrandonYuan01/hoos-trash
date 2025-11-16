@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import '../widgets/green_header_bar.dart';
+import 'package:data_table_2/data_table_2.dart';
 
 class PlayerStatsScreen extends StatefulWidget {
   const PlayerStatsScreen({super.key});
@@ -223,70 +224,62 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
                           ],
                         ),
                         const SizedBox(height: 12),
-
                         Expanded(
-                          child: SingleChildScrollView(
-                            // vertical scroll
-                            child: SingleChildScrollView(
-                              // horizontal scroll
-                              scrollDirection: Axis.horizontal,
-                              child: DataTable(
-                                headingRowColor: WidgetStateProperty.all(
-                                  const Color(0xFFCFE4AC), // app green
-                                ),
-                                columnSpacing: 24,
-                                columns: [
-                                  DataColumn(
-                                    label: SizedBox(
-                                      width: 80,
-                                      child: Center(
-                                        child: Text(
-                                          'Date',
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 15,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  DataColumn(
-                                    label: SizedBox(
-                                      width: 100,
-                                      child: Center(
-                                        child: Text(
-                                          'Trash',
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 15,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  DataColumn(
-                                    label: SizedBox(
-                                      width: 70,
-                                      child: Center(
-                                        child: Text(
-                                          'XP',
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 15,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                                rows: rows,
-                              ),
+                          child: DataTable2(
+                            headingRowColor: WidgetStateProperty.all(
+                              const Color(0xFFCFE4AC),
                             ),
+                            columnSpacing: 20,
+                            headingRowHeight: 48,
+                            dataRowHeight: 56,
+                            horizontalMargin: 12,
+
+                            // Make header sticky
+                            fixedTopRows: 1,
+
+                            columns: [
+                              DataColumn2(
+                                size: ColumnSize.S,
+                                label: Center(
+                                  child: Text(
+                                    'Date',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              DataColumn2(
+                                size: ColumnSize.M,
+                                label: Center(
+                                  child: Text(
+                                    'Trash',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              DataColumn2(
+                                size: ColumnSize.S,
+                                label: Center(
+                                  child: Text(
+                                    'XP',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+
+                            rows: rows,
                           ),
                         ),
+
                         const SizedBox(height: 16),
                         const Divider(thickness: 1),
                         const SizedBox(height: 6),
