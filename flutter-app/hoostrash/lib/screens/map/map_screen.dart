@@ -7,7 +7,6 @@ import '../widgets/current_location_dot.dart';
 import '../widgets/trash_pin.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'dart:math';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -25,14 +24,7 @@ class _MapScreenState extends State<MapScreen> {
   final List<LatLng> _loggedTrash = [];
 
   // --- TRASH CAN COORDINATES ---
-  final List<LatLng> _trashCans = const [
-    LatLng(38.03360, -78.50915),
-    LatLng(38.03369, -78.51012),
-    LatLng(38.03322, -78.51046),
-    LatLng(38.03205, -78.51104),
-    LatLng(38.03170, -78.51126),
-    LatLng(38.03273, -78.50988),
-  ];
+  List<LatLng> _trashCans = [];
 
   @override
   void initState() {
@@ -40,6 +32,62 @@ class _MapScreenState extends State<MapScreen> {
     _mapController = MapController();
     _getCurrentLocation();
     _loadUserTrashLogs();
+    _loadTrashCans();
+  }
+
+  Future<void> _saveTrashCan(LatLng position) async {
+    try {
+      await FirebaseFirestore.instance.collection('trashBins').add({
+        'lat': position.latitude,
+        'lng': position.longitude,
+        'addedBy': FirebaseAuth.instance.currentUser?.uid,
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+
+      setState(() {
+        _trashCans.add(position);
+      });
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Trash can added!")));
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error saving trash can: $e")));
+    }
+  }
+
+  Future<void> _loadTrashCans() async {
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('trashBins')
+          .get();
+
+      final cans = snapshot.docs.map((doc) {
+        final data = doc.data();
+        return LatLng(
+          (data['lat'] as num).toDouble(),
+          (data['lng'] as num).toDouble(),
+        );
+      }).toList();
+
+      if (!mounted) return;
+
+      setState(() {
+        _trashCans = cans;
+
+        if (_currentPosition != null) {
+          final nearestData = _findNearestTrashCan(_currentPosition!);
+          _nearestTrashCan = nearestData['location'];
+          _nearestDistance = nearestData['distance'];
+        }
+      });
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error loading trash cans: $e')));
+    }
   }
 
   Future<void> _loadUserTrashLogs() async {
@@ -311,6 +359,54 @@ class _MapScreenState extends State<MapScreen> {
                 icon: const Icon(Icons.my_location),
                 tooltip: 'Recenter to current location',
                 onPressed: _recenterToUser,
+              ),
+            ),
+          ),
+
+          Positioned(
+            bottom: 100,
+            right: 0,
+            left: 0,
+            child: Center(
+              child: ElevatedButton.icon(
+                onPressed: () async {
+                  if (_currentPosition == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text("Location not ready")),
+                    );
+                    return;
+                  }
+
+                  // Save this as a trash *can*
+                  await _saveTrashCan(_currentPosition!);
+
+                  // Recompute nearest can
+                  final nearest = _findNearestTrashCan(_currentPosition!);
+                  setState(() {
+                    _nearestTrashCan = nearest['location'];
+                    _nearestDistance = nearest['distance'];
+                  });
+                },
+                icon: const Icon(Icons.delete, color: Colors.white),
+                label: const Text(
+                  "Log Trash Can",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 20,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.orange,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 10,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  elevation: 4,
+                ),
               ),
             ),
           ),

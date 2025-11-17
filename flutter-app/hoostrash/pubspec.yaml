@@ -8,6 +8,7 @@ environment:
   sdk: ^3.9.2
 
 dependencies:
+  data_table_2: ^2.5.8
   flutter:
     sdk: flutter
 

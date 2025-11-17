@@ -6,7 +6,6 @@ import 'pet/pet_screen.dart';
 import 'profile/profile_screen.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import '../auth_service.dart';
 
 /// This is the HomeScreen page
 /// It shows the Map Page as the landing page
