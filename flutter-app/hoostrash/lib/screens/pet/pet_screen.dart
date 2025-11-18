@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import 'package:flame/game.dart';
 import '../widgets/pet_animation.dart';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -52,8 +51,7 @@ class PetScreen extends StatelessWidget {
                     final data = snapshot.data!.data()!;
                     final int xp = (data['xp'] ?? 0) as int;
 
-                    // TODO: adjust this to your level system if needed
-                    const int xpToNextLevel = 500;
+                    const int xpToNextLevel = 100;
                     final double progress = (xp / xpToNextLevel).clamp(
                       0.0,
                       1.0,
@@ -88,6 +86,7 @@ class PetScreen extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                 ),
+
                                 // label
                                 Positioned.fill(
                                   child: Center(

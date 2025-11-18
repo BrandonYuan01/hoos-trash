@@ -12,7 +12,7 @@ class PetAnimation extends FlameGame {
       spriteSheet,
       SpriteAnimationData.sequenced(
         amount: 4,
-        textureSize: Vector2(47, 47),
+        textureSize: Vector2(48, 48),
         stepTime: 0.25,
       ),
     );

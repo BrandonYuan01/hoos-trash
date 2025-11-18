@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import 'profile_picture_component.dart';
+import 'profile_screen.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -12,10 +13,11 @@ class EditProfilePage extends StatefulWidget {
 }
 
 class _EditProfilePageState extends State<EditProfilePage> {
-  final _user = FirebaseAuth.instance.currentUser!;
+  User? _user;
   final _formKey = GlobalKey<FormState>();
+  Map<String, dynamic>? _profileData;
 
-  late TextEditingController _usernameController;
+  late TextEditingController _nameController;
   late TextEditingController _bioController;
 
   bool _isSaving = false;
@@ -24,19 +26,24 @@ class _EditProfilePageState extends State<EditProfilePage> {
   @override
   void initState() {
     super.initState();
-    _usernameController = TextEditingController(text: _user.displayName ?? '');
-    _bioController = TextEditingController();
-    _photoUrl = _user.photoURL;
 
-    // get bio from Firestore if available
-    FirebaseFirestore.instance.collection('users').doc(_user.uid).get().then((
+    _user = FirebaseAuth.instance.currentUser;
+
+    // IMPORTANT: initialize controllers FIRST
+    _nameController = TextEditingController();
+    _bioController = TextEditingController();
+
+    // THEN load Firestore data
+    FirebaseFirestore.instance.collection('users').doc(_user!.uid).get().then((
       doc,
     ) {
-      if (doc.exists && doc.data()!.containsKey('bio')) {
-        setState(() {
-          _bioController.text = doc['bio'] ?? '';
-        });
-      }
+      final data = doc.data()!;
+
+      setState(() {
+        _photoUrl = data['photoUrl'];
+        _nameController.text = data['name'] ?? '';
+        _bioController.text = data['bio'] ?? '';
+      });
     });
   }
 
@@ -45,8 +52,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
     setState(() => _isSaving = true);
 
-    await FirebaseFirestore.instance.collection('users').doc(_user.uid).set({
-      'name': _usernameController.text.trim(),
+    await FirebaseFirestore.instance.collection('users').doc(_user!.uid).set({
+      'name': _nameController.text.trim(),
       'bio': _bioController.text.trim(),
       'photoUrl': _photoUrl,
     }, SetOptions(merge: true));
@@ -89,9 +96,17 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 },
                 child: CircleAvatar(
                   radius: 45,
-                  backgroundImage: _photoUrl != null
-                      ? NetworkImage(_photoUrl!)
-                      : null,
+                  backgroundImage: (() {
+                    if (_photoUrl == null) return null;
+
+                    // If the photoUrl points to an asset (your custom profile icons)
+                    if (_photoUrl!.startsWith('assets/')) {
+                      return AssetImage(_photoUrl!);
+                    }
+
+                    // Otherwise assume it's a network image (Google account photo)
+                    return NetworkImage(_photoUrl!) as ImageProvider;
+                  })(),
                   child: _photoUrl == null
                       ? const Icon(
                           Icons.camera_alt,
@@ -111,7 +126,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     ),
                   );
                   if (newPhoto != null) {
-                    setState(() => _photoUrl = newPhoto);
+                    final uid = FirebaseAuth.instance.currentUser!.uid;
+
+                    await FirebaseFirestore.instance
+                        .collection('users')
+                        .doc(uid)
+                        .update({'photoUrl': newPhoto});
                   }
                 },
                 child: const Text("Change Picture"),
@@ -120,7 +140,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
               // edit username
               TextFormField(
-                controller: _usernameController,
+                controller: _nameController,
                 decoration: const InputDecoration(labelText: "Username"),
                 validator: (value) =>
                     value == null || value.isEmpty ? 'Enter a username' : null,
@@ -141,13 +161,20 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 onPressed: () async {
                   await FirebaseFirestore.instance
                       .collection('users')
-                      .doc(_user.uid)
-                      .delete();
-                  await FirebaseAuth.instance.signOut();
-                  if (context.mounted) {
-                    Navigator.popUntil(context, (route) => route.isFirst);
-                  }
+                      .doc(_user!.uid)
+                      .update({
+                        'name': _nameController.text,
+                        'bio': _bioController.text,
+                        'photoUrl': _photoUrl,
+                      });
+
+                  Navigator.pop(context, {
+                    'name': _nameController.text,
+                    'bio': _bioController.text,
+                    'photoUrl': _photoUrl,
+                  });
                 },
+
                 child: const Text("Delete Profile"),
               ),
             ],

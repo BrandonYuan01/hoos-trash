@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import '../../auth_service.dart';
@@ -22,12 +23,21 @@ class _ProfileTabState extends State<ProfileTab> {
   Map<String, dynamic>? _profileData;
   bool _isLoading = false;
   int _friendsCount = 0;
+  late String profileCreated;
 
   @override
   void initState() {
     super.initState();
     _user = FirebaseAuth.instance.currentUser;
-    if (_user != null) _loadProfileData();
+    if (_user != null) {
+      final date = _user!.metadata.creationTime;
+      if (date != null) {
+        profileCreated = DateFormat('MMM d, yyyy').format(date);
+      } else {
+        profileCreated = 'N/A';
+      }
+      _loadProfileData();
+    }
   }
 
   Future<void> _handleSignOut() async {
@@ -106,18 +116,24 @@ class _ProfileTabState extends State<ProfileTab> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          // avatar (Firestore photoUrl -> Google photoURL -> icon)
+                          // avatar (Firestore photoUrl -> Google photoURL -> icon OR custom pfp image from assets)
                           CircleAvatar(
-                            backgroundImage:
-                                (_profileData?['photoUrl'] ??
-                                        _user?.photoURL) !=
-                                    null
-                                ? NetworkImage(
-                                    _profileData?['photoUrl'] ??
-                                        _user!.photoURL!,
-                                  )
-                                : null,
                             radius: 40,
+                            backgroundImage:
+                                (() {
+                                      final url =
+                                          _profileData?['photoUrl'] ??
+                                          _user?.photoURL;
+
+                                      if (url == null) return null;
+
+                                      if (url.startsWith('assets/')) {
+                                        return AssetImage(url);
+                                      }
+
+                                      return NetworkImage(url);
+                                    })()
+                                    as ImageProvider<Object>?,
                             child:
                                 (_profileData?['photoUrl'] ??
                                         _user?.photoURL) ==
@@ -140,7 +156,7 @@ class _ProfileTabState extends State<ProfileTab> {
                                 ),
                               ),
                               Text(
-                                "Member since: ${_user!.metadata.creationTime?.toLocal().toString().split(' ').first ?? 'N/A'}",
+                                "Member since: ${profileCreated}",
                                 style: const TextStyle(
                                   fontSize: 11,
                                   color: Colors.black54,
@@ -192,18 +208,39 @@ class _ProfileTabState extends State<ProfileTab> {
                       // Stats
                       Column(
                         children: [
-                          _buildStatCard(
-                            icon: Icons.tag,
-                            number: _profileData?['xp'] ?? 0,
-                            label: "xp",
-                            color: Colors.blue[50]!,
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      const PlayerStatsScreen(),
-                                ),
+                          // streambuilder to automatically update xp
+                          StreamBuilder<DocumentSnapshot>(
+                            stream: FirebaseFirestore.instance
+                                .collection('users')
+                                .doc(_user!.uid)
+                                .snapshots(),
+                            builder: (context, snapshot) {
+                              if (!snapshot.hasData) {
+                                return _buildStatCard(
+                                  icon: Icons.tag,
+                                  number: 0,
+                                  label: "xp",
+                                  color: Colors.blue[50]!,
+                                  onPressed: () {},
+                                );
+                              }
+                              final data =
+                                  snapshot.data!.data() as Map<String, dynamic>;
+                              final xp = data['xp'] ?? 0;
+                              return _buildStatCard(
+                                icon: Icons.tag,
+                                number: xp,
+                                label: "xp",
+                                color: Colors.blue[50]!,
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const PlayerStatsScreen(),
+                                    ),
+                                  );
+                                },
                               );
                             },
                           ),
@@ -229,7 +266,7 @@ class _ProfileTabState extends State<ProfileTab> {
                             icon: Icons.group,
                             number: _friendsCount,
                             label: "friends",
-                            color: Colors.purple[50]!,
+                            color: const Color.fromARGB(255, 255, 245, 200)!,
                             onPressed: () {
                               Navigator.push(
                                 context,

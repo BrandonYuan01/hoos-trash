@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 
 class ProfilePicturePage extends StatelessWidget {
   const ProfilePicturePage({super.key});
@@ -14,31 +15,10 @@ class ProfilePicturePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFAAD293),
-        elevation: 0,
-        centerTitle: true,
-
-        // close pfp edit
-        leading: TextButton(
-          onPressed: () => Navigator.pop(context),
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          ),
-          child: const Text('Close', style: TextStyle(color: Colors.black)),
-        ),
-        title: const Text(
-          'Profile Picture',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-
-        // save pfp edit
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Save', style: TextStyle(color: Colors.black)),
-          ),
-        ],
+      appBar: GreenHeaderBar(
+        title: 'Edit Profile Picture',
+        showClose: true,
+        onClose: () => Navigator.pop(context),
       ),
       body: Padding(
         padding: const EdgeInsets.all(20),

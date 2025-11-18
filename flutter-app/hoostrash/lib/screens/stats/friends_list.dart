@@ -310,12 +310,17 @@ class _FriendsListState extends State<FriendsList> {
                                   ),
                                 )
                               else
-                                const Padding(
-                                  padding: EdgeInsets.only(top: 40, bottom: 16),
-                                  child: Text(
-                                    "You don't have any friends yet.\nSend some friend requests! 👋",
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(fontSize: 16),
+                                Center(
+                                  child: Padding(
+                                    padding: EdgeInsets.only(
+                                      top: 40,
+                                      bottom: 16,
+                                    ),
+                                    child: Text(
+                                      "You don't have any friends yet.\nSend some friend requests! 👋",
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(fontSize: 16),
+                                    ),
                                   ),
                                 ),
                             ],
