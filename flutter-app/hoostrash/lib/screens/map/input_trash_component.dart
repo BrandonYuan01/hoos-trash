@@ -4,6 +4,7 @@ import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:intl/intl.dart';
 
 class LogTrashScreen extends StatefulWidget {
   const LogTrashScreen({super.key, this.initialPosition});
@@ -243,8 +244,15 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
         .collection('users')
         .doc(user.uid);
 
+    DateTime parsedDate;
+    try {
+      parsedDate = DateFormat("M/d/yyyy h:mm a").parse(_dateController.text);
+    } catch (_) {
+      parsedDate = DateTime.now();
+    }
+
     final logData = {
-      'dateTime': DateTime.now(),
+      'dateTime': parsedDate,
       'trash': _trashController.text.trim(),
       'trashType': _trashType,
       'binType': _binType,
