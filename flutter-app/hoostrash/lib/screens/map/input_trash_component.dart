@@ -4,6 +4,7 @@ import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../models/xp_service.dart';
 
 class LogTrashScreen extends StatefulWidget {
   const LogTrashScreen({super.key, this.initialPosition});
@@ -228,6 +229,7 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
     );
   }
 
+  /*
   Future<void> _handleSave(BuildContext content) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
@@ -270,6 +272,66 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
 
     try {
       await batch.commit();
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Trash saved!')));
+        Navigator.pop(context, _pinPosition);
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error saving: $e')));
+    }
+  }
+  */
+  Future<void> _handleSave(BuildContext context) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Trash saved locally for this session.')),
+      );
+      Navigator.pop(context, _pinPosition);
+      return;
+    }
+
+    const int xpEarned = 10;
+
+    final userRef = FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid);
+
+    final logData = {
+      'dateTime': DateTime.now(),
+      'trash': _trashController.text.trim(),
+      'trashType': _trashType,
+      'binType': _binType,
+      'lat': _pinPosition.latitude,
+      'lng': _pinPosition.longitude,
+      'createdAt': FieldValue.serverTimestamp(),
+      'xp': xpEarned,
+    };
+
+    final batch = FirebaseFirestore.instance.batch();
+
+    // Add the log
+    final logRef = userRef.collection('trashLogs').doc();
+    batch.set(logRef, logData);
+
+    // Increment trash counters (BUT NOT XP!)
+    batch.update(userRef, {
+      'totalTrash': FieldValue.increment(1),
+      'weeklyScore': FieldValue.increment(10),
+      'monthlyScore': FieldValue.increment(10),
+    });
+
+    try {
+      await batch.commit();
+
+      // ⭐ IMPORTANT ⭐
+      // Award XP *after* saving and let XpService handle evolution popup
+      await XpService.addXp(context, xpEarned);
+
       if (mounted) {
         ScaffoldMessenger.of(
           context,

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../auth_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../navbar.dart';
 
 class LoginPrompt extends StatelessWidget {
   final String featureName;
   final VoidCallback? onSignedIn;
-  final String? title; // optional custom title (defaults to "Sign in required")
-  final String? message; // optional custom message body
+  final String? title;
+  final String? message;
 
   const LoginPrompt({
     super.key,
@@ -46,14 +48,20 @@ class LoginPrompt extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
-                // Google-styled CTA (you can swap to a branded asset later)
                 FilledButton.icon(
                   icon: const Icon(Icons.login),
                   label: const Text('Sign in with Google'),
                   onPressed: () async {
                     try {
-                      final user = await AuthService().signInWithGoogle();
-                      onSignedIn?.call();
+                      await AuthService().signInWithGoogle();
+
+                      if (!context.mounted) return;
+
+                      // Navigate to HomeScreen - it will handle pet check
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const HomeScreen()),
+                      );
                     } catch (e) {
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
