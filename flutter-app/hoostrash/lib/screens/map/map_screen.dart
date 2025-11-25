@@ -70,8 +70,9 @@ class _MapScreenState extends State<MapScreen> {
       setState(() => _loggedTrash.addAll(positions));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Error loading saved trash: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error loading saved trash: $e')));
     }
   }
 
@@ -115,8 +116,9 @@ class _MapScreenState extends State<MapScreen> {
         _friendsTrash.addAll(allFriendsTrash);
       });
     } catch (e) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Error loading friends trash: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error loading friends trash: $e')),
+      );
     }
   }
 
@@ -125,7 +127,9 @@ class _MapScreenState extends State<MapScreen> {
   // ----------------------------------------------------------
   Future<void> _loadTrashCans() async {
     try {
-      final snapshot = await FirebaseFirestore.instance.collection('trashBins').get();
+      final snapshot = await FirebaseFirestore.instance
+          .collection('trashBins')
+          .get();
 
       final cans = snapshot.docs.map((doc) {
         final data = doc.data();
@@ -146,8 +150,9 @@ class _MapScreenState extends State<MapScreen> {
         }
       });
     } catch (e) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Error loading trash cans: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error loading trash cans: $e')));
     }
   }
 
@@ -157,8 +162,9 @@ class _MapScreenState extends State<MapScreen> {
   Future<void> _getCurrentLocation() async {
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Please enable location services')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enable location services')),
+      );
       setState(() => _isLoading = false);
       return;
     }
@@ -167,8 +173,9 @@ class _MapScreenState extends State<MapScreen> {
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Location permissions denied')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Location permissions denied')),
+        );
         setState(() => _isLoading = false);
         return;
       }
@@ -176,7 +183,9 @@ class _MapScreenState extends State<MapScreen> {
 
     if (permission == LocationPermission.deniedForever) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Location permissions permanently denied')),
+        const SnackBar(
+          content: Text('Location permissions permanently denied'),
+        ),
       );
       setState(() => _isLoading = false);
       return;
@@ -224,15 +233,16 @@ class _MapScreenState extends State<MapScreen> {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        width: 50,
+        width: 60,
         height: 40,
         decoration: BoxDecoration(
-          color: isActive ? Colors.white : Colors.transparent,
+          color: isActive ? Colors.blue.shade100 : Colors.transparent,
           borderRadius: BorderRadius.circular(25),
         ),
         child: Icon(
           icon,
-          color: isActive ? Colors.black87 : Colors.white,
+          color: isActive ? Colors.black : Colors.white,
+          size: 22,
         ),
       ),
     );
@@ -256,8 +266,9 @@ class _MapScreenState extends State<MapScreen> {
       _mapController.move(userLatLng, 16.0);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Unable to get current location')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to get current location')),
+      );
     }
   }
 
@@ -271,11 +282,13 @@ class _MapScreenState extends State<MapScreen> {
       });
 
       setState(() => _trashCans.add(position));
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text("Trash can added!")));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Trash can added!")));
     } catch (e) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text("Error saving trash can: $e")));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error saving trash can: $e")));
     }
   }
 
@@ -293,13 +306,17 @@ class _MapScreenState extends State<MapScreen> {
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              initialCenter: _currentPosition ?? const LatLng(38.0336, -78.5080),
+              initialCenter:
+                  _currentPosition ?? const LatLng(38.0336, -78.5080),
               initialZoom: 15,
-              interactionOptions: const InteractionOptions(flags: InteractiveFlag.all),
+              interactionOptions: const InteractionOptions(
+                flags: InteractiveFlag.all,
+              ),
             ),
             children: [
               TileLayer(
-                urlTemplate: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                urlTemplate:
+                    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
                 subdomains: const ['a', 'b', 'c'],
               ),
 
@@ -327,7 +344,9 @@ class _MapScreenState extends State<MapScreen> {
                     height: size,
                     child: TrashPin(
                       icon: Icons.delete,
-                      pinColor: isNearest ? Colors.orange : const Color(0xFF759EBD),
+                      pinColor: isNearest
+                          ? Colors.orange
+                          : const Color(0xFF759EBD),
                       iconColor: Colors.white,
                       size: size,
                     ),
@@ -344,7 +363,11 @@ class _MapScreenState extends State<MapScreen> {
                       point: pos,
                       width: 40,
                       height: 40,
-                      child: const Icon(Icons.location_pin, size: 40, color: Colors.green),
+                      child: const Icon(
+                        Icons.location_pin,
+                        size: 40,
+                        color: Colors.green,
+                      ),
                     ),
                   ),
 
@@ -355,7 +378,11 @@ class _MapScreenState extends State<MapScreen> {
                         point: pos,
                         width: 38,
                         height: 38,
-                        child: const Icon(Icons.location_pin, size: 38, color: Colors.blue),
+                        child: const Icon(
+                          Icons.location_pin,
+                          size: 38,
+                          color: Colors.blue,
+                        ),
                       ),
                     ),
                 ],
@@ -369,23 +396,28 @@ class _MapScreenState extends State<MapScreen> {
             ),
 
           // ============================================================== //
-          // TOGGLE BUTTON (TOP RIGHT) //
+          // TOGGLE BUTTON (TOP) //
           // ============================================================== //
           Positioned(
-            top: 40,
+            top: 55,
             left: 0,
             right: 0,
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 2), // optional small padding
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 2,
+                ), // optional small padding
                 height: 40,
                 decoration: BoxDecoration(
                   color: const Color(0xFF759EBD),
                   borderRadius: BorderRadius.circular(25),
-                  boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6)],
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black26, blurRadius: 6),
+                  ],
                 ),
                 child: Row(
-                  mainAxisSize: MainAxisSize.min, // ensures Row only takes as much width as needed
+                  mainAxisSize: MainAxisSize
+                      .min, // ensures Row only takes as much width as needed
                   children: [
                     _toggleButton(
                       icon: Icons.person,
@@ -414,9 +446,16 @@ class _MapScreenState extends State<MapScreen> {
               child: Container(
                 width: 72,
                 height: 72,
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.black87),
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.black87,
+                ),
                 child: IconButton(
-                  icon: const Icon(Icons.delete_sweep, size: 40, color: Colors.white),
+                  icon: const Icon(
+                    Icons.delete_sweep,
+                    size: 40,
+                    color: Colors.white,
+                  ),
                   onPressed: () async {
                     if (_currentPosition != null) {
                       final result = await Navigator.push(
@@ -448,7 +487,10 @@ class _MapScreenState extends State<MapScreen> {
             child: Container(
               width: 48,
               height: 48,
-              decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+              ),
               child: IconButton(
                 icon: const Icon(Icons.my_location, color: Colors.black87),
                 onPressed: _recenterToUser,
@@ -462,7 +504,10 @@ class _MapScreenState extends State<MapScreen> {
             child: Container(
               width: 60,
               height: 60,
-              decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.black87),
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.black87,
+              ),
               child: IconButton(
                 icon: Stack(
                   alignment: Alignment.center,
@@ -471,14 +516,19 @@ class _MapScreenState extends State<MapScreen> {
                     Positioned(
                       bottom: -1,
                       right: -2,
-                      child: Icon(Icons.add_circle, size: 14, color: Colors.white),
+                      child: Icon(
+                        Icons.add_circle,
+                        size: 14,
+                        color: Colors.white,
+                      ),
                     ),
                   ],
                 ),
                 onPressed: () async {
                   if (_currentPosition == null) {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text("Location not ready")));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text("Location not ready")),
+                    );
                     return;
                   }
 
@@ -496,19 +546,25 @@ class _MapScreenState extends State<MapScreen> {
 
           if (_nearestDistance != null && !_isLoading)
             Positioned(
-              top: 90,
+              top: 105,
               left: 0,
               right: 0,
               child: Center(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.9),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     'Nearest trash can: ${_nearestDistance!.toStringAsFixed(1)} meters away',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
