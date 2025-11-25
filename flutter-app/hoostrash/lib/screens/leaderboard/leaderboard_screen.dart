@@ -23,11 +23,23 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   Widget _trophyForRank(int rank) {
     switch (rank) {
       case 1:
-        return const Icon(Icons.emoji_events, color: Colors.amber, size: 26); // Gold
+        return const Icon(
+          Icons.emoji_events,
+          color: Colors.amber,
+          size: 26,
+        ); // Gold
       case 2:
-        return const Icon(Icons.emoji_events, color: Colors.grey, size: 24); // Silver
+        return const Icon(
+          Icons.emoji_events,
+          color: Colors.grey,
+          size: 24,
+        ); // Silver
       case 3:
-        return const Icon(Icons.emoji_events, color: Color(0xFFCD7F32), size: 24); // Bronze
+        return const Icon(
+          Icons.emoji_events,
+          color: Color(0xFFCD7F32),
+          size: 24,
+        ); // Bronze
       default:
         return Text(
           '$rank',
@@ -35,7 +47,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         );
     }
   }
-
 
   Query<Map<String, dynamic>> _getLeaderboardQuery() {
     String field;
@@ -132,7 +143,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             children: [
               // controls
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 20,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -165,9 +179,18 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                       underline: Container(),
                       onChanged: (value) => setState(() => period = value!),
                       items: const [
-                        DropdownMenuItem(value: 'weekly', child: Text('Weekly')),
-                        DropdownMenuItem(value: 'monthly', child: Text('Monthly')),
-                        DropdownMenuItem(value: 'permanent', child: Text('Permanent')),
+                        DropdownMenuItem(
+                          value: 'weekly',
+                          child: Text('Weekly'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'monthly',
+                          child: Text('Monthly'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'permanent',
+                          child: Text('Permanent'),
+                        ),
                       ],
                     ),
                   ],
@@ -192,9 +215,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: _getLeaderboardQuery().snapshots(),
       builder: (context, snapshot) {
-        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        if (!snapshot.hasData)
+          return const Center(child: CircularProgressIndicator());
         final docs = snapshot.data!.docs;
-        if (docs.isEmpty) return const Center(child: Text("No leaderboard data yet"));
+        if (docs.isEmpty)
+          return const Center(child: Text("No leaderboard data yet"));
 
         final scoreField = switch (period) {
           'weekly' => 'weeklyScore',
@@ -229,7 +254,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: _fetchFriendsLeaderboard(),
       builder: (context, snapshot) {
-        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        if (!snapshot.hasData)
+          return const Center(child: CircularProgressIndicator());
         final docs = snapshot.data!;
         if (docs.isEmpty) return const Center(child: Text("No friends yet."));
 
@@ -277,7 +303,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           color: isActive ? Colors.blue.shade100 : Colors.transparent,
           borderRadius: BorderRadius.circular(25),
         ),
-        child: Icon(icon, color: Colors.black, size: 22),
+        child: Icon(
+          icon,
+          color: isActive ? Colors.black : Colors.white,
+          size: 22,
+        ),
       ),
     );
   }

@@ -82,16 +82,6 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
                       }).toList()
                     : docs;
 
-                if (visibleDocs.isEmpty) {
-                  return const Center(
-                    child: Text(
-                      "No logs for today yet.\nGo log some trash! 🌿",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 16),
-                    ),
-                  );
-                }
-
                 // Build rows like the mockup: Trash | 10xp | 2 days ago
                 final rows = visibleDocs.map((doc) {
                   final data = doc.data() as Map<String, dynamic>;
@@ -164,6 +154,8 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
                   );
                 }).toList();
 
+                final bool hasRows = rows.isNotEmpty;
+
                 // Total XP of visible logs
                 final totalXp = visibleDocs.fold<int>(0, (sum, d) {
                   final data = d.data() as Map<String, dynamic>;
@@ -225,65 +217,75 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
                         ),
                         const SizedBox(height: 12),
                         Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(18),
-                            child: ScrollConfiguration(
-                              behavior: const _NoBounceScrollBehavior(),
-                              child: DataTable2(
-                                headingRowColor: WidgetStateProperty.all(
-                                  const Color(0xFFCFE4AC),
+                          child: hasRows
+                              ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(18),
+                                  child: ScrollConfiguration(
+                                    behavior: const _NoBounceScrollBehavior(),
+                                    child: DataTable2(
+                                      headingRowColor: WidgetStateProperty.all(
+                                        const Color(0xFFCFE4AC),
+                                      ),
+                                      columnSpacing: 20,
+                                      headingRowHeight: 48,
+                                      dataRowHeight: 56,
+                                      horizontalMargin: 12,
+
+                                      // Make header sticky
+                                      fixedTopRows: 1,
+
+                                      columns: [
+                                        DataColumn2(
+                                          size: ColumnSize.S,
+                                          label: Center(
+                                            child: Text(
+                                              'Date',
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 15,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        DataColumn2(
+                                          size: ColumnSize.M,
+                                          label: Center(
+                                            child: Text(
+                                              'Trash',
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 15,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        DataColumn2(
+                                          size: ColumnSize.S,
+                                          label: Center(
+                                            child: Text(
+                                              'XP',
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 15,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+
+                                      rows: rows,
+                                    ),
+                                  ),
+                                )
+                              : Center(
+                                  child: Text(
+                                    showToday
+                                        ? "No logs for today yet.\nGo log some trash! 🌿"
+                                        : "You haven't logged any trash yet.\nGo clean up Grounds! 🌿",
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(fontSize: 16),
+                                  ),
                                 ),
-                                columnSpacing: 20,
-                                headingRowHeight: 48,
-                                dataRowHeight: 56,
-                                horizontalMargin: 12,
-
-                                // Make header sticky
-                                fixedTopRows: 1,
-
-                                columns: [
-                                  DataColumn2(
-                                    size: ColumnSize.S,
-                                    label: Center(
-                                      child: Text(
-                                        'Date',
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 15,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  DataColumn2(
-                                    size: ColumnSize.M,
-                                    label: Center(
-                                      child: Text(
-                                        'Trash',
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 15,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  DataColumn2(
-                                    size: ColumnSize.S,
-                                    label: Center(
-                                      child: Text(
-                                        'XP',
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 15,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-
-                                rows: rows,
-                              ),
-                            ),
-                          ),
                         ),
 
                         const SizedBox(height: 16),
@@ -326,8 +328,8 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
         alignment: Alignment.center,
         child: Text(
           label,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: isActive ? Colors.black : Colors.white,
             fontWeight: FontWeight.w600,
             fontSize: 14,
           ),
