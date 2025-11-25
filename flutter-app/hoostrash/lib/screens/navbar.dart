@@ -70,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class _NavShell extends StatefulWidget {
   final bool isAuthed;
-  const _NavShell({super.key, required this.isAuthed});
+  const _NavShell({required this.isAuthed});
 
   @override
   State<_NavShell> createState() => _NavShellState();

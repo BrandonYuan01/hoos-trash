@@ -156,7 +156,7 @@ class _ProfileTabState extends State<ProfileTab> {
                                 ),
                               ),
                               Text(
-                                "Member since: ${profileCreated}",
+                                "Member since: $profileCreated",
                                 style: const TextStyle(
                                   fontSize: 11,
                                   color: Colors.black54,
@@ -266,7 +266,7 @@ class _ProfileTabState extends State<ProfileTab> {
                             icon: Icons.group,
                             number: _friendsCount,
                             label: "friends",
-                            color: const Color.fromARGB(255, 255, 245, 200)!,
+                            color: const Color.fromARGB(255, 255, 245, 200),
                             onPressed: () {
                               Navigator.push(
                                 context,

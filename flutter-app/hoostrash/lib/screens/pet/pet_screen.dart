@@ -4,7 +4,6 @@ import 'package:flame/game.dart';
 import '../widgets/pet_animation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../models/xp_service.dart';
 import '../models/pet_evolution.dart';
 
 class PetScreen extends StatelessWidget {

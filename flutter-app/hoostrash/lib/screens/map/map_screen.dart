@@ -404,20 +404,13 @@ class _MapScreenState extends State<MapScreen> {
             right: 0,
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 2,
-                ), // optional small padding
                 height: 40,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF759EBD),
+                  color: const Color(0XFF759EBD),
                   borderRadius: BorderRadius.circular(25),
-                  boxShadow: const [
-                    BoxShadow(color: Colors.black26, blurRadius: 6),
-                  ],
                 ),
                 child: Row(
-                  mainAxisSize: MainAxisSize
-                      .min, // ensures Row only takes as much width as needed
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     _toggleButton(
                       icon: Icons.person,

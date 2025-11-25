@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../auth_service.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../navbar.dart';
 
 class LoginPrompt extends StatelessWidget {
