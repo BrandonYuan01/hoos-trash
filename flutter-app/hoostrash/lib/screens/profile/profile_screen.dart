@@ -314,8 +314,7 @@ class _ProfileTabState extends State<ProfileTab> {
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors
-                              .red[300], // still red, but same shape/padding
+                          backgroundColor: const Color(0xFFf94449),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 18,
                             vertical: 10,

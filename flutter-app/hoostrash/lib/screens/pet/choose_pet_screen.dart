@@ -34,6 +34,7 @@ class ChoosePetScreen extends StatelessWidget {
     ];
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: GreenHeaderBar(title: "Choose Your Pet"),
 
       body: ListView.builder(

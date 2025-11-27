@@ -156,7 +156,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
               // delete profile **needs work!!**
               ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
                 onPressed: () async {
                   await FirebaseFirestore.instance
                       .collection('users')
@@ -174,7 +173,28 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   });
                 },
 
-                child: const Text("Delete Profile"),
+                child: const Text(
+                  'Delete Profile',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
+                ),
+
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(
+                    0xFFF94449,
+                  ), // same red as Sign Out
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 10,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  elevation: 4,
+                ),
               ),
             ],
           ),
