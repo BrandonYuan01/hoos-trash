@@ -207,7 +207,7 @@ class _ProfileTabState extends State<ProfileTab> {
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFA3CBEE),
+                            backgroundColor: const Color(0xFF759EBD),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 18,
                               vertical: 10,
@@ -248,7 +248,7 @@ class _ProfileTabState extends State<ProfileTab> {
                                 icon: Icons.tag,
                                 number: xp,
                                 label: "xp",
-                                color: const Color(0xFF759EBD),
+                                color: const Color(0xFF4E588E),
                                 onPressed: () {
                                   Navigator.push(
                                     context,
