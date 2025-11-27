@@ -89,13 +89,11 @@ class _ProfileTabState extends State<ProfileTab> {
       body: _user == null
           ? LoginPrompt(
               onSignedIn: () async {
-                // mirror original behavior: sync local state & fetch profile
                 _user = FirebaseAuth.instance.currentUser;
                 if (mounted) setState(() {});
                 await _loadProfileData();
               },
 
-              // Copy that matches your mock:
               title: 'Let\'s clean up Grounds together',
               message:
                   'Start logging your trash,\ngrow your pet, and celebrate your environmental impact!',
@@ -163,29 +161,6 @@ class _ProfileTabState extends State<ProfileTab> {
                               ),
                             ],
                           ),
-
-                          // edit profile button
-                          ElevatedButton(
-                            onPressed: () async {
-                              await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const EditProfilePage(),
-                                ),
-                              );
-                              await _loadProfileData(); // refresh after editing
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color.fromARGB(
-                                255,
-                                45,
-                                61,
-                                104,
-                              ),
-                              foregroundColor: Colors.white,
-                            ),
-                            child: const Text("Edit Profile"),
-                          ),
                         ],
                       ),
 
@@ -199,6 +174,47 @@ class _ProfileTabState extends State<ProfileTab> {
                               "Add a bio to tell others about yourself.",
                           textAlign: TextAlign.left,
                           style: const TextStyle(color: Colors.black54),
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      Align(
+                        alignment: Alignment.center,
+                        child: ElevatedButton.icon(
+                          onPressed: () async {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const EditProfilePage(),
+                              ),
+                            );
+                            await _loadProfileData(); // refresh after editing
+                          },
+                          icon: const Icon(
+                            Icons.edit,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          label: const Text(
+                            'Edit Profile',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF759EBD),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 10,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            elevation: 4,
+                          ),
                         ),
                       ),
 
@@ -279,15 +295,33 @@ class _ProfileTabState extends State<ProfileTab> {
                       ),
                       const SizedBox(height: 30),
                       // Sign out button
-                      ElevatedButton(
+                      ElevatedButton.icon(
                         onPressed: _handleSignOut,
+                        icon: const Icon(
+                          Icons.logout,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                        label: const Text(
+                          'Sign Out',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red[200],
+                          backgroundColor: Colors
+                              .red[300], // still red, but same shape/padding
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 10,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
                           ),
+                          elevation: 4,
                         ),
-                        child: const Text("Sign Out"),
                       ),
                     ],
                   ),

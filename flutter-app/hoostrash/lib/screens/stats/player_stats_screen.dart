@@ -322,7 +322,7 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 20),
         height: 40,
         decoration: BoxDecoration(
-          color: isActive ? Colors.blue.shade100 : Colors.transparent,
+          color: isActive ? const Color(0xFFA3CBEE) : Colors.transparent,
           borderRadius: BorderRadius.circular(25),
         ),
         alignment: Alignment.center,

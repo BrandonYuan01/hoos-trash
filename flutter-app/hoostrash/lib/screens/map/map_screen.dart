@@ -236,7 +236,7 @@ class _MapScreenState extends State<MapScreen> {
         width: 60,
         height: 40,
         decoration: BoxDecoration(
-          color: isActive ? Colors.blue.shade100 : Colors.transparent,
+          color: isActive ? const Color(0xFFA3CBEE) : Colors.transparent,
           borderRadius: BorderRadius.circular(25),
         ),
         child: Icon(
