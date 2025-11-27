@@ -207,7 +207,7 @@ class _ProfileTabState extends State<ProfileTab> {
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF759EBD),
+                            backgroundColor: const Color(0xFFA3CBEE),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 18,
                               vertical: 10,
@@ -248,7 +248,7 @@ class _ProfileTabState extends State<ProfileTab> {
                                 icon: Icons.tag,
                                 number: xp,
                                 label: "xp",
-                                color: Colors.blue[50]!,
+                                color: const Color(0xFF759EBD),
                                 onPressed: () {
                                   Navigator.push(
                                     context,
@@ -261,12 +261,28 @@ class _ProfileTabState extends State<ProfileTab> {
                               );
                             },
                           ),
+
+                          const SizedBox(height: 20),
+                          _buildStatCard(
+                            icon: Icons.group,
+                            number: _friendsCount,
+                            label: "friends",
+                            color: const Color(0xFFFCB714),
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const FriendsList(),
+                                ),
+                              );
+                            },
+                          ),
                           const SizedBox(height: 20),
                           _buildStatCard(
                             icon: Icons.star_border,
                             number: 0,
                             label: "achievements",
-                            color: Colors.green[50]!,
+                            color: Colors.green,
                             onPressed: () {
                               Navigator.push(
                                 context,
@@ -274,21 +290,6 @@ class _ProfileTabState extends State<ProfileTab> {
                                   builder: (context) => AchievementsScreen(
                                     manager: achievementManager,
                                   ),
-                                ),
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 20),
-                          _buildStatCard(
-                            icon: Icons.group,
-                            number: _friendsCount,
-                            label: "friends",
-                            color: const Color.fromARGB(255, 255, 245, 200),
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const FriendsList(),
                                 ),
                               );
                             },
@@ -349,35 +350,42 @@ Widget _buildStatCard({
         color: const Color(0xFFECECEC),
         borderRadius: BorderRadius.circular(18),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      margin: const EdgeInsets.only(bottom: 10),
-      height: 120,
+      padding: const EdgeInsets.fromLTRB(26, 22, 26, 22),
+      margin: const EdgeInsets.only(bottom: 8),
+      height: 140,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 32, color: color),
+          Transform.translate(
+            offset: icon == Icons.star_border
+                ? const Offset(0, -2)
+                : Offset.zero,
+            child: Icon(icon, size: 34, color: color),
+          ),
           const Spacer(),
           Row(
             children: [
-              // Number + label on same line
               RichText(
                 text: TextSpan(
                   children: [
                     TextSpan(
                       text: number.toString(),
                       style: TextStyle(
-                        fontSize: 26,
+                        fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: color, // 🔵 number = accent color
+                        color: color,
                       ),
                     ),
-                    const TextSpan(text: " "),
+                    WidgetSpan(
+                      child: SizedBox(width: 12), // adjust to your liking
+                    ),
+
                     TextSpan(
                       text: label,
                       style: const TextStyle(
-                        fontSize: 20,
+                        fontSize: 24,
                         fontWeight: FontWeight.w600,
-                        color: Colors.black, // ⚫ label stays black
+                        color: Colors.black,
                       ),
                     ),
                   ],
@@ -398,14 +406,4 @@ Widget _buildStatCard({
       ),
     ),
   );
-}
-
-class _NoBounceScrollBehavior extends ScrollBehavior {
-  const _NoBounceScrollBehavior();
-
-  @override
-  ScrollPhysics getScrollPhysics(BuildContext context) {
-    // Removes iOS-style bounce; uses Android-like clamping instead
-    return const ClampingScrollPhysics();
-  }
 }

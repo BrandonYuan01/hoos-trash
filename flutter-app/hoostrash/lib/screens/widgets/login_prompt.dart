@@ -74,7 +74,7 @@ class LoginPrompt extends StatelessWidget {
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(
-                            0xFFD7E9FF,
+                            0xFFA3CBEE,
                           ), // light blue
                           elevation: 0,
                           shape: RoundedRectangleBorder(

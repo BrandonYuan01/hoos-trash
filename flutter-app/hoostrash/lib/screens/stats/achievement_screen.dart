@@ -13,6 +13,7 @@ class AchievementsScreen extends StatelessWidget {
     final achievements = manager.achievements;
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: GreenHeaderBar(
         title: 'Achievements',
         showClose: true,
