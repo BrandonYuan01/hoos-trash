@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:hoostrash/screens/pet/choose_pet_screen.dart';
 import 'firebase_options.dart';
 import 'screens/navbar.dart';
+import 'screens/widgets/scroll.dart';
 // import 'package:cloud_firestore/cloud_firestore.dart';
 
 // // Reset weekly + monthly scores if needed
@@ -64,6 +65,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0XFFCFE4AC)),
         useMaterial3: true,
       ),
+      scrollBehavior: const NoBounceScrollBehavior(),
       home: const HomeScreen(),
     );
   }

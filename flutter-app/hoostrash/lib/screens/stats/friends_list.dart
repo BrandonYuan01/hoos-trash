@@ -242,66 +242,63 @@ class _FriendsListState extends State<FriendsList> {
                                             borderRadius: BorderRadius.circular(
                                               20,
                                             ),
-                                            child: ScrollConfiguration(
-                                              behavior:
-                                                  const _NoBounceScrollBehavior(),
-                                              child: DataTable2(
-                                                headingRowColor:
-                                                    WidgetStateProperty.all(
-                                                      const Color(
-                                                        0xFFCFE4AC,
-                                                      ), // same green as history table
-                                                    ),
-                                                columnSpacing: 20,
-                                                headingRowHeight: 48,
-                                                dataRowHeight: 56,
-                                                horizontalMargin: 12,
-                                                fixedTopRows: 1,
 
-                                                columns: const [
-                                                  DataColumn2(
-                                                    size: ColumnSize.M,
-                                                    label: Center(
-                                                      child: Text(
-                                                        'Friend',
-                                                        style: TextStyle(
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          fontSize: 15,
-                                                        ),
-                                                      ),
-                                                    ),
+                                            child: DataTable2(
+                                              headingRowColor:
+                                                  WidgetStateProperty.all(
+                                                    const Color(
+                                                      0xFFCFE4AC,
+                                                    ), // same green as history table
                                                   ),
-                                                  DataColumn2(
-                                                    size: ColumnSize.L,
-                                                    label: Center(
-                                                      child: Text(
-                                                        'Email',
-                                                        style: TextStyle(
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          fontSize: 15,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  DataColumn2(
-                                                    size: ColumnSize.L,
-                                                    label: Center(
-                                                      child: Text(
-                                                        'Friends since',
-                                                        style: TextStyle(
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          fontSize: 15,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
+                                              columnSpacing: 20,
+                                              headingRowHeight: 48,
+                                              dataRowHeight: 56,
+                                              horizontalMargin: 12,
+                                              fixedTopRows: 1,
 
-                                                rows: rows,
-                                              ),
+                                              columns: const [
+                                                DataColumn2(
+                                                  size: ColumnSize.M,
+                                                  label: Center(
+                                                    child: Text(
+                                                      'Friend',
+                                                      style: TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        fontSize: 15,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                DataColumn2(
+                                                  size: ColumnSize.L,
+                                                  label: Center(
+                                                    child: Text(
+                                                      'Email',
+                                                      style: TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        fontSize: 15,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                DataColumn2(
+                                                  size: ColumnSize.L,
+                                                  label: Center(
+                                                    child: Text(
+                                                      'Friends since',
+                                                      style: TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        fontSize: 15,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+
+                                              rows: rows,
                                             ),
                                           ),
                                         ),
@@ -483,15 +480,5 @@ class _FriendRequestsCard extends StatelessWidget {
         );
       },
     );
-  }
-}
-
-class _NoBounceScrollBehavior extends ScrollBehavior {
-  const _NoBounceScrollBehavior();
-
-  @override
-  ScrollPhysics getScrollPhysics(BuildContext context) {
-    // Removes iOS-style bounce; uses Android-like clamping instead
-    return const ClampingScrollPhysics();
   }
 }

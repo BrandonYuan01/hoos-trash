@@ -111,9 +111,9 @@ class _ProfileTabState extends State<ProfileTab> {
                     children: [
                       // Profile section
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          // avatar (Firestore photoUrl -> Google photoURL -> icon OR custom pfp image from assets)
+                          // Avatar
                           CircleAvatar(
                             radius: 40,
                             backgroundImage:
@@ -121,13 +121,9 @@ class _ProfileTabState extends State<ProfileTab> {
                                       final url =
                                           _profileData?['photoUrl'] ??
                                           _user?.photoURL;
-
                                       if (url == null) return null;
-
-                                      if (url.startsWith('assets/')) {
+                                      if (url.startsWith('assets/'))
                                         return AssetImage(url);
-                                      }
-
                                       return NetworkImage(url);
                                     })()
                                     as ImageProvider<Object>?,
@@ -139,27 +135,33 @@ class _ProfileTabState extends State<ProfileTab> {
                                 : null,
                           ),
 
-                          // username + member since
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                _profileData?['name'] ??
-                                    _user!.displayName ??
-                                    "unique_username",
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
+                          const SizedBox(
+                            width: 16,
+                          ), // 🟢 Much smaller gap than before
+                          // Username + Member since
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _profileData?['name'] ??
+                                      _user!.displayName ??
+                                      "unique_username",
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                "Member since: $profileCreated",
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: Colors.black54,
+                                const SizedBox(height: 4),
+                                Text(
+                                  "Member since: $profileCreated",
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.black54,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -344,24 +346,66 @@ Widget _buildStatCard({
     onTap: onPressed,
     child: Container(
       decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(16),
+        color: const Color(0xFFECECEC),
+        borderRadius: BorderRadius.circular(18),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      child: Row(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      margin: const EdgeInsets.only(bottom: 10),
+      height: 120,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.grey[700]),
-          const SizedBox(width: 10),
-          Text(
-            number.toString(),
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(width: 6),
-          Text(label, style: const TextStyle(fontSize: 16)),
+          Icon(icon, size: 32, color: color),
           const Spacer(),
-          const Icon(Icons.arrow_forward_ios, size: 18, color: Colors.grey),
+          Row(
+            children: [
+              // Number + label on same line
+              RichText(
+                text: TextSpan(
+                  children: [
+                    TextSpan(
+                      text: number.toString(),
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold,
+                        color: color, // 🔵 number = accent color
+                      ),
+                    ),
+                    const TextSpan(text: " "),
+                    TextSpan(
+                      text: label,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black, // ⚫ label stays black
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: color, width: 2),
+                ),
+                child: Icon(Icons.arrow_forward_ios, size: 18, color: color),
+              ),
+            ],
+          ),
         ],
       ),
     ),
   );
+}
+
+class _NoBounceScrollBehavior extends ScrollBehavior {
+  const _NoBounceScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    // Removes iOS-style bounce; uses Android-like clamping instead
+    return const ClampingScrollPhysics();
+  }
 }
