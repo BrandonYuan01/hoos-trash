@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:hoostrash/screens/pet/choose_pet_screen.dart';
 import 'firebase_options.dart';
 import 'screens/navbar.dart';
 // import 'package:cloud_firestore/cloud_firestore.dart';
@@ -44,7 +45,6 @@ import 'screens/navbar.dart';
 
 //   await batch.commit();
 // }
-
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

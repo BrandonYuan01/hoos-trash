@@ -297,6 +297,7 @@ class _MapScreenState extends State<MapScreen> {
   // ----------------------------------------------------------
   @override
   Widget build(BuildContext context) {
+    final bool isLoggedIn = FirebaseAuth.instance.currentUser != null;
     return Scaffold(
       body: Stack(
         children: [
@@ -398,35 +399,36 @@ class _MapScreenState extends State<MapScreen> {
           // ============================================================== //
           // TOGGLE BUTTON (TOP) //
           // ============================================================== //
-          Positioned(
-            top: 55,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: Container(
-                height: 40,
-                decoration: BoxDecoration(
-                  color: const Color(0XFF759EBD),
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _toggleButton(
-                      icon: Icons.person,
-                      isActive: !_showFriends,
-                      onTap: () => setState(() => _showFriends = false),
-                    ),
-                    _toggleButton(
-                      icon: Icons.people,
-                      isActive: _showFriends,
-                      onTap: () => setState(() => _showFriends = true),
-                    ),
-                  ],
+          if (isLoggedIn)
+            Positioned(
+              top: 55,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: const Color(0XFF759EBD),
+                    borderRadius: BorderRadius.circular(25),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _toggleButton(
+                        icon: Icons.person,
+                        isActive: !_showFriends,
+                        onTap: () => setState(() => _showFriends = false),
+                      ),
+                      _toggleButton(
+                        icon: Icons.people,
+                        isActive: _showFriends,
+                        onTap: () => setState(() => _showFriends = true),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
 
           // ============================================================== //
           // FLOATING ACTION BUTTONS //

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flame/game.dart';
+import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import '../widgets/pet_animation.dart';
 
 class ChoosePetScreen extends StatelessWidget {
@@ -33,10 +34,8 @@ class ChoosePetScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Choose Your Pet"),
-        automaticallyImplyLeading: false,
-      ),
+      appBar: GreenHeaderBar(title: "Choose Your Pet"),
+
       body: ListView.builder(
         padding: const EdgeInsets.all(20),
         itemCount: pets.length,
