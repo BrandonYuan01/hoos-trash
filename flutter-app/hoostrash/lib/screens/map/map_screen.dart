@@ -431,51 +431,65 @@ class _MapScreenState extends State<MapScreen> {
             ),
 
           // ============================================================== //
-          // FLOATING ACTION BUTTONS //
+          // LOG TRASH BUTTON //
           // ============================================================== //
           Positioned(
-            bottom: 20,
+            bottom: 30,
             left: 0,
             right: 0,
             child: Center(
-              child: Container(
-                width: 72,
-                height: 72,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.black87,
-                ),
-                child: IconButton(
-                  icon: const Icon(
-                    Icons.delete_sweep,
-                    size: 40,
-                    color: Colors.white,
-                  ),
-                  onPressed: () async {
-                    if (_currentPosition != null) {
-                      final result = await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => LogTrashScreen(
-                            key: UniqueKey(),
-                            initialPosition: _currentPosition,
-                          ),
+              child: ElevatedButton.icon(
+                onPressed: () async {
+                  if (_currentPosition != null) {
+                    final result = await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => LogTrashScreen(
+                          key: UniqueKey(),
+                          initialPosition: _currentPosition,
                         ),
-                      );
+                      ),
+                    );
 
-                      if (result is LatLng) {
-                        setState(() {
-                          _loggedTrash.add(result);
-                          _mapController.move(result, 16.0);
-                        });
-                      }
+                    if (result is LatLng) {
+                      setState(() {
+                        _loggedTrash.add(result);
+                        _mapController.move(result, 16.0);
+                      });
                     }
-                  },
+                  }
+                },
+                icon: const Icon(
+                  Icons.delete_sweep, // keep your trash icon
+                  color: Colors.white,
+                  size: 28,
+                ),
+                label: const Text(
+                  'Log Trash',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 20,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF759EBD),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 10,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  elevation: 4,
                 ),
               ),
             ),
           ),
 
+          // ============================================================== //
+          // RECENTER BUTTON //
+          // ============================================================== //
           Positioned(
             right: 16,
             bottom: 100,
@@ -493,21 +507,24 @@ class _MapScreenState extends State<MapScreen> {
             ),
           ),
 
+          // ============================================================== //
+          // LOG TRASH CAN BUTTON //
+          // ============================================================== //
           Positioned(
             right: 16,
-            bottom: 20,
+            bottom: 30,
             child: Container(
-              width: 60,
-              height: 60,
+              width: 55,
+              height: 55,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.black87,
+                color: Colors.black,
               ),
               child: IconButton(
                 icon: Stack(
                   alignment: Alignment.center,
                   children: const [
-                    Icon(Icons.delete, color: Colors.white, size: 34),
+                    Icon(Icons.delete, color: Colors.white, size: 32),
                     Positioned(
                       bottom: -1,
                       right: -2,
