@@ -17,6 +17,93 @@ class FriendsList extends StatefulWidget {
 class _FriendsListState extends State<FriendsList> {
   final DateFormat _dateFormatter = DateFormat('MM/dd/yy');
 
+  Future<void> sendFriendRequestByEmail(String emailInput) async {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null) {
+      throw Exception('You must be signed in.');
+    }
+
+    final firestore = FirebaseFirestore.instance;
+    final usersRef = firestore.collection('users');
+    final myUid = currentUser.uid;
+
+    // 1. Find the target user by email
+    final query = await usersRef
+        .where('email', isEqualTo: emailInput.trim())
+        .limit(1)
+        .get();
+
+    if (query.docs.isEmpty) {
+      throw Exception('No user found with that email.');
+    }
+
+    final targetDoc = query.docs.first;
+    final targetUid = targetDoc.id;
+    final targetData = targetDoc.data();
+
+    if (targetUid == myUid) {
+      throw Exception('You cannot add yourself.');
+    }
+
+    // 2. Already friends?
+    final friendDoc = await usersRef
+        .doc(myUid)
+        .collection('friends')
+        .doc(targetUid)
+        .get();
+    if (friendDoc.exists) {
+      throw Exception('You are already friends.');
+    }
+
+    // 3. Request already sent?
+    final existingReq = await usersRef
+        .doc(targetUid)
+        .collection('friendRequests')
+        .doc(myUid)
+        .get();
+    if (existingReq.exists) {
+      final status = (existingReq.data()?['status'] ?? 'pending') as String;
+
+      if (status == 'pending') {
+        // still waiting on the other user → block re-send
+        throw Exception('Friend request already sent.');
+      }
+
+      if (status == 'accepted') {
+        // just in case friends collection hasn’t synced yet
+        throw Exception('You are already friends.');
+      }
+
+      // if status == 'declined', we simply continue and overwrite it below
+    }
+
+    final myProfileSnap = await usersRef.doc(myUid).get();
+    final myProfile = myProfileSnap.data() ?? {};
+
+    // 4a. Create friend request under TARGET user
+    await usersRef.doc(targetUid).collection('friendRequests').doc(myUid).set({
+      'fromUid': myUid,
+      'fromName':
+          myProfile['name'] ?? currentUser.displayName ?? 'Unknown user',
+      'fromEmail': myProfile['email'] ?? currentUser.email ?? '',
+      'status': 'pending',
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+
+    // 4b. Record SENT request under CURRENT user
+    await usersRef
+        .doc(myUid)
+        .collection('sentFriendRequests')
+        .doc(targetUid)
+        .set({
+          'toUid': targetUid,
+          'toName': targetData['name'] ?? 'Unknown user',
+          'toEmail': targetData['email'] ?? emailInput.trim(),
+          'status': 'pending',
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+  }
+
   Future<void> _acceptRequest(String fromUid) async {
     final currentUser = FirebaseAuth.instance.currentUser;
     if (currentUser == null) return;
@@ -26,22 +113,27 @@ class _FriendsListState extends State<FriendsList> {
     final usersRef = firestore.collection('users');
 
     try {
-      // Get both user docs to read name & email
       final fromUserSnap = await usersRef.doc(fromUid).get();
       final myUserSnap = await usersRef.doc(myUid).get();
       final fromData = fromUserSnap.data() ?? {};
       final myData = myUserSnap.data() ?? {};
 
       final now = FieldValue.serverTimestamp();
-
       final batch = firestore.batch();
 
-      // 1) Mark request as accepted
+      // 1) Mark incoming request as accepted
       final reqRef = usersRef
           .doc(myUid)
           .collection('friendRequests')
           .doc(fromUid);
       batch.update(reqRef, {'status': 'accepted'});
+
+      // 1b) Update sender's "sent" request -> accepted
+      final sentRef = usersRef
+          .doc(fromUid)
+          .collection('sentFriendRequests')
+          .doc(myUid);
+      batch.set(sentRef, {'status': 'accepted'}, SetOptions(merge: true));
 
       // 2) Add sender to MY friends list
       final myFriendRef = usersRef
@@ -88,9 +180,13 @@ class _FriendsListState extends State<FriendsList> {
           .doc(myUid)
           .collection('friendRequests')
           .doc(fromUid);
-
-      // You can also do: await reqRef.delete();
       await reqRef.update({'status': 'declined'});
+
+      final sentRef = usersRef
+          .doc(fromUid)
+          .collection('sentFriendRequests')
+          .doc(myUid);
+      await sentRef.set({'status': 'declined'}, SetOptions(merge: true));
     } catch (e) {
       debugPrint('Error rejecting friend request: $e');
       ScaffoldMessenger.of(
@@ -236,6 +332,15 @@ class _FriendsListState extends State<FriendsList> {
                                   currentUid: user.uid,
                                   onAccept: _acceptRequest,
                                   onReject: _rejectRequest,
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18.0,
+                                ),
+                                child: _SentRequestsCard(
+                                  currentUid: user.uid,
+                                  dateFormatter: _dateFormatter,
                                 ),
                               ),
                               // If there are friends, show the table card
@@ -484,6 +589,111 @@ class _FriendRequestsCard extends StatelessWidget {
                           child: const Text(
                             'Reject',
                             style: TextStyle(color: Colors.red),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SentRequestsCard extends StatelessWidget {
+  final String currentUid;
+  final DateFormat dateFormatter;
+
+  const _SentRequestsCard({
+    required this.currentUid,
+    required this.dateFormatter,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('users')
+          .doc(currentUid)
+          .collection('sentFriendRequests')
+          .where('status', isEqualTo: 'pending')
+          .orderBy('createdAt', descending: true)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Padding(
+            padding: EdgeInsets.only(top: 10),
+            child: CircularProgressIndicator(),
+          );
+        }
+        if (snapshot.hasError) {
+          return Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(
+              'Error loading sent requests: ${snapshot.error}',
+              textAlign: TextAlign.center,
+            ),
+          );
+        }
+
+        final docs = snapshot.data?.docs ?? [];
+        if (docs.isEmpty) {
+          // no outgoing pending requests
+          return const SizedBox.shrink();
+        }
+
+        return Container(
+          margin: const EdgeInsets.only(top: 10, bottom: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.1),
+                blurRadius: 6,
+                spreadRadius: 2,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Requests you sent',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              Column(
+                children: docs.map((doc) {
+                  final data = doc.data();
+                  final toName = (data['toName'] ?? 'Unknown user') as String;
+                  String sentOn = '—';
+                  final createdAt = data['createdAt'];
+                  if (createdAt is Timestamp) {
+                    sentOn = dateFormatter.format(createdAt.toDate().toLocal());
+                  }
+
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6.0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            toName,
+                            style: const TextStyle(fontSize: 15),
+                          ),
+                        ),
+                        Text(
+                          sentOn,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Colors.black54,
                           ),
                         ),
                       ],
