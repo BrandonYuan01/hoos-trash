@@ -4,6 +4,7 @@ import 'package:hoostrash/screens/pet/choose_pet_screen.dart';
 import 'firebase_options.dart';
 import 'screens/navbar.dart';
 import 'screens/widgets/scroll.dart';
+
 // import 'package:cloud_firestore/cloud_firestore.dart';
 
 // // Reset weekly + monthly scores if needed

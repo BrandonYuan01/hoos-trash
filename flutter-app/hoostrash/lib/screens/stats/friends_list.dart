@@ -139,95 +139,114 @@ class _FriendsListState extends State<FriendsList> {
                 final docs = snapshot.data?.docs ?? [];
                 final hasFriends = docs.isNotEmpty;
 
-                final rows = hasFriends
-                    ? docs.map((doc) {
-                        final data = doc.data();
-                        final friendName =
-                            (data['name'] ?? 'Unknown') as String;
-                        final friendEmail = (data['email'] ?? '—') as String;
+                // 🔹 Build bordered rows manually
+                final List<DataRow> rows = [];
 
-                        String friendsSince = '—';
-                        final createdAt = data['createdAt'];
-                        if (createdAt is Timestamp) {
-                          final dt = createdAt.toDate().toLocal();
-                          friendsSince = _dateFormatter.format(dt);
-                        }
-                        return DataRow(
-                          cells: [
-                            DataCell(
-                              Center(
-                                child: Text(
-                                  friendName,
-                                  style: const TextStyle(fontSize: 15),
+                if (hasFriends) {
+                  for (int i = 0; i < docs.length; i++) {
+                    final docSnap = docs[i];
+                    final data = docSnap.data();
+                    final isLast = i == docs.length - 1;
+
+                    final friendName = (data['name'] ?? 'Unknown') as String;
+                    final friendEmail = (data['email'] ?? '—') as String;
+
+                    String friendsSince = '—';
+                    final createdAt = data['createdAt'];
+                    if (createdAt is Timestamp) {
+                      final dt = createdAt.toDate().toLocal();
+                      friendsSince = _dateFormatter.format(dt);
+                    }
+
+                    rows.add(
+                      DataRow2(
+                        specificRowHeight: 56,
+                        decoration: BoxDecoration(
+                          borderRadius: isLast
+                              ? const BorderRadius.only(
+                                  bottomLeft: Radius.circular(20),
+                                  bottomRight: Radius.circular(20),
+                                )
+                              : null,
+                          border: Border(
+                            left: const BorderSide(
+                              color: Colors.black12,
+                              width: 1,
+                            ),
+                            right: const BorderSide(
+                              color: Colors.black12,
+                              width: 1,
+                            ),
+                            bottom: isLast
+                                ? const BorderSide(
+                                    color: Colors.black12,
+                                    width: 1,
+                                  )
+                                : BorderSide.none,
+                          ),
+                        ),
+                        cells: [
+                          DataCell(
+                            Center(
+                              child: Text(
+                                friendName,
+                                style: const TextStyle(fontSize: 15),
+                              ),
+                            ),
+                          ),
+                          DataCell(
+                            Center(
+                              child: Text(
+                                friendEmail,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.black87,
                                 ),
                               ),
                             ),
-                            DataCell(
-                              Center(
-                                child: Text(
-                                  friendEmail,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.black87,
-                                  ),
-                                ),
+                          ),
+                          DataCell(
+                            Center(
+                              child: Text(
+                                friendsSince,
+                                style: const TextStyle(fontSize: 14),
                               ),
                             ),
-                            DataCell(
-                              Center(
-                                child: Text(
-                                  friendsSince,
-                                  style: const TextStyle(fontSize: 14),
-                                ),
-                              ),
-                            ),
-                          ],
-                        );
-                      }).toList()
-                    : <DataRow>[];
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                }
 
                 return Column(
                   children: [
                     Expanded(
                       child: SingleChildScrollView(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16.0),
+                          padding: const EdgeInsets.symmetric(vertical: 18.0),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              _FriendRequestsCard(
-                                currentUid: user.uid,
-                                onAccept: _acceptRequest,
-                                onReject: _rejectRequest,
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18.0,
+                                ),
+                                child: _FriendRequestsCard(
+                                  currentUid: user.uid,
+                                  onAccept: _acceptRequest,
+                                  onReject: _rejectRequest,
+                                ),
                               ),
                               // If there are friends, show the table card
                               if (hasFriends)
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 16.0,
+                                    horizontal: 18.0,
                                   ),
                                   child: Container(
-                                    margin: const EdgeInsets.only(
-                                      top: 30,
-                                      bottom: 20,
-                                    ),
-                                    padding: const EdgeInsets.fromLTRB(
-                                      16,
-                                      16,
-                                      16,
-                                      16,
-                                    ),
                                     decoration: BoxDecoration(
                                       color: Colors.white,
-                                      borderRadius: BorderRadius.circular(20),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.1),
-                                          blurRadius: 6,
-                                          spreadRadius: 2,
-                                          offset: const Offset(0, 2),
-                                        ),
-                                      ],
                                     ),
                                     child: Column(
                                       crossAxisAlignment:
@@ -246,9 +265,7 @@ class _FriendsListState extends State<FriendsList> {
                                             child: DataTable2(
                                               headingRowColor:
                                                   WidgetStateProperty.all(
-                                                    const Color(
-                                                      0xFFCFE4AC,
-                                                    ), // same green as history table
+                                                    const Color(0xFFCFE4AC),
                                                   ),
                                               columnSpacing: 20,
                                               headingRowHeight: 48,
@@ -311,7 +328,7 @@ class _FriendsListState extends State<FriendsList> {
                                   child: Padding(
                                     padding: EdgeInsets.only(
                                       top: 40,
-                                      bottom: 16,
+                                      bottom: 18,
                                     ),
                                     child: Text(
                                       "You don't have any friends yet.\nSend some friend requests! 👋",
@@ -416,9 +433,8 @@ class _FriendRequestsCard extends StatelessWidget {
           return const SizedBox.shrink();
         }
         return Container(
-          width: 320,
           margin: const EdgeInsets.only(top: 20, bottom: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),

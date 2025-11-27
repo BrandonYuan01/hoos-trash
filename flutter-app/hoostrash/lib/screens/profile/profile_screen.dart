@@ -263,20 +263,34 @@ class _ProfileTabState extends State<ProfileTab> {
                           ),
 
                           const SizedBox(height: 20),
-                          _buildStatCard(
-                            icon: Icons.group,
-                            number: _friendsCount,
-                            label: "friends",
-                            color: const Color(0xFFFCB714),
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const FriendsList(),
-                                ),
+                          StreamBuilder<QuerySnapshot>(
+                            stream: FirebaseFirestore.instance
+                                .collection('users')
+                                .doc(_user!.uid)
+                                .collection('friends')
+                                .snapshots(),
+                            builder: (context, snapshot) {
+                              final friendsCount = snapshot.hasData
+                                  ? snapshot.data!.size
+                                  : 0;
+
+                              return _buildStatCard(
+                                icon: Icons.group,
+                                number: friendsCount,
+                                label: "friends",
+                                color: const Color(0xFFFCB714),
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const FriendsList(),
+                                    ),
+                                  );
+                                },
                               );
                             },
                           ),
+
                           const SizedBox(height: 20),
                           _buildStatCard(
                             icon: Icons.star_border,

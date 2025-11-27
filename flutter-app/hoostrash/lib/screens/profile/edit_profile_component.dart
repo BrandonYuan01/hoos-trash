@@ -183,9 +183,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 ),
 
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(
-                    0xFFF94449,
-                  ), // same red as Sign Out
+                  backgroundColor: const Color(0xFFF94449),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 18,
                     vertical: 10,
