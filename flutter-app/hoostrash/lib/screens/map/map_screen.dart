@@ -491,7 +491,7 @@ class _MapScreenState extends State<MapScreen> {
           // RECENTER BUTTON //
           // ============================================================== //
           Positioned(
-            right: 16,
+            right: 19,
             bottom: 100,
             child: Container(
               width: 48,
@@ -514,8 +514,8 @@ class _MapScreenState extends State<MapScreen> {
             right: 16,
             bottom: 30,
             child: Container(
-              width: 55,
-              height: 55,
+              width: 54,
+              height: 54,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.black,
