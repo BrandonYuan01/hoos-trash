@@ -1,16 +1,20 @@
-# hoostrash
+# HoosTrash
 
-A new Flutter project.
+Description of the project:
 
-## Getting Started
+## Authors:
 
-This project is a starting point for a Flutter application.
+- Claire Kutner, kus8en
+- Norah Lee, mbv7xs
+- Brandon Yuan, shw3ht
+- Gemma Yi Qi Zhou, gsm3cx
 
-A few resources to get you started if this is your first Flutter project:
+## Links to any builds of the app, including hosted websits, .APKs, etc...
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Installation instructions (if applicable)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## User accounts for testing (if applicable)
+
+## Usage instructions
+
+## List of sources used, including generative AI sources
