@@ -88,18 +88,17 @@ class _ProfileTabState extends State<ProfileTab> {
       ),
       body: _user == null
           ? LoginPrompt(
-              featureName: 'Profile',
               onSignedIn: () async {
                 // mirror original behavior: sync local state & fetch profile
                 _user = FirebaseAuth.instance.currentUser;
                 if (mounted) setState(() {});
                 await _loadProfileData();
               },
+
               // Copy that matches your mock:
-              title: 'Hoos Trash',
+              title: 'Let\'s clean up Grounds together',
               message:
-                  'Sign in with Google to start tracking your trash,\n'
-                  'earn rewards, and watch your pet grow!',
+                  'Start logging your trash,\ngrow your pet, and celebrate your environmental impact!',
             )
           : _isLoading
           ? const Center(child: CircularProgressIndicator())

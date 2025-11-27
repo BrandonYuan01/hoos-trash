@@ -125,11 +125,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         backgroundColor: const Color(0xFFF9F9F9),
         appBar: GreenHeaderBar(title: 'HoosTrash'),
         body: const LoginPrompt(
-          featureName: 'Leaderboard',
-          title: 'Join the community!',
+          title: 'See how you rank among\nHoosTrash users!',
           message:
-              'Log in to add friends, view the leaderboard,\n'
-              'and celebrate every contribution.',
+              'Log in to view the leaderboard\nand compare your achievements with friends',
         ),
       );
     }

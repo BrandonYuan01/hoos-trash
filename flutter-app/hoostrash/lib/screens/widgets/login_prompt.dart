@@ -3,18 +3,11 @@ import '../../auth_service.dart';
 import '../navbar.dart';
 
 class LoginPrompt extends StatelessWidget {
-  final String featureName;
   final VoidCallback? onSignedIn;
   final String? title;
   final String? message;
 
-  const LoginPrompt({
-    super.key,
-    required this.featureName,
-    this.onSignedIn,
-    this.title,
-    this.message,
-  });
+  const LoginPrompt({super.key, this.onSignedIn, this.title, this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -33,17 +26,31 @@ class LoginPrompt extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      message ?? 'Log In',
+                      title ?? 'Log In',
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontSize: 18,
+                      style: const TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w600,
                         height: 1.4,
                       ),
                     ),
+                    const SizedBox(height: 14),
+
+                    Text(
+                      message ?? 'SubText',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w500,
+                        height: 1.35,
+                        color: Colors.black,
+                      ),
+                    ),
+
                     const SizedBox(height: 32),
 
                     SizedBox(
-                      width: 260,
+                      width: 240,
                       child: ElevatedButton(
                         onPressed: () async {
                           try {
@@ -83,17 +90,17 @@ class LoginPrompt extends StatelessWidget {
                           children: [
                             // Little "G" circle
                             Container(
-                              width: 28,
-                              height: 28,
+                              width: 32,
+                              height: 32,
                               decoration: const BoxDecoration(
                                 color: Colors.white,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Center(
-                                child: Icon(
-                                  Icons.g_mobiledata, // placeholder "G"
-                                  size: 22,
-                                  color: const Color(0xFFA3CBEE),
+                              child: Center(
+                                child: Image.asset(
+                                  'assets/images/google_logo.png',
+                                  width: 24,
+                                  height: 24,
                                 ),
                               ),
                             ),
