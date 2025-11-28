@@ -7,6 +7,7 @@ import '../widgets/current_location_dot.dart';
 import '../widgets/trash_pin.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'log_trash_can_screen.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -544,13 +545,25 @@ class _MapScreenState extends State<MapScreen> {
                     return;
                   }
 
-                  await _saveTrashCan(_currentPosition!);
+                  final result = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          LogTrashCanScreen(initialPosition: _currentPosition!),
+                    ),
+                  );
 
-                  final nearest = _findNearestTrashCan(_currentPosition!);
-                  setState(() {
-                    _nearestTrashCan = nearest['location'];
-                    _nearestDistance = nearest['distance'];
-                  });
+                  if (result is LatLng) {
+                    setState(() {
+                      _trashCans.add(result);
+                    });
+
+                    final nearest = _findNearestTrashCan(_currentPosition!);
+                    setState(() {
+                      _nearestTrashCan = nearest['location'];
+                      _nearestDistance = nearest['distance'];
+                    });
+                  }
                 },
               ),
             ),
