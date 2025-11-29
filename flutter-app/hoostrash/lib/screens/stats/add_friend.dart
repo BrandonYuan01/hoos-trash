@@ -143,6 +143,7 @@ Future<void> sendFriendRequestByEmail(String emailInput) async {
 
   final targetDoc = query.docs.first;
   final targetUid = targetDoc.id;
+  final targetData = targetDoc.data();
 
   if (targetUid == myUid) {
     throw Exception('You cannot add yourself.');
@@ -164,9 +165,15 @@ Future<void> sendFriendRequestByEmail(String emailInput) async {
       .collection('friendRequests')
       .doc(myUid)
       .get();
-  if (existingReq.exists &&
-      (existingReq.data()?['status'] ?? 'pending') == 'pending') {
-    throw Exception('Friend request already sent.');
+  if (existingReq.exists) {
+    final status = (existingReq.data()?['status'] ?? 'pending') as String;
+    if (status == 'pending') {
+      throw Exception('Friend request already sent.');
+    }
+    if (status == 'accepted') {
+      throw Exception('You are already friends.');
+    }
+    // if declined, allow sending again
   }
 
   final myProfileSnap = await usersRef.doc(myUid).get();
@@ -180,4 +187,16 @@ Future<void> sendFriendRequestByEmail(String emailInput) async {
     'status': 'pending',
     'createdAt': FieldValue.serverTimestamp(),
   });
+
+  await usersRef
+      .doc(myUid)
+      .collection('sentFriendRequests')
+      .doc(targetUid)
+      .set({
+        'toUid': targetUid,
+        'toName': targetData['name'] ?? 'Unknown user',
+        'toEmail': targetData['email'] ?? emailInput.trim(),
+        'status': 'pending',
+        'createdAt': FieldValue.serverTimestamp(),
+      });
 }

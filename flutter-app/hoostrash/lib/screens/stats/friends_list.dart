@@ -538,26 +538,23 @@ class _FriendRequestsCard extends StatelessWidget {
           return const SizedBox.shrink();
         }
         return Container(
-          margin: const EdgeInsets.only(top: 20, bottom: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          margin: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: const Color(0XFFCFE4AC).withOpacity(0.3),
             borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
-                blurRadius: 6,
-                spreadRadius: 2,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            border: Border.all(color: const Color(0XFFCFE4AC), width: 2),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
                 'Friend Requests',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0XFF759EBD),
+                ),
               ),
               const SizedBox(height: 12),
               Column(
@@ -571,11 +568,21 @@ class _FriendRequestsCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 6.0),
                     child: Row(
                       children: [
-                        Expanded(
+                        const Padding(
+                          padding: EdgeInsets.only(right: 8),
                           child: Text(
-                            fromName,
-                            style: const TextStyle(fontSize: 15),
+                            "•",
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                            ),
                           ),
+                        ),
+
+                        // Name
+                        Expanded(
+                          child: Text(fromName, style: TextStyle(fontSize: 15)),
                         ),
                         TextButton(
                           onPressed: () => onAccept(fromUid),
@@ -647,26 +654,24 @@ class _SentRequestsCard extends StatelessWidget {
         }
 
         return Container(
-          margin: const EdgeInsets.only(top: 10, bottom: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          margin: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: const Color(0XFFCFE4AC).withOpacity(0.3),
             borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
-                blurRadius: 6,
-                spreadRadius: 2,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            border: Border.all(color: const Color(0XFFCFE4AC), width: 2),
           ),
+
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Requests you sent',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                'Pending Requests',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0XFF759EBD),
+                ),
               ),
               const SizedBox(height: 12),
               Column(
@@ -683,11 +688,19 @@ class _SentRequestsCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 6.0),
                     child: Row(
                       children: [
-                        Expanded(
+                        const Padding(
+                          padding: EdgeInsets.only(right: 8),
                           child: Text(
-                            toName,
-                            style: const TextStyle(fontSize: 15),
+                            "•",
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                            ),
                           ),
+                        ),
+                        Expanded(
+                          child: Text(toName, style: TextStyle(fontSize: 15)),
                         ),
                         Text(
                           sentOn,
