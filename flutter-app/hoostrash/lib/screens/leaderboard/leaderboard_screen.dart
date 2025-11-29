@@ -80,7 +80,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         .get();
 
     List<String> friendUids = friendsSnap.docs
-        .map((doc) => doc.data()['uid'] as String)
+        .map((doc) => doc.id)
+        //.map((doc) => doc.data()['uid'] as String)
         .toList();
 
     // Include yourself
@@ -213,7 +214,21 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   /// Global leaderboard UI — unchanged
   Widget _buildGlobalLeaderboard() {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: _getLeaderboardQuery().snapshots(),
+      key: ValueKey(period),
+      //stream: _getLeaderboardQuery().snapshots(),
+      stream: _firestore
+          .collection('users')
+          .orderBy(
+            period == 'weekly'
+                ? 'weeklyScore'
+                : period == 'monthly'
+                ? 'monthlyScore'
+                : 'xp',
+            descending: true,
+          )
+          .limit(50)
+          .snapshots(),
+
       builder: (context, snapshot) {
         if (!snapshot.hasData)
           return const Center(child: CircularProgressIndicator());
@@ -252,6 +267,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   /// ✅ Friend leaderboard UI
   Widget _buildFriendLeaderboard() {
     return FutureBuilder<List<Map<String, dynamic>>>(
+      key: ValueKey(period),
       future: _fetchFriendsLeaderboard(),
       builder: (context, snapshot) {
         if (!snapshot.hasData)
