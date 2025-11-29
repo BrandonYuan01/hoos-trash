@@ -115,7 +115,6 @@ class _MapScreenState extends State<MapScreen> {
       setState(() {
         _friendsTrash.clear();
         _friendsTrash.addAll(allFriendsTrash);
-
       });
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -271,26 +270,6 @@ class _MapScreenState extends State<MapScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Unable to get current location')),
       );
-    }
-  }
-
-  Future<void> _saveTrashCan(LatLng position) async {
-    try {
-      await FirebaseFirestore.instance.collection('trashBins').add({
-        'lat': position.latitude,
-        'lng': position.longitude,
-        'addedBy': FirebaseAuth.instance.currentUser?.uid,
-        'timestamp': FieldValue.serverTimestamp(),
-      });
-
-      setState(() => _trashCans.add(position));
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Trash can added!")));
-    } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text("Error saving trash can: $e")));
     }
   }
 
