@@ -100,6 +100,9 @@ class _MapScreenState extends State<MapScreen> {
             .doc(friendId)
             .collection('trashLogs')
             .get();
+        
+        print("Friend $friendId trash entries: ${trashSnapshot.docs.length}");
+
 
         for (final doc in trashSnapshot.docs) {
           final data = doc.data();
@@ -115,6 +118,7 @@ class _MapScreenState extends State<MapScreen> {
       setState(() {
         _friendsTrash.clear();
         _friendsTrash.addAll(allFriendsTrash);
+
       });
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
