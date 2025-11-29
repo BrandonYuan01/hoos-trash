@@ -42,7 +42,6 @@ jobs:
         run: |
           mkdir -p android/app
           echo "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
-        working-directory: flutter-app/hoostrash
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
 
@@ -53,7 +52,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: android-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          path: flutter-app/hoostrash/build/app/outputs/flutter-apk/app-debug.apk
 
   build-ios:
     name: iOS Test and Build
@@ -85,11 +84,17 @@ jobs:
       - name: Run unit and widget tests
         run: flutter test --no-pub --coverage
 
+      - name: Create GoogleService-Info.plist
+        run: |
+          mkdir -p ios/Runner
+          echo "$GOOGLE_SERVICE_PLIST" > ios/Runner/GoogleService-Info.plist
+        env:
+          GOOGLE_SERVICE_PLIST: ${{ secrets.GOOGLE_SERVICE_PLIST }}
+
       - name: Install CocoaPods
         run: |
           cd ios 
-          pod install 
-          cd ..
+          pod install --repo-update
 
       - name: Build iOS app
         run: flutter build ios --debug --no-codesign
@@ -98,4 +103,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-debug-app
-          path: build/ios/iphonesimulator/Runner.app
+          path: flutter-app/hoostrash/build/ios/iphonesimulator/Runner.app
