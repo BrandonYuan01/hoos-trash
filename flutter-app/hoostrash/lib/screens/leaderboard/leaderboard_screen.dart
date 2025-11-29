@@ -26,7 +26,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         return const Icon(
           Icons.emoji_events,
           color: Colors.amber,
-          size: 26,
+          size: 24,
         ); // Gold
       case 2:
         return const Icon(

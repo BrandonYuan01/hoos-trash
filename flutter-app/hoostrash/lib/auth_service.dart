@@ -28,6 +28,9 @@ class AuthService {
           'email': user.email,
           'photoUrl': user.photoURL,
           'lastLogin': DateTime.now(),
+          'xp': FieldValue.increment(0), // creates xp = 0 only if absent
+          'weeklyScore': FieldValue.increment(0),
+          'monthlyScore': FieldValue.increment(0),
         }, SetOptions(merge: true));
       }
       return user;
