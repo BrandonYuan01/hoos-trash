@@ -94,7 +94,7 @@ class _AddFriendState extends State<AddFriend> {
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _handleSendRequest,
                 child: Text(
-                  _isLoading ? 'Sending...' : 'Send Request',
+                  'Send Request',
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
@@ -176,6 +176,19 @@ Future<void> sendFriendRequestByEmail(String emailInput) async {
     // if declined, allow sending again
   }
 
+  // 3b. Check if the TARGET user has already sent ME a request
+  final reverseReq = await usersRef
+      .doc(myUid)
+      .collection('friendRequests')
+      .doc(targetUid)
+      .get();
+
+  if (reverseReq.exists && (reverseReq.data()?['status'] == 'pending')) {
+    // AUTO-ACCEPT the reversed request
+    await _acceptReverseRequest(myUid, targetUid);
+    throw Exception('You both sent requests. You are now friends!');
+  }
+
   final myProfileSnap = await usersRef.doc(myUid).get();
   final myProfile = myProfileSnap.data() ?? {};
 
@@ -199,4 +212,54 @@ Future<void> sendFriendRequestByEmail(String emailInput) async {
         'status': 'pending',
         'createdAt': FieldValue.serverTimestamp(),
       });
+}
+
+Future<void> _acceptReverseRequest(String myUid, String theirUid) async {
+  final firestore = FirebaseFirestore.instance;
+  final usersRef = firestore.collection('users');
+
+  // Load both user profiles so we can grab name & email
+  final mySnap = await usersRef.doc(myUid).get();
+  final theirSnap = await usersRef.doc(theirUid).get();
+  final myData = mySnap.data() ?? {};
+  final theirData = theirSnap.data() ?? {};
+
+  final now = FieldValue.serverTimestamp();
+  final batch = firestore.batch();
+
+  // --- Update BOTH request docs ---
+  final myIncoming = usersRef
+      .doc(myUid)
+      .collection('friendRequests')
+      .doc(theirUid);
+  batch.update(myIncoming, {'status': 'accepted'});
+
+  final theirSent = usersRef
+      .doc(theirUid)
+      .collection('sentFriendRequests')
+      .doc(myUid);
+  batch.set(theirSent, {'status': 'accepted'}, SetOptions(merge: true));
+
+  // 3) Add THEM to MY friends list
+  final myFriendRef = usersRef.doc(myUid).collection('friends').doc(theirUid);
+  batch.set(myFriendRef, {
+    'uid': theirUid,
+    'name': theirData['name'] ?? 'Unknown',
+    'email': theirData['email'] ?? '',
+    'createdAt': now,
+  });
+
+  // 4) Add ME to THEIR friends list
+  final theirFriendRef = usersRef
+      .doc(theirUid)
+      .collection('friends')
+      .doc(myUid);
+  batch.set(theirFriendRef, {
+    'uid': myUid,
+    'name': myData['name'] ?? 'Unknown',
+    'email': myData['email'] ?? '',
+    'createdAt': now,
+  });
+
+  await batch.commit();
 }
