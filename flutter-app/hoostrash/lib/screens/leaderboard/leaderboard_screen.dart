@@ -4,6 +4,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import '../widgets/login_prompt.dart';
 
+extension DateTimeExtension on DateTime {
+  int get dayOfYear {
+    final start = DateTime(year, 1, 1);
+    return difference(start).inDays + 1;
+  }
+}
+
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
 
@@ -19,6 +26,56 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   final _auth = FirebaseAuth.instance;
 
   final Color themeGreen = const Color(0xFFAAD293);
+
+  @override
+  void initState() {
+    super.initState();
+    _checkLeaderboardReset();
+  }
+
+  /// Check if leaderboard needs resetting (weekly or monthly)
+  Future<void> _checkLeaderboardReset() async {
+    final now = DateTime.now();
+    final leaderboardRef = _firestore.collection('metadata').doc('leaderboardReset');
+    final doc = await leaderboardRef.get();
+
+    final lastWeekly = doc.data()?['lastWeeklyReset']?.toDate() ?? DateTime(2000);
+    final lastMonthly = doc.data()?['lastMonthlyReset']?.toDate() ?? DateTime(2000);
+
+    // Weekly reset (Sunday)
+    if (now.weekday == DateTime.sunday && !_isSameWeek(lastWeekly, now)) {
+      await _resetLeaderboard('weeklyScore');
+      await leaderboardRef.set({'lastWeeklyReset': now}, SetOptions(merge: true));
+    }
+
+    // Monthly reset (1st of month)
+    if (now.day == 1 && !_isSameMonth(lastMonthly, now)) {
+      await _resetLeaderboard('monthlyScore');
+      await leaderboardRef.set({'lastMonthlyReset': now}, SetOptions(merge: true));
+    }
+  }
+
+  /// Reset a specific leaderboard field for all users
+  Future<void> _resetLeaderboard(String field) async {
+    final usersSnap = await _firestore.collection('users').get();
+    final batch = _firestore.batch();
+    for (var doc in usersSnap.docs) {
+      batch.update(doc.reference, {field: 0});
+    }
+    await batch.commit();
+    print('$field leaderboard reset!');
+  }
+
+  /// Helper: Compare week number
+  bool _isSameWeek(DateTime a, DateTime b) {
+    final weekA = ((a.dayOfYear - 1) / 7).floor();
+    final weekB = ((b.dayOfYear - 1) / 7).floor();
+    return a.year == b.year && weekA == weekB;
+  }
+
+
+  /// Helper: Compare month
+  bool _isSameMonth(DateTime a, DateTime b) => a.year == b.year && a.month == b.month;
 
   Widget _trophyForRank(int rank) {
     switch (rank) {
