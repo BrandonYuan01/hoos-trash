@@ -103,4 +103,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-debug-app
-          path: flutter-app/hoostrash/build/ios/iphonesimulator/Runner.app
+          path: flutter-app/hoostrash/build/ios/iphoneos/Runner.app
