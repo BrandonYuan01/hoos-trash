@@ -46,7 +46,7 @@ class _LogTrashCanScreenState extends State<LogTrashCanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
+      backgroundColor: Colors.white,
       appBar: GreenHeaderBar(
         title: 'Add Trash Can',
         showClose: true,
