@@ -22,16 +22,29 @@ class AuthService {
       final user = userCredential.user;
 
       if (user != null) {
-        await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
-          'uid': user.uid,
-          'name': user.displayName,
-          'email': user.email,
-          'photoUrl': user.photoURL,
-          'lastLogin': DateTime.now(),
-          'xp': FieldValue.increment(0), // creates xp = 0 only if absent
-          'weeklyScore': FieldValue.increment(0),
-          'monthlyScore': FieldValue.increment(0),
-        }, SetOptions(merge: true));
+        final userRef = FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid);
+        final snap = await userRef.get();
+
+        if (!snap.exists) {
+          await userRef.set({
+            'uid': user.uid,
+            'name': user.displayName,
+            'email': user.email,
+            'photoUrl': user.photoURL,
+            'lastLogin': DateTime.now(),
+            'xp': FieldValue.increment(0),
+            'weeklyScore': FieldValue.increment(0),
+            'monthlyScore': FieldValue.increment(0),
+          });
+        } else {
+          // 🔁 Later logins: DO NOT overwrite name/photoUrl
+          await userRef.set({
+            'email': user.email,
+            'lastLogin': DateTime.now(),
+          }, SetOptions(merge: true));
+        }
       }
       return user;
     } catch (e) {

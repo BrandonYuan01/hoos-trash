@@ -123,7 +123,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF9F9F9),
+        backgroundColor: Colors.white,
         appBar: GreenHeaderBar(title: 'HoosTrash'),
         body: const LoginPrompt(
           title: 'See how you rank among\nHoosTrash users!',
@@ -134,7 +134,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
+      backgroundColor: Colors.white,
       appBar: GreenHeaderBar(
         title: showGlobal ? 'Global Leaderboard' : 'Friends Leaderboard',
       ),
@@ -146,7 +146,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(
                   vertical: 12,
-                  horizontal: 20,
+                  horizontal: 30,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
