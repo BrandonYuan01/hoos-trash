@@ -115,6 +115,7 @@ class _MapScreenState extends State<MapScreen> {
       setState(() {
         _friendsTrash.clear();
         _friendsTrash.addAll(allFriendsTrash);
+
       });
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
