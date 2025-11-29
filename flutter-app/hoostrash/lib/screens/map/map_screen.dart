@@ -100,9 +100,6 @@ class _MapScreenState extends State<MapScreen> {
             .doc(friendId)
             .collection('trashLogs')
             .get();
-        
-        print("Friend $friendId trash entries: ${trashSnapshot.docs.length}");
-
 
         for (final doc in trashSnapshot.docs) {
           final data = doc.data();
