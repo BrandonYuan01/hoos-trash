@@ -122,8 +122,9 @@ class _ProfileTabState extends State<ProfileTab> {
                                           _profileData?['photoUrl'] ??
                                           _user?.photoURL;
                                       if (url == null) return null;
-                                      if (url.startsWith('assets/'))
+                                      if (url.startsWith('assets/')) {
                                         return AssetImage(url);
+                                      }
                                       return NetworkImage(url);
                                     })()
                                     as ImageProvider<Object>?,

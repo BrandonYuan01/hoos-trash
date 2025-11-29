@@ -36,22 +36,30 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   /// Check if leaderboard needs resetting (weekly or monthly)
   Future<void> _checkLeaderboardReset() async {
     final now = DateTime.now();
-    final leaderboardRef = _firestore.collection('metadata').doc('leaderboardReset');
+    final leaderboardRef = _firestore
+        .collection('metadata')
+        .doc('leaderboardReset');
     final doc = await leaderboardRef.get();
 
-    final lastWeekly = doc.data()?['lastWeeklyReset']?.toDate() ?? DateTime(2000);
-    final lastMonthly = doc.data()?['lastMonthlyReset']?.toDate() ?? DateTime(2000);
+    final lastWeekly =
+        doc.data()?['lastWeeklyReset']?.toDate() ?? DateTime(2000);
+    final lastMonthly =
+        doc.data()?['lastMonthlyReset']?.toDate() ?? DateTime(2000);
 
     // Weekly reset (Sunday)
     if (now.weekday == DateTime.sunday && !_isSameWeek(lastWeekly, now)) {
       await _resetLeaderboard('weeklyScore');
-      await leaderboardRef.set({'lastWeeklyReset': now}, SetOptions(merge: true));
+      await leaderboardRef.set({
+        'lastWeeklyReset': now,
+      }, SetOptions(merge: true));
     }
 
     // Monthly reset (1st of month)
     if (now.day == 1 && !_isSameMonth(lastMonthly, now)) {
       await _resetLeaderboard('monthlyScore');
-      await leaderboardRef.set({'lastMonthlyReset': now}, SetOptions(merge: true));
+      await leaderboardRef.set({
+        'lastMonthlyReset': now,
+      }, SetOptions(merge: true));
     }
   }
 
@@ -73,9 +81,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     return a.year == b.year && weekA == weekB;
   }
 
-
   /// Helper: Compare month
-  bool _isSameMonth(DateTime a, DateTime b) => a.year == b.year && a.month == b.month;
+  bool _isSameMonth(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month;
 
   Widget _trophyForRank(int rank) {
     switch (rank) {
@@ -287,11 +295,13 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           .snapshots(),
 
       builder: (context, snapshot) {
-        if (!snapshot.hasData)
+        if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
+        }
         final docs = snapshot.data!.docs;
-        if (docs.isEmpty)
+        if (docs.isEmpty) {
           return const Center(child: Text("No leaderboard data yet"));
+        }
 
         final scoreField = switch (period) {
           'weekly' => 'weeklyScore',
@@ -327,10 +337,13 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       key: ValueKey(period),
       future: _fetchFriendsLeaderboard(),
       builder: (context, snapshot) {
-        if (!snapshot.hasData)
+        if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
+        }
         final docs = snapshot.data!;
-        if (docs.isEmpty) return const Center(child: Text("No friends yet."));
+        if (docs.isEmpty) {
+          return const Center(child: Text("No friends yet."));
+        }
 
         final scoreField = switch (period) {
           'weekly' => 'weeklyScore',

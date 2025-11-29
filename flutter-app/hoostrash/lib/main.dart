@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:hoostrash/screens/pet/choose_pet_screen.dart';
 import 'firebase_options.dart';
 import 'screens/navbar.dart';
 import 'screens/widgets/scroll.dart';
