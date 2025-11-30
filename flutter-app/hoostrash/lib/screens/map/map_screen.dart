@@ -124,6 +124,27 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   // ----------------------------------------------------------
+  // GET CLOSEST TRASH CANS
+  // ----------------------------------------------------------
+
+  List<LatLng> _closestTrashCans(LatLng current, int limit) {
+    final distance = const Distance();
+
+    final entries = _trashCans.map((can) {
+      final d = distance(current, can);
+      return {'can': can, 'distance': d};
+    }).toList();
+
+    // sort by distance
+    entries.sort(
+      (a, b) => (a['distance'] as double).compareTo(b['distance'] as double),
+    );
+
+    // return closest n number
+    return entries.take(limit).map((e) => e['can'] as LatLng).toList();
+  }
+
+  // ----------------------------------------------------------
   // LOAD TRASH CANS
   // ----------------------------------------------------------
   Future<void> _loadTrashCans() async {
@@ -315,25 +336,28 @@ class _MapScreenState extends State<MapScreen> {
                   ],
                 ),
 
-              // TRASH CAN MARKERS
+              // TRASH CAN MARKERS, limit to 4
               MarkerLayer(
-                markers: _trashCans.map((pos) {
-                  final isNearest = pos == _nearestTrashCan;
-                  final double size = isNearest ? 46 : 38;
-                  return Marker(
-                    point: pos,
-                    width: size,
-                    height: size,
-                    child: TrashPin(
-                      icon: Icons.delete,
-                      pinColor: isNearest
-                          ? Colors.orange
-                          : const Color(0xFF759EBD),
-                      iconColor: Colors.white,
-                      size: size,
-                    ),
-                  );
-                }).toList(),
+                markers: _currentPosition == null
+                    ? []
+                    : _closestTrashCans(_currentPosition!, 4).map((pos) {
+                        final bool isNearest = pos == _nearestTrashCan;
+                        final double size = isNearest ? 46.0 : 38.0;
+
+                        return Marker(
+                          point: pos,
+                          width: size,
+                          height: size,
+                          child: TrashPin(
+                            icon: Icons.delete,
+                            pinColor: isNearest
+                                ? Colors.orange
+                                : const Color(0xFF759EBD),
+                            iconColor: Colors.white,
+                            size: size,
+                          ),
+                        );
+                      }).toList(),
               ),
 
               // USER + FRIENDS LOGS
