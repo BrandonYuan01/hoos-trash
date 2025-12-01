@@ -142,32 +142,47 @@ class _ProfileTabState extends State<ProfileTab> {
 
   /// Login prompt
   Widget _buildLoginPrompt() {
-    return SingleChildScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          children: [
-            if (_authError != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12.0),
-                child: Text(
-                  _authError!,
-                  style: const TextStyle(
-                      color: Colors.red, fontWeight: FontWeight.bold),
-                ),
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      return SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: constraints.maxHeight,
+          ),
+          child: IntrinsicHeight(
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (_authError != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12.0),
+                      child: Text(
+                        _authError!,
+                        style: const TextStyle(
+                          color: Colors.red,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  LoginPrompt(
+                    onSignedIn: _handleLogin,
+                    title: 'Let\'s clean up Grounds together',
+                    message:
+                        'Start logging your trash,\ngrow your pet, and celebrate your environmental impact!',
+                  ),
+                ],
               ),
-            LoginPrompt(
-              onSignedIn: _handleLogin,
-              title: 'Let\'s clean up Grounds together',
-              message:
-                  'Start logging your trash,\ngrow your pet, and celebrate your environmental impact!',
             ),
-          ],
+          ),
         ),
-      ),
-    );
-  }
+      );
+    },
+  );
+}
+
 
   /// Profile view
   Widget _buildProfileView() {
