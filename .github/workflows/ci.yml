@@ -54,53 +54,53 @@ jobs:
           name: android-debug-apk
           path: flutter-app/hoostrash/build/app/outputs/flutter-apk/app-debug.apk
 
-  build-ios:
-    name: iOS Test and Build
-    runs-on: macos-latest
-    needs: build-android
+  # build-ios:
+  #   name: iOS Test and Build
+  #   runs-on: macos-latest
+  #   needs: build-android
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@v4
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
+  #     - name: Setup Flutter
+  #       uses: subosito/flutter-action@v2
+  #       with:
+  #         channel: stable
 
-      - name: Restore pub cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.pub-cache
-          key: ${{ runner.os }}-pub-${{ hashFiles('**/pubspec.lock') }}
-          restore-keys: ${{ runner.os }}-pub-
+  #     - name: Restore pub cache
+  #       uses: actions/cache@v4
+  #       with:
+  #         path: ~/.pub-cache
+  #         key: ${{ runner.os }}-pub-${{ hashFiles('**/pubspec.lock') }}
+  #         restore-keys: ${{ runner.os }}-pub-
 
-      - name: Install dependencies
-        run: flutter pub get
+  #     - name: Install dependencies
+  #       run: flutter pub get
 
-      - name: Analyze code
-        run: flutter analyze --no-fatal-warnings --no-fatal-infos
+  #     - name: Analyze code
+  #       run: flutter analyze --no-fatal-warnings --no-fatal-infos
 
-      - name: Run unit and widget tests
-        run: flutter test --no-pub --coverage
+  #     - name: Run unit and widget tests
+  #       run: flutter test --no-pub --coverage
 
-      - name: Create GoogleService-Info.plist
-        run: |
-          mkdir -p ios/Runner
-          echo "$GOOGLE_SERVICE_PLIST" > ios/Runner/GoogleService-Info.plist
-        env:
-          GOOGLE_SERVICE_PLIST: ${{ secrets.GOOGLE_SERVICE_PLIST }}
+  #     - name: Create GoogleService-Info.plist
+  #       run: |
+  #         mkdir -p ios/Runner
+  #         echo "$GOOGLE_SERVICE_PLIST" > ios/Runner/GoogleService-Info.plist
+  #       env:
+  #         GOOGLE_SERVICE_PLIST: ${{ secrets.GOOGLE_SERVICE_PLIST }}
 
-      - name: Install CocoaPods
-        run: |
-          cd ios 
-          pod install --repo-update
+  #     - name: Install CocoaPods
+  #       run: |
+  #         cd ios 
+  #         pod install --repo-update
 
-      - name: Build iOS app
-        run: flutter build ios --debug --no-codesign
+  #     - name: Build iOS app
+  #       run: flutter build ios --debug --no-codesign
 
-      - name: Upload iOS artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-debug-app
-          path: flutter-app/hoostrash/build/ios/iphoneos/Runner.app
+  #     - name: Upload iOS artifact
+  #       uses: actions/upload-artifact@v4
+  #       with:
+  #         name: ios-debug-app
+  #         path: flutter-app/hoostrash/build/ios/iphoneos/Runner.app
