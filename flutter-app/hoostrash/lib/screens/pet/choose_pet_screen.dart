@@ -5,8 +5,26 @@ import 'package:flame/game.dart';
 import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import '../widgets/pet_animation.dart';
 
-class ChoosePetScreen extends StatelessWidget {
+class ChoosePetScreen extends StatefulWidget {
   const ChoosePetScreen({super.key});
+
+  @override
+  State<ChoosePetScreen> createState() => _ChoosePetScreenState();
+}
+
+class _ChoosePetScreenState extends State<ChoosePetScreen> {
+  @override
+  void initState() {
+    super.initState();
+
+    // Listen for auth changes - if user signs out, close this screen
+    FirebaseAuth.instance.authStateChanges().listen((User? user) {
+      if (user == null && mounted) {
+        // User signed out, pop back to previous screen
+        Navigator.pop(context);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +54,6 @@ class ChoosePetScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: GreenHeaderBar(title: "Choose Your Pet"),
-
       body: ListView.builder(
         padding: const EdgeInsets.all(20),
         itemCount: pets.length,
@@ -52,7 +69,12 @@ class ChoosePetScreen extends StatelessWidget {
             ),
             child: InkWell(
               onTap: () async {
-                final user = FirebaseAuth.instance.currentUser!;
+                final user = FirebaseAuth.instance.currentUser;
+                if (user == null) {
+                  // User is not signed in, pop back
+                  Navigator.pop(context);
+                  return;
+                }
 
                 await FirebaseFirestore.instance
                     .collection('users')
@@ -66,6 +88,11 @@ class ChoosePetScreen extends StatelessWidget {
                       'level': 1,
                       'createdAt': FieldValue.serverTimestamp(),
                     });
+
+                // Navigate back after selecting pet
+                if (mounted) {
+                  Navigator.pop(context);
+                }
               },
               borderRadius: BorderRadius.circular(16),
               child: Padding(
@@ -83,7 +110,7 @@ class ChoosePetScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      pet['displayName']!, // Display with capital letter
+                      pet['displayName']!,
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,

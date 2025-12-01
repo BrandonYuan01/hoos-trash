@@ -390,9 +390,7 @@ Widget _buildStatCard({
                         color: color,
                       ),
                     ),
-                    WidgetSpan(
-                      child: SizedBox(width: 12), // adjust to your liking
-                    ),
+                    WidgetSpan(child: SizedBox(width: 12)),
 
                     TextSpan(
                       text: label,

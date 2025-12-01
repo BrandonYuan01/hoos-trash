@@ -3,6 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import 'profile_picture_component.dart';
+import '../widgets/login_prompt.dart';
+import '../profile/profile_screen.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -154,26 +156,122 @@ class _EditProfilePageState extends State<EditProfilePage> {
               ),
               const SizedBox(height: 30),
 
-              // delete profile **needs work!!**
-              ElevatedButton(
+              // delete profile
+              ElevatedButton.icon(
                 onPressed: () async {
-                  await FirebaseFirestore.instance
-                      .collection('users')
-                      .doc(_user!.uid)
-                      .update({
-                        'name': _nameController.text,
-                        'bio': _bioController.text,
-                        'photoUrl': _photoUrl,
-                      });
+                  // Show confirmation message first
+                  final bool? confirm = await showDialog<bool>(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return AlertDialog(
+                        title: const Text('Delete Profile'),
+                        content: const Text(
+                          'Are you sure you want to delete your profile? This cannot be undone!',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context, false),
+                            child: const Text('Cancel'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(context, true),
+                            style: TextButton.styleFrom(
+                              foregroundColor: const Color(0xFFF94449),
+                            ),
+                            child: const Text('Delete'),
+                          ),
+                        ],
+                      );
+                    },
+                  );
 
-                  Navigator.pop(context, {
-                    'name': _nameController.text,
-                    'bio': _bioController.text,
-                    'photoUrl': _photoUrl,
-                  });
+                  // If user confirmed, continue with deletion
+                  if (confirm == true) {
+                    try {
+                      setState(() => _isSaving = true);
+
+                      final uid = _user!.uid;
+
+                      // delete trashLogs
+                      final trashSnapshot = await FirebaseFirestore.instance
+                          .collection('users')
+                          .doc(uid)
+                          .collection('trashLogs')
+                          .get();
+                      for (var doc in trashSnapshot.docs) {
+                        await doc.reference.delete();
+                      }
+
+                      // delete pets
+                      final petsSnapshot = await FirebaseFirestore.instance
+                          .collection('users')
+                          .doc(uid)
+                          .collection('pet')
+                          .get();
+                      for (var doc in petsSnapshot.docs) {
+                        await doc.reference.delete();
+                      }
+
+                      // delete friends
+                      final friendsSnapshot = await FirebaseFirestore.instance
+                          .collection('users')
+                          .doc(uid)
+                          .collection('friends')
+                          .get();
+                      for (var doc in friendsSnapshot.docs) {
+                        await doc.reference.delete();
+                      }
+
+                      // Delete user document from Firestore
+                      await FirebaseFirestore.instance
+                          .collection('users')
+                          .doc(_user!.uid)
+                          .delete();
+
+                      // delete pets subcollection
+                      // Delete Firebase Auth account
+                      await _user!.delete();
+
+                      // Sign out (this will automatically show LoginPrompt in ProfileTab)
+                      await FirebaseAuth.instance.signOut();
+
+                      // Pop back to ProfileTab
+                      if (mounted) {
+                        Navigator.popUntil(context, (route) => route.isFirst);
+                      }
+                    } on FirebaseAuthException catch (e) {
+                      // Handle re-authentication requirement
+                      if (e.code == 'requires-recent-login') {
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Please sign in again to delete your account.',
+                              ),
+                            ),
+                          );
+                        }
+                        // Sign out and pop back
+                        await FirebaseAuth.instance.signOut();
+                        if (mounted) {
+                          Navigator.pop(context);
+                        }
+                      }
+                    } catch (e) {
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Error deleting profile: $e')),
+                        );
+                      }
+                    } finally {
+                      if (mounted) {
+                        setState(() => _isSaving = false);
+                      }
+                    }
+                  }
                 },
-
-                child: const Text(
+                icon: const Icon(Icons.delete, color: Colors.white, size: 20),
+                label: const Text(
                   'Delete Profile',
                   style: TextStyle(
                     color: Colors.white,
@@ -181,7 +279,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     fontSize: 16,
                   ),
                 ),
-
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFF94449),
                   padding: const EdgeInsets.symmetric(
