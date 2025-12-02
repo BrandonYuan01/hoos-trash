@@ -67,8 +67,8 @@ class _ProfileTabState extends State<ProfileTab> {
         idToken: googleAuth.idToken,
       );
 
-      UserCredential userCredential =
-          await FirebaseAuth.instance.signInWithCredential(credential);
+      UserCredential userCredential = await FirebaseAuth.instance
+          .signInWithCredential(credential);
 
       _user = userCredential.user;
 
@@ -135,54 +135,43 @@ class _ProfileTabState extends State<ProfileTab> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : isLoggedIn
-              ? _buildProfileView()
-              : _buildLoginPrompt(),
+          ? _buildProfileView()
+          : _buildLoginPrompt(),
     );
   }
 
   /// Login prompt
   Widget _buildLoginPrompt() {
-  return LayoutBuilder(
-    builder: (context, constraints) {
-      return SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: constraints.maxHeight,
-          ),
-          child: IntrinsicHeight(
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (_authError != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12.0),
-                      child: Text(
-                        _authError!,
-                        style: const TextStyle(
-                          color: Colors.red,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  LoginPrompt(
-                    onSignedIn: _handleLogin,
-                    title: 'Let\'s clean up Grounds together',
-                    message:
-                        'Start logging your trash,\ngrow your pet, and celebrate your environmental impact!',
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_authError != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12.0),
+                child: Text(
+                  _authError!,
+                  style: const TextStyle(
+                    color: Colors.red,
+                    fontWeight: FontWeight.bold,
                   ),
-                ],
+                  textAlign: TextAlign.center,
+                ),
               ),
+            LoginPrompt(
+              onSignedIn:
+                  _handleLogin, // or null if you want to use AuthService
+              title: 'Let\'s clean up Grounds together',
+              message:
+                  'Start logging your trash,\ngrow your pet, and celebrate your environmental impact!',
             ),
-          ),
+          ],
         ),
-      );
-    },
-  );
-}
-
+      ),
+    );
+  }
 
   /// Profile view
   Widget _buildProfileView() {
@@ -200,16 +189,19 @@ class _ProfileTabState extends State<ProfileTab> {
                 children: [
                   CircleAvatar(
                     radius: 40,
-                    backgroundImage: (() {
-                      final url =
-                          _profileData?['photoUrl'] ?? _user?.photoURL;
-                      if (url == null) return null;
-                      if (url.startsWith('assets/')) {
-                        return AssetImage(url);
-                      }
-                      return NetworkImage(url);
-                    })() as ImageProvider<Object>?,
-                    child: (_profileData?['photoUrl'] ?? _user?.photoURL) == null
+                    backgroundImage:
+                        (() {
+                              final url =
+                                  _profileData?['photoUrl'] ?? _user?.photoURL;
+                              if (url == null) return null;
+                              if (url.startsWith('assets/')) {
+                                return AssetImage(url);
+                              }
+                              return NetworkImage(url);
+                            })()
+                            as ImageProvider<Object>?,
+                    child:
+                        (_profileData?['photoUrl'] ?? _user?.photoURL) == null
                         ? const Icon(Icons.person, size: 40)
                         : null,
                   ),
@@ -263,11 +255,7 @@ class _ProfileTabState extends State<ProfileTab> {
                     );
                     await _loadProfileData();
                   },
-                  icon: const Icon(
-                    Icons.edit,
-                    color: Colors.white,
-                    size: 20,
-                  ),
+                  icon: const Icon(Icons.edit, color: Colors.white, size: 20),
                   label: const Text(
                     'Edit Profile',
                     style: TextStyle(
@@ -335,8 +323,9 @@ class _ProfileTabState extends State<ProfileTab> {
                         .collection('friends')
                         .snapshots(),
                     builder: (context, snapshot) {
-                      final friendsCount =
-                          snapshot.hasData ? snapshot.data!.size : 0;
+                      final friendsCount = snapshot.hasData
+                          ? snapshot.data!.size
+                          : 0;
                       return _buildStatCard(
                         icon: Icons.group,
                         number: friendsCount,
@@ -363,9 +352,8 @@ class _ProfileTabState extends State<ProfileTab> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AchievementsScreen(
-                            manager: achievementManager,
-                          ),
+                          builder: (context) =>
+                              AchievementsScreen(manager: achievementManager),
                         ),
                       );
                     },
@@ -376,11 +364,7 @@ class _ProfileTabState extends State<ProfileTab> {
               // Sign out button
               ElevatedButton.icon(
                 onPressed: _handleSignOut,
-                icon: const Icon(
-                  Icons.logout,
-                  color: Colors.white,
-                  size: 22,
-                ),
+                icon: const Icon(Icons.logout, color: Colors.white, size: 22),
                 label: const Text(
                   'Sign Out',
                   style: TextStyle(
@@ -429,8 +413,9 @@ class _ProfileTabState extends State<ProfileTab> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Transform.translate(
-              offset:
-                  icon == Icons.star_border ? const Offset(0, -2) : Offset.zero,
+              offset: icon == Icons.star_border
+                  ? const Offset(0, -2)
+                  : Offset.zero,
               child: Icon(icon, size: 34, color: color),
             ),
             const Spacer(),
