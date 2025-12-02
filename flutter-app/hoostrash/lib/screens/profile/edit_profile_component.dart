@@ -211,13 +211,30 @@ class _EditProfilePageState extends State<EditProfilePage> {
                         await doc.reference.delete();
                       }
 
-                      // delete friends
+                      //delete user from other users' friends table
                       final friendsSnapshot = await userRef
                           .collection('friends')
                           .get();
+                      final batch = FirebaseFirestore.instance.batch();
+                      for (final doc in friendsSnapshot.docs) {
+                        final friendId =
+                            doc.id; // assuming docId == friend's UID
+
+                        final otherUserFriendRef = FirebaseFirestore.instance
+                            .collection('users')
+                            .doc(friendId)
+                            .collection('friends')
+                            .doc(uid);
+
+                        batch.delete(otherUserFriendRef);
+                      }
+
+                      // delete friends
                       for (var doc in friendsSnapshot.docs) {
                         await doc.reference.delete();
                       }
+
+                      await batch.commit();
 
                       // delete friendRequests (incoming requests to this user)
                       final friendRequestsSnapshot = await userRef
