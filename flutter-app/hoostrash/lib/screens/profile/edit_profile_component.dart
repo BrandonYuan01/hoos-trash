@@ -191,11 +191,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       setState(() => _isSaving = true);
 
                       final uid = _user!.uid;
+                      final userRef = FirebaseFirestore.instance
+                          .collection('users')
+                          .doc(uid);
 
                       // delete trashLogs
-                      final trashSnapshot = await FirebaseFirestore.instance
-                          .collection('users')
-                          .doc(uid)
+                      final trashSnapshot = await userRef
                           .collection('trashLogs')
                           .get();
                       for (var doc in trashSnapshot.docs) {
@@ -203,9 +204,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       }
 
                       // delete pets
-                      final petsSnapshot = await FirebaseFirestore.instance
-                          .collection('users')
-                          .doc(uid)
+                      final petsSnapshot = await userRef
                           .collection('pet')
                           .get();
                       for (var doc in petsSnapshot.docs) {
@@ -213,12 +212,26 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       }
 
                       // delete friends
-                      final friendsSnapshot = await FirebaseFirestore.instance
-                          .collection('users')
-                          .doc(uid)
+                      final friendsSnapshot = await userRef
                           .collection('friends')
                           .get();
                       for (var doc in friendsSnapshot.docs) {
+                        await doc.reference.delete();
+                      }
+
+                      // delete friendRequests (incoming requests to this user)
+                      final friendRequestsSnapshot = await userRef
+                          .collection('friendRequests')
+                          .get();
+                      for (var doc in friendRequestsSnapshot.docs) {
+                        await doc.reference.delete();
+                      }
+
+                      // delete sentFriendRequests (requests this user has sent)
+                      final sentFriendRequestsSnapshot = await userRef
+                          .collection('sentFriendRequests')
+                          .get();
+                      for (var doc in sentFriendRequestsSnapshot.docs) {
                         await doc.reference.delete();
                       }
 
