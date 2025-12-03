@@ -31,7 +31,6 @@ class _LogTrashCanScreenState extends State<LogTrashCanScreen> {
       await FirebaseFirestore.instance.collection('trashBins').add({
         'lat': _pinPosition.latitude,
         'lng': _pinPosition.longitude,
-        'addedBy': FirebaseAuth.instance.currentUser?.uid,
         'timestamp': FieldValue.serverTimestamp(),
       });
 
