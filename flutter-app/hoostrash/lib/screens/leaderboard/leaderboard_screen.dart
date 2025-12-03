@@ -35,43 +35,83 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   /// Check if leaderboard needs resetting (weekly or monthly)
   Future<void> _checkLeaderboardReset() async {
-    final now = DateTime.now();
-    final leaderboardRef = _firestore
-        .collection('metadata')
-        .doc('leaderboardReset');
-    final doc = await leaderboardRef.get();
+    if (!mounted) return;
 
-    final lastWeekly =
-        doc.data()?['lastWeeklyReset']?.toDate() ?? DateTime(2000);
-    final lastMonthly =
-        doc.data()?['lastMonthlyReset']?.toDate() ?? DateTime(2000);
-
-    // Weekly reset (Sunday)
-    if (now.weekday == DateTime.sunday && !_isSameWeek(lastWeekly, now)) {
-      await _resetLeaderboard('weeklyScore');
-      await leaderboardRef.set({
-        'lastWeeklyReset': now,
-      }, SetOptions(merge: true));
+    final user = _auth.currentUser;
+    if (user == null) {
+      // If there is no logged-in user, do not touch metadata / users
+      return;
     }
 
-    // Monthly reset (1st of month)
-    if (now.day == 1 && !_isSameMonth(lastMonthly, now)) {
-      await _resetLeaderboard('monthlyScore');
-      await leaderboardRef.set({
-        'lastMonthlyReset': now,
-      }, SetOptions(merge: true));
+    try {
+      final now = DateTime.now();
+      final leaderboardRef = _firestore
+          .collection('metadata')
+          .doc('leaderboardReset');
+      final doc = await leaderboardRef.get();
+      if (!mounted) return;
+
+      final lastWeekly =
+          doc.data()?['lastWeeklyReset']?.toDate() ?? DateTime(2000);
+      final lastMonthly =
+          doc.data()?['lastMonthlyReset']?.toDate() ?? DateTime(2000);
+
+      // Weekly reset (Sunday)
+      if (now.weekday == DateTime.sunday && !_isSameWeek(lastWeekly, now)) {
+        await _resetLeaderboard('weeklyScore');
+        await leaderboardRef.set({
+          'lastWeeklyReset': now,
+        }, SetOptions(merge: true));
+      }
+
+      // Monthly reset (1st of month)
+      if (now.day == 1 && !_isSameMonth(lastMonthly, now)) {
+        await _resetLeaderboard('monthlyScore');
+        await leaderboardRef.set({
+          'lastMonthlyReset': now,
+        }, SetOptions(merge: true));
+      }
+    } on FirebaseException catch (e) {
+      if (e.code == 'permission-denied') {
+        // Rules do not allow this client to read/write metadata.
+        // Avoid crashing; just log and skip.
+        debugPrint(
+          '[Leaderboard] Skipping reset; permission denied on metadata/leaderboardReset: $e',
+        );
+        return;
+      } else {
+        debugPrint('[Leaderboard] Error in _checkLeaderboardReset: $e');
+      }
+    } catch (e) {
+      debugPrint(
+        '[Leaderboard] Unexpected error in _checkLeaderboardReset: $e',
+      );
     }
   }
 
   /// Reset a specific leaderboard field for all users
   Future<void> _resetLeaderboard(String field) async {
-    final usersSnap = await _firestore.collection('users').get();
-    final batch = _firestore.batch();
-    for (var doc in usersSnap.docs) {
-      batch.update(doc.reference, {field: 0});
+    try {
+      final usersSnap = await _firestore.collection('users').get();
+      final batch = _firestore.batch();
+      for (var doc in usersSnap.docs) {
+        batch.update(doc.reference, {field: 0});
+      }
+      await batch.commit();
+      debugPrint('$field leaderboard reset!');
+    } on FirebaseException catch (e) {
+      if (e.code == 'permission-denied') {
+        // With your current security rules, this is expected from a normal user.
+        // In production, you should do this from a Cloud Function / admin.
+        debugPrint(
+          '[Leaderboard] Not allowed to reset leaderboard ($field): $e',
+        );
+      } else {
+        debugPrint('[Leaderboard] Error resetting leaderboard ($field): $e');
+      }
+    } catch (e) {
+      debugPrint('[Leaderboard] Unexpected error in _resetLeaderboard: $e');
     }
-    await batch.commit();
-    print('$field leaderboard reset!');
   }
 
   /// Helper: Compare week number

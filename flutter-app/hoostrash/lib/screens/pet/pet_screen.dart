@@ -68,6 +68,13 @@ class PetScreen extends StatelessWidget {
                             .doc('currentPet')
                             .snapshots(),
                         builder: (context, petSnapshot) {
+                          if (petSnapshot.hasError) {
+                            debugPrint(
+                              '[PetScreen] Error loading currentPet for XP bar: ${petSnapshot.error}',
+                            );
+                            return const SizedBox.shrink(); // or a small "no pet" message
+                          }
+
                           if (!petSnapshot.hasData ||
                               !petSnapshot.data!.exists) {
                             return const SizedBox.shrink();
@@ -210,6 +217,18 @@ class PetScreen extends StatelessWidget {
                       .doc('currentPet')
                       .snapshots(),
                   builder: (context, petSnapshot) {
+                    if (petSnapshot.hasError) {
+                      debugPrint(
+                        '[PetScreen] Error loading currentPet for animation: ${petSnapshot.error}',
+                      );
+                      return const Text(
+                        "Unable to load your pet right now.",
+                        style: TextStyle(
+                          color: Color.fromARGB(204, 0, 0, 0),
+                          fontStyle: FontStyle.italic,
+                        ),
+                      );
+                    }
                     if (petSnapshot.connectionState ==
                         ConnectionState.waiting) {
                       return const CircularProgressIndicator();
@@ -309,6 +328,12 @@ class PetScreen extends StatelessWidget {
               .doc('currentPet')
               .snapshots(),
           builder: (context, petSnap) {
+            if (petSnap.hasError) {
+              debugPrint(
+                '[PetScreen] Error loading currentPet in _petInfo: ${petSnap.error}',
+              );
+              return const SizedBox.shrink();
+            }
             if (!petSnap.hasData || !petSnap.data!.exists) {
               return const SizedBox.shrink();
             }

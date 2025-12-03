@@ -183,10 +183,12 @@ class _MapScreenState extends State<MapScreen> {
   // ----------------------------------------------------------
   Future<void> _getCurrentLocation() async {
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+
     if (!serviceEnabled) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enable location services')),
       );
+      if (!mounted) return;
       setState(() => _isLoading = false);
       return;
     }
@@ -198,6 +200,7 @@ class _MapScreenState extends State<MapScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Location permissions denied')),
         );
+        if (!mounted) return;
         setState(() => _isLoading = false);
         return;
       }
@@ -209,6 +212,7 @@ class _MapScreenState extends State<MapScreen> {
           content: Text('Location permissions permanently denied'),
         ),
       );
+      if (!mounted) return;
       setState(() => _isLoading = false);
       return;
     }
@@ -218,7 +222,7 @@ class _MapScreenState extends State<MapScreen> {
     );
     final userLatLng = LatLng(position.latitude, position.longitude);
     final nearestData = _findNearestTrashCan(userLatLng);
-
+    if (!mounted) return;
     setState(() {
       _currentPosition = userLatLng;
       _nearestTrashCan = nearestData['location'];
@@ -284,6 +288,7 @@ class _MapScreenState extends State<MapScreen> {
         desiredAccuracy: LocationAccuracy.high,
       );
       final userLatLng = LatLng(pos.latitude, pos.longitude);
+      if (!mounted) return;
       setState(() => _currentPosition = userLatLng);
       _mapController.move(userLatLng, 16.0);
     } catch (_) {
@@ -457,6 +462,7 @@ class _MapScreenState extends State<MapScreen> {
                     );
 
                     if (result is LatLng) {
+                      if (!mounted) return;
                       setState(() {
                         _loggedTrash.add(result);
                         _mapController.move(result, 16.0);
@@ -558,11 +564,13 @@ class _MapScreenState extends State<MapScreen> {
                   );
 
                   if (result is LatLng) {
+                    if (!mounted) return;
                     setState(() {
                       _trashCans.add(result);
                     });
 
                     final nearest = _findNearestTrashCan(_currentPosition!);
+                    if (!mounted) return;
                     setState(() {
                       _nearestTrashCan = nearest['location'];
                       _nearestDistance = nearest['distance'];

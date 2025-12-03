@@ -24,7 +24,7 @@ class _ProfileTabState extends State<ProfileTab> {
   final _authService = AuthService();
   Map<String, dynamic>? _profileData;
   bool _isLoading = false;
-  int _friendsCount = 0;
+
   late String profileCreated;
   String? _authError;
 
@@ -44,6 +44,7 @@ class _ProfileTabState extends State<ProfileTab> {
 
   /// Google Sign-In login
   Future<void> _handleLogin() async {
+    if (!mounted) return;
     setState(() {
       _authError = null;
       _isLoading = true;
@@ -53,6 +54,7 @@ class _ProfileTabState extends State<ProfileTab> {
       final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
 
       if (googleUser == null) {
+        if (!mounted) return;
         setState(() {
           _authError = "Google Sign-In cancelled.";
         });
@@ -79,10 +81,12 @@ class _ProfileTabState extends State<ProfileTab> {
         await _loadProfileData();
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _authError = "Error during Google Sign-In: $e";
       });
     } finally {
+      if (!mounted) return;
       setState(() => _isLoading = false);
     }
   }
@@ -90,6 +94,7 @@ class _ProfileTabState extends State<ProfileTab> {
   Future<void> _handleSignOut() async {
     await GoogleSignIn().signOut();
     await _authService.signOut();
+    if (!mounted) return;
     setState(() {
       _user = null;
       _profileData = null;
@@ -98,7 +103,8 @@ class _ProfileTabState extends State<ProfileTab> {
   }
 
   Future<void> _loadProfileData() async {
-    if (_user == null) return;
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null || !mounted) return;
     setState(() => _isLoading = true);
     try {
       final doc = await FirebaseFirestore.instance
@@ -106,17 +112,15 @@ class _ProfileTabState extends State<ProfileTab> {
           .doc(_user!.uid)
           .get();
 
-      final friendsSnapshot = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(_user!.uid)
-          .collection('friends')
-          .get();
+      if (!mounted) return;
 
-      _friendsCount = friendsSnapshot.size;
-      _profileData = doc.exists ? doc.data() : {};
+      setState(() {
+        _profileData = doc.exists ? doc.data() : {};
+      });
     } catch (e) {
       debugPrint("Error loading profile: $e");
     } finally {
+      if (!mounted) return;
       setState(() => _isLoading = false);
     }
   }
