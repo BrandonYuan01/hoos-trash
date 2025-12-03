@@ -190,82 +190,102 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     try {
                       setState(() => _isSaving = true);
 
+                      final firestore = FirebaseFirestore.instance;
+                      final usersRef = firestore.collection('users');
+
                       final uid = _user!.uid;
-                      final userRef = FirebaseFirestore.instance
-                          .collection('users')
-                          .doc(uid);
+                      final userRef = usersRef.doc(uid);
+
+                      // --- 1) Load all relevant subcollections in parallel ---
+                      final trashFuture = userRef.collection('trashLogs').get();
+                      final petsFuture = userRef.collection('pet').get();
+                      final friendsFuture = userRef.collection('friends').get();
+                      final incomingReqFuture = userRef
+                          .collection('friendRequests')
+                          .get();
+                      final sentReqFuture = userRef
+                          .collection('sentFriendRequests')
+                          .get();
+
+                      final trashSnapshot = await trashFuture;
+                      final petsSnapshot = await petsFuture;
+                      final friendsSnapshot = await friendsFuture;
+                      final incomingReqSnapshot = await incomingReqFuture;
+                      final sentReqSnapshot = await sentReqFuture;
+
+                      // --- 2) Build a batch for Firestore cleanup ---
+                      final batch = firestore.batch();
 
                       // delete trashLogs
-                      final trashSnapshot = await userRef
-                          .collection('trashLogs')
-                          .get();
-                      for (var doc in trashSnapshot.docs) {
-                        await doc.reference.delete();
+                      for (final doc in trashSnapshot.docs) {
+                        batch.delete(doc.reference);
                       }
 
                       // delete pets
-                      final petsSnapshot = await userRef
-                          .collection('pet')
-                          .get();
-                      for (var doc in petsSnapshot.docs) {
-                        await doc.reference.delete();
+                      for (final doc in petsSnapshot.docs) {
+                        batch.delete(doc.reference);
                       }
 
-                      //delete user from other users' friends table
-                      final friendsSnapshot = await userRef
-                          .collection('friends')
-                          .get();
-                      final batch = FirebaseFirestore.instance.batch();
+                      // Delete friends
                       for (final doc in friendsSnapshot.docs) {
-                        final friendId =
-                            doc.id; // assuming docId == friend's UID
+                        final friendUid = doc.id; // docId == friend UID
 
-                        final otherUserFriendRef = FirebaseFirestore.instance
-                            .collection('users')
-                            .doc(friendId)
+                        // Their side
+                        final theirFriendRef = usersRef
+                            .doc(friendUid)
                             .collection('friends')
                             .doc(uid);
+                        batch.delete(theirFriendRef);
 
-                        batch.delete(otherUserFriendRef);
+                        // My side
+                        batch.delete(doc.reference);
                       }
 
-                      // delete friends
-                      for (var doc in friendsSnapshot.docs) {
-                        await doc.reference.delete();
+                      // delete incoming requests (others sent to ME)
+                      // my friendRequests/<fromUid> and their sentFriendRequests/<myUid>
+                      for (final doc in incomingReqSnapshot.docs) {
+                        final data = doc.data();
+                        final fromUid = data['fromUid'] as String?;
+                        if (fromUid != null) {
+                          final theirSentRef = usersRef
+                              .doc(fromUid)
+                              .collection('sentFriendRequests')
+                              .doc(uid);
+                          batch.delete(theirSentRef);
+                        }
+                        // delete my incoming request doc
+                        batch.delete(doc.reference);
                       }
 
+                      // delete sent requests (I sent to others):
+                      //  my sentFriendRequests/<toUid> and their friendRequests/<myUid>
+                      for (final doc in sentReqSnapshot.docs) {
+                        final data = doc.data();
+                        final toUid = data['toUid'] as String?;
+                        if (toUid != null) {
+                          final theirIncomingRef = usersRef
+                              .doc(toUid)
+                              .collection('friendRequests')
+                              .doc(uid);
+                          batch.delete(theirIncomingRef);
+                        }
+                        // delete my outgoing request doc
+                        batch.delete(doc.reference);
+                      }
+
+                      // Finally delete my user document itself
+                      batch.delete(userRef);
+
+                      // --- 3) Commit Firestore batch ---
                       await batch.commit();
 
-                      // delete friendRequests (incoming requests to this user)
-                      final friendRequestsSnapshot = await userRef
-                          .collection('friendRequests')
-                          .get();
-                      for (var doc in friendRequestsSnapshot.docs) {
-                        await doc.reference.delete();
-                      }
-
-                      // delete sentFriendRequests (requests this user has sent)
-                      final sentFriendRequestsSnapshot = await userRef
-                          .collection('sentFriendRequests')
-                          .get();
-                      for (var doc in sentFriendRequestsSnapshot.docs) {
-                        await doc.reference.delete();
-                      }
-
-                      // Delete user document from Firestore
-                      await FirebaseFirestore.instance
-                          .collection('users')
-                          .doc(_user!.uid)
-                          .delete();
-
-                      // delete pets subcollection
-                      // Delete Firebase Auth account
+                      // --- 4) Delete Firebase Auth account ---
                       await _user!.delete();
 
-                      // Sign out (this will automatically show LoginPrompt in ProfileTab)
+                      // --- 5) Sign out (clears local auth state) ---
                       await FirebaseAuth.instance.signOut();
 
-                      // Pop back to ProfileTab
+                      // --- 6) Navigate back to the root (ProfileTab will show LoginPrompt) ---
                       if (mounted) {
                         Navigator.popUntil(context, (route) => route.isFirst);
                       }
