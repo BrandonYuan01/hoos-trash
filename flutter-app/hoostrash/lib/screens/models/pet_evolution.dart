@@ -33,8 +33,8 @@ class PetEvolutionData {
         name: 'Ultra-Trashy',
         xpRequired: 250,
         description: 'Master of trash collection',
-        spriteWidth: 80,
-        spriteHeight: 80,
+        spriteWidth: 78,
+        spriteHeight: 78,
       ),
     ],
     'papery': [
@@ -62,8 +62,8 @@ class PetEvolutionData {
         name: 'Ultra-Papery',
         xpRequired: 250,
         description: 'Master of paper recycling',
-        spriteWidth: 80,
-        spriteHeight: 80,
+        spriteWidth: 78,
+        spriteHeight: 78,
       ),
     ],
     'plasticy': [
@@ -91,8 +91,8 @@ class PetEvolutionData {
         name: 'Ultra-Plasticy',
         xpRequired: 250,
         description: 'Master plastic pollution fighter',
-        spriteWidth: 80,
-        spriteHeight: 80,
+        spriteWidth: 78,
+        spriteHeight: 78,
       ),
     ],
     'metaly': [
@@ -120,8 +120,8 @@ class PetEvolutionData {
         name: 'Ultra-Metaly',
         xpRequired: 250,
         description: 'Master of metal recycling',
-        spriteWidth: 80,
-        spriteHeight: 80,
+        spriteWidth: 78,
+        spriteHeight: 78,
       ),
     ],
   };
