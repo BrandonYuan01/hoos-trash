@@ -3,8 +3,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import 'profile_picture_component.dart';
-import '../widgets/login_prompt.dart';
-import '../profile/profile_screen.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -16,7 +14,6 @@ class EditProfilePage extends StatefulWidget {
 class _EditProfilePageState extends State<EditProfilePage> {
   User? _user;
   final _formKey = GlobalKey<FormState>();
-  Map<String, dynamic>? _profileData;
 
   late TextEditingController _nameController;
   late TextEditingController _bioController;
@@ -63,6 +60,26 @@ class _EditProfilePageState extends State<EditProfilePage> {
     Navigator.pop(context);
   }
 
+  Future<void> _changeProfilePicture() async {
+    final newPhoto = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const ProfilePicturePage()),
+    );
+
+    if (newPhoto != null) {
+      // update the state immediately
+      setState(() {
+        _photoUrl = newPhoto;
+      });
+
+      // update Firebase (so it shows if user navigates away without saving)
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(_user!.uid)
+          .update({'photoUrl': newPhoto});
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -84,23 +101,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
               // edit picture
               GestureDetector(
-                onTap: () async {
-                  final newPhoto = await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const ProfilePicturePage(),
-                    ),
-                  );
-                  if (newPhoto != null) {
-                    setState(() => _photoUrl = newPhoto);
-                  }
-                },
+                onTap: _changeProfilePicture,
                 child: CircleAvatar(
                   radius: 45,
                   backgroundImage: (() {
                     if (_photoUrl == null) return null;
 
-                    // If the photoUrl points to an asset (your custom profile icons)
+                    // If the photoUrl points to an asset (custom profile icons)
                     if (_photoUrl!.startsWith('assets/')) {
                       return AssetImage(_photoUrl!);
                     }
@@ -119,22 +126,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
               ),
               const SizedBox(height: 8),
               TextButton(
-                onPressed: () async {
-                  final newPhoto = await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const ProfilePicturePage(),
-                    ),
-                  );
-                  if (newPhoto != null) {
-                    final uid = FirebaseAuth.instance.currentUser!.uid;
-
-                    await FirebaseFirestore.instance
-                        .collection('users')
-                        .doc(uid)
-                        .update({'photoUrl': newPhoto});
-                  }
-                },
+                onPressed: _changeProfilePicture,
                 child: const Text("Change Picture"),
               ),
               const Divider(),
