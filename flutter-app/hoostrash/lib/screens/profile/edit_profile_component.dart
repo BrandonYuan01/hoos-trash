@@ -3,8 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import 'profile_picture_component.dart';
-import '../widgets/login_prompt.dart';
-import '../profile/profile_screen.dart';
+import '../../auth_service.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -283,7 +282,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       await _user!.delete();
 
                       // --- 5) Sign out (clears local auth state) ---
-                      await FirebaseAuth.instance.signOut();
+                      await AuthService().signOut();
 
                       // --- 6) Navigate back to the root (ProfileTab will show LoginPrompt) ---
                       if (mounted) {
