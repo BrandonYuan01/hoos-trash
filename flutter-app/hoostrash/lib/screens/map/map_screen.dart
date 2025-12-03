@@ -8,6 +8,7 @@ import '../widgets/trash_pin.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'log_trash_can_screen.dart';
+import 'dart:async'; 
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -29,6 +30,10 @@ class _MapScreenState extends State<MapScreen> {
 
   List<LatLng> _trashCans = [];
 
+  StreamSubscription? _friendsListSub;
+  final Map<String, StreamSubscription> _friendTrashSubs = {};
+  final Map<String, List<LatLng>> _friendsTrashMap = {};
+
   @override
   void initState() {
     super.initState();
@@ -36,7 +41,9 @@ class _MapScreenState extends State<MapScreen> {
 
     _getCurrentLocation();
     _loadUserTrashLogs();
-    _loadFriendsTrashLogs();
+    
+    _listenToFriendsTrashLogs();
+
     _loadTrashCans();
   }
 
@@ -78,55 +85,81 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   // ----------------------------------------------------------
-  // LOAD FRIENDS' TRASH LOGS
+  // REAL-TIME FRIENDS + FRIENDS' TRASH LOG LISTENERS
   // ----------------------------------------------------------
-  Future<void> _loadFriendsTrashLogs() async {
+  void _listenToFriendsTrashLogs() {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
-    try {
-      final friendsSnapshot = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .collection('friends')
-          .get();
+    // LISTEN TO CHANGES IN YOUR FRIEND LIST
+    _friendsListSub = FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('friends')
+        .snapshots()
+        .listen((friendsSnapshot) async {
+      final newFriendIds = friendsSnapshot.docs.map((d) => d.id).toSet();
 
-      final friendIDs = friendsSnapshot.docs.map((doc) => doc.id).toList();
-      List<LatLng> allFriendsTrash = [];
-
-      for (final friendId in friendIDs) {
-        final trashSnapshot = await FirebaseFirestore.instance
-            .collection('users')
-            .doc(friendId)
-            .collection('trashLogs')
-            .get();
-
-        for (final doc in trashSnapshot.docs) {
-          final data = doc.data();
-          final lat = data['lat'];
-          final lng = data['lng'];
-          if (lat is num && lng is num) {
-            allFriendsTrash.add(LatLng(lat.toDouble(), lng.toDouble()));
-          }
+      // REMOVE LISTENERS FOR REMOVED FRIENDS
+      for (final oldId in _friendTrashSubs.keys.toList()) {
+        if (!newFriendIds.contains(oldId)) {
+          _friendTrashSubs[oldId]?.cancel();
+          _friendTrashSubs.remove(oldId);
+          _friendsTrashMap.remove(oldId);
         }
       }
 
-      if (!mounted) return;
-      setState(() {
-        _friendsTrash.clear();
-        _friendsTrash.addAll(allFriendsTrash);
-      });
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error loading friends trash: $e')),
-      );
+      // ADD LISTENERS FOR NEW FRIENDS
+      for (final friendId in newFriendIds) {
+        if (_friendTrashSubs.containsKey(friendId)) continue;
+
+        _friendTrashSubs[friendId] =
+            FirebaseFirestore.instance
+                .collection('users')
+                .doc(friendId)
+                .collection('trashLogs')
+                .snapshots()
+                .listen((trashSnapshot) {
+          List<LatLng> logs = [];
+
+          for (final doc in trashSnapshot.docs) {
+            final data = doc.data();
+            if (data['lat'] is num && data['lng'] is num) {
+              logs.add(LatLng(
+                (data['lat'] as num).toDouble(),
+                (data['lng'] as num).toDouble(),
+              ));
+            }
+          }
+
+          _friendsTrashMap[friendId] = logs;
+          _updateMergedFriendsTrash();
+        });
+      }
+    });
+  }
+
+  // ----------------------------------------------------------
+  // MERGE ALL FRIENDS’ TRASH LOGS INTO _friendsTrash
+  // ----------------------------------------------------------
+  void _updateMergedFriendsTrash() {
+    List<LatLng> merged = [];
+
+    for (final entry in _friendsTrashMap.entries) {
+      merged.addAll(entry.value);
     }
+
+    if (!mounted) return;
+    setState(() {
+      _friendsTrash
+        ..clear()
+        ..addAll(merged);
+    });
   }
 
   // ----------------------------------------------------------
   // GET CLOSEST TRASH CANS
   // ----------------------------------------------------------
-
   List<LatLng> _closestTrashCans(LatLng current, int limit) {
     final distance = const Distance();
 
@@ -297,6 +330,20 @@ class _MapScreenState extends State<MapScreen> {
         const SnackBar(content: Text('Unable to get current location')),
       );
     }
+  }
+
+  // ----------------------------------------------------------
+  // CLEAN UP LISTENERS
+  // ----------------------------------------------------------
+  @override
+  void dispose() {
+    // === ADDED ===
+    _friendsListSub?.cancel();
+    for (final sub in _friendTrashSubs.values) {
+      sub.cancel();
+    }
+
+    super.dispose();
   }
 
   // ----------------------------------------------------------
