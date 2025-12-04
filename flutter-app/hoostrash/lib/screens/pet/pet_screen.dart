@@ -22,7 +22,7 @@ class PetScreen extends StatelessWidget {
             // PET INFO PANEL
             _petInfo(),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: 40),
 
             // xp bar - dynamically shows progress to next evolution
             Padding(
@@ -191,7 +191,7 @@ class PetScreen extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 30),
+            const SizedBox(height: 70),
 
             // pet animation - USES CALCULATED SPRITE FROM EVOLUTION STAGE
             Builder(
@@ -227,7 +227,6 @@ class PetScreen extends StatelessWidget {
 
                     final pet = petSnapshot.data!.data()!;
                     final String petType = pet['type'] ?? 'trashy';
-                    // ❌ DON'T use: final String sprite = pet['sprite'];
 
                     // Get current XP to determine evolution stage
                     return StreamBuilder<
@@ -260,7 +259,7 @@ class PetScreen extends StatelessWidget {
                         final userData = userSnapshot.data!.data()!;
                         final int xp = (userData['xp'] ?? 0) as int;
 
-                        // ✅ CALCULATE sprite based on XP - this is the fix!
+                        // calculate sprite based on xp
                         final currentStage = PetEvolutionData.getCurrentStage(
                           petType,
                           xp,
@@ -272,8 +271,7 @@ class PetScreen extends StatelessWidget {
                             width: 200,
                             child: GameWidget(
                               game: PetAnimation(
-                                spriteFile: currentStage
-                                    .sprite, // ✅ Use calculated sprite!
+                                spriteFile: currentStage.sprite,
                                 textureSize: currentStage.spriteSize,
                               ),
                             ),
@@ -384,7 +382,7 @@ class PetScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 20),
                       Text(
                         currentStage.description,
                         style: TextStyle(

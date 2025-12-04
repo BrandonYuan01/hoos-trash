@@ -1,12 +1,11 @@
 import 'package:flame/game.dart';
 
-/// Pet Evolution System
-///
-/// This file contains all evolution data and logic for pets in HoosTrash.
-/// Each pet type has multiple evolution stages based on XP thresholds.
+// Pet Evolution System
+// This file contains all evolution data and logic for pets in HoosTrash.
+// Each pet type has multiple evolution stages based on XP thresholds.
 
 class PetEvolutionData {
-  // Define evolution stages for each pet type
+  // Defining evolution stages for each pet type
   static const Map<String, List<EvolutionStage>> evolutionMap = {
     'trashy': [
       EvolutionStage(
@@ -23,7 +22,7 @@ class PetEvolutionData {
         sprite: 'trashy2_sprite.png',
         name: 'Trashy',
         xpRequired: 100,
-        description: 'An experienced waste warrior',
+        description: 'A wonderful waste warrior',
         spriteWidth: 62,
         spriteHeight: 62,
       ),
@@ -52,7 +51,7 @@ class PetEvolutionData {
         sprite: 'papery2_sprite.png',
         name: 'Papery',
         xpRequired: 100,
-        description: 'An expert recycling champion',
+        description: 'A reputable recycling champion',
         spriteWidth: 62,
         spriteHeight: 62,
       ),
@@ -81,7 +80,7 @@ class PetEvolutionData {
         sprite: 'plasticy2_sprite.png',
         name: 'Plasticy',
         xpRequired: 100,
-        description: 'A seasoned pollution fighter',
+        description: 'A passionate pollution fighter',
         spriteWidth: 62,
         spriteHeight: 62,
       ),
@@ -110,7 +109,7 @@ class PetEvolutionData {
         sprite: 'metaly2_sprite.png',
         name: 'Metaly',
         xpRequired: 100,
-        description: 'An expert metal recycler',
+        description: 'A meticulous metal recycler',
         spriteWidth: 62,
         spriteHeight: 62,
       ),
@@ -126,7 +125,7 @@ class PetEvolutionData {
     ],
   };
 
-  /// Get the current evolution stage based on XP
+  // Get the current evolution stage based on XP
   static EvolutionStage getCurrentStage(String petType, int xp) {
     final stages = evolutionMap[petType] ?? [];
     if (stages.isEmpty) {
@@ -146,7 +145,7 @@ class PetEvolutionData {
     return currentStage;
   }
 
-  /// Check if pet should evolve (XP crossed a threshold)
+  // Check if pet should evolve (XP crossed a threshold)
   static bool shouldEvolve(String petType, int oldXp, int newXp) {
     final oldStage = getCurrentStage(petType, oldXp);
     final newStage = getCurrentStage(petType, newXp);
@@ -154,7 +153,7 @@ class PetEvolutionData {
     return newStage.level > oldStage.level;
   }
 
-  /// Get the next evolution stage (if any)
+  // Get the next evolution stage (if any)
   static EvolutionStage? getNextStage(String petType, int currentXp) {
     final stages = evolutionMap[petType] ?? [];
     final currentStage = getCurrentStage(petType, currentXp);
@@ -169,7 +168,7 @@ class PetEvolutionData {
     return null; // Already at max evolution
   }
 
-  /// Get XP needed for next evolution
+  // Get XP needed for next evolution
   static int? getXpForNextEvolution(String petType, int currentXp) {
     final nextStage = getNextStage(petType, currentXp);
     return nextStage?.xpRequired;

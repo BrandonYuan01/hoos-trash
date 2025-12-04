@@ -4,21 +4,21 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../models/pet_evolution.dart';
 import '../pet/evolution_screen.dart';
 
-/// XP Service
-///
-/// Handles adding XP to the user and triggering evolution screens
-/// when the pet crosses an evolution threshold.
+// XP Service
+//
+// Handles adding XP to the user and triggering evolution screens
+// when the pet crosses an evolution threshold.
 
 class XpService {
-  /// Add XP to the current user and check for evolution
-  ///
-  /// This should be called whenever the user collects trash or completes an action
-  /// that awards XP.
-  ///
-  /// [context] - BuildContext for navigation
-  /// [xpToAdd] - Amount of XP to add
-  ///
-  /// Returns true if evolution occurred, false otherwise
+  // Add XP to the current user and check for evolution
+  //
+  // This should be called whenever the user collects trash or completes an action
+  // that awards XP.
+  //
+  // [context] - BuildContext for navigation
+  // [xpToAdd] - Amount of XP to add
+  //
+  // Returns true if evolution occurred, false otherwise
   static Future<bool> addXp(BuildContext context, int xpToAdd) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return false;
@@ -76,7 +76,7 @@ class XpService {
     }
   }
 
-  /// Get current XP for the logged-in user
+  // Get current XP for the logged-in user
   static Future<int> getCurrentXp() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return 0;
@@ -94,7 +94,7 @@ class XpService {
     }
   }
 
-  /// Get the user's current pet type
+  // Get the user's current pet type
   static Future<String?> getPetType() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return null;
