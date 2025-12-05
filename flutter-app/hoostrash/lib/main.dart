@@ -52,7 +52,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   // await checkAndResetLeaderboards();
-  await FirebaseAuth.instance.signOut();
+  //await FirebaseAuth.instance.signOut();
   runApp(const MyApp());
 }
 

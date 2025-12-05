@@ -282,7 +282,7 @@ class _PlayerStatsScreenState extends State<PlayerStatsScreen> {
                         const SizedBox(height: 6),
                         Center(
                           child: Text(
-                            "Tot: ${totalXp}xp",
+                            "Total: ${totalXp}xp",
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 20,
