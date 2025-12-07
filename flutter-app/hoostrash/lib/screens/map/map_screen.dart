@@ -461,7 +461,7 @@ class _MapScreenState extends State<MapScreen> {
           // ============================================================== //
           if (isLoggedIn)
             Positioned(
-              top: 55,
+              top: 45,
               left: 0,
               right: 0,
               child: Center(
@@ -657,7 +657,7 @@ class _MapScreenState extends State<MapScreen> {
 
           if (_nearestDistance != null && !_isLoading)
             Positioned(
-              top: 110,
+              top: isLoggedIn ? 100.0 : 45.0,
               left: 0,
               right: 0,
               child: Center(
