@@ -30,6 +30,11 @@ class _ProfileTabState extends State<ProfileTab> {
 
   final achievementManager = AchievementManager();
 
+  String pluralize(String word, int count) {
+    if (count == 1) return word;
+    return "${word}s";
+  }
+
   @override
   void initState() {
     super.initState();
@@ -333,7 +338,7 @@ class _ProfileTabState extends State<ProfileTab> {
                       return _buildStatCard(
                         icon: Icons.group,
                         number: friendsCount,
-                        label: "Friends",
+                        label: pluralize("Friend", friendsCount),
                         color: const Color(0xFFFCB714),
                         onPressed: () {
                           Navigator.push(
@@ -350,7 +355,7 @@ class _ProfileTabState extends State<ProfileTab> {
                   _buildStatCard(
                     icon: Icons.emoji_events,
                     number: 0,
-                    label: "Achievements",
+                    label: pluralize("Achievement", 0),
                     color: Colors.green,
                     onPressed: () {
                       Navigator.push(
