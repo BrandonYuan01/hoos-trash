@@ -620,6 +620,64 @@ class _SentRequestsCard extends StatelessWidget {
     required this.dateFormatter,
   });
 
+  Future<void> _cancelRequest(BuildContext context, String targetUid) async {
+    final firestore = FirebaseFirestore.instance;
+    final usersRef = firestore.collection('users');
+    final myUid = currentUid;
+    try {
+      // 1. Ask for confirmation
+      final bool? confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Cancel friend request?'),
+          content: const Text(
+            'Are you sure you want to cancel this friend request?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('No'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text(
+                'Yes, cancel',
+                style: TextStyle(color: Colors.red),
+              ),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+
+      // 2. Delete both directions in a batch
+      final batch = firestore.batch();
+
+      final mySentRef = usersRef
+          .doc(myUid)
+          .collection('sentFriendRequests')
+          .doc(targetUid);
+      final theirReqRef = usersRef
+          .doc(targetUid)
+          .collection('friendRequests')
+          .doc(myUid);
+
+      batch.delete(mySentRef);
+      batch.delete(theirReqRef);
+
+      await batch.commit();
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Friend request cancelled')));
+    } catch (e) {
+      debugPrint('Error cancelling friend request: $e');
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error cancelling request: $e')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
@@ -678,6 +736,9 @@ class _SentRequestsCard extends StatelessWidget {
                 children: docs.map((doc) {
                   final data = doc.data();
                   final toName = (data['toName'] ?? 'Unknown user') as String;
+
+                  final toUid = (data['toUid'] ?? doc.id) as String;
+
                   String sentOn = '—';
                   final createdAt = data['createdAt'];
                   if (createdAt is Timestamp) {
@@ -708,6 +769,13 @@ class _SentRequestsCard extends StatelessWidget {
                             fontSize: 13,
                             color: Colors.black54,
                           ),
+                        ),
+                        const SizedBox(width: 8),
+
+                        IconButton(
+                          icon: const Icon(Icons.close, color: Colors.red),
+                          tooltip: 'Cancel request',
+                          onPressed: () => _cancelRequest(context, toUid),
                         ),
                       ],
                     ),
