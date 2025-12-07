@@ -116,25 +116,46 @@ class _NavShellState extends State<_NavShell> {
             ),
             NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
           ];
+
     final safeIndex = _index.clamp(0, destinations.length - 1);
+
     return Scaffold(
       body: IndexedStack(index: _index, children: pages),
-      bottomNavigationBar: NavigationBarTheme(
-        data: NavigationBarThemeData(
-          backgroundColor: const Color(0XFFCFE4AC),
-          indicatorColor: Colors.transparent,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-          iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((states) {
-            if (states.contains(WidgetState.selected)) {
-              return const IconThemeData(color: Color(0XFF759EBD), size: 32);
-            }
-            return const IconThemeData(color: Colors.black, size: 28);
-          }),
+
+      // ----- UPDATED MODERN NAVBAR -----
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Color(0xFFE5E7EB), 
+              width: 2.0
+            ), // subtle divider
+          ),
         ),
-        child: NavigationBar(
-          selectedIndex: safeIndex,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: destinations,
+        child: NavigationBarTheme(
+          data: NavigationBarThemeData(
+            backgroundColor: Color(0xFFFAFAF9), // clean white
+            indicatorColor: Colors.transparent,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+            iconTheme:
+                WidgetStateProperty.resolveWith<IconThemeData>((states) {
+              if (states.contains(WidgetState.selected)) {
+                return const IconThemeData(
+                  color: Color(0xFF22C55E), // modern green accent
+                  size: 32,
+                );
+              }
+              return const IconThemeData(
+                color: Color(0xFF9CA3AF), // soft gray
+                size: 28,
+              );
+            }),
+          ),
+          child: NavigationBar(
+            selectedIndex: safeIndex,
+            onDestinationSelected: (i) => setState(() => _index = i),
+            destinations: destinations,
+          ),
         ),
       ),
     );

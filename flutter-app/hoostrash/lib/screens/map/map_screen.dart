@@ -295,12 +295,15 @@ class _MapScreenState extends State<MapScreen> {
         width: 60,
         height: 40,
         decoration: BoxDecoration(
-          color: isActive ? const Color(0xFFA3CBEE) : Colors.transparent,
-          borderRadius: BorderRadius.circular(25),
+          color: isActive
+              ? const Color(0xFF22C55E).withOpacity(0.15) // soft highlight
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Icon(
           icon,
-          color: isActive ? Colors.black : Colors.white,
+          color:
+              isActive ? const Color(0xFF22C55E) : const Color(0xFF9CA3AF),
           size: 22,
         ),
       ),
@@ -463,10 +466,18 @@ class _MapScreenState extends State<MapScreen> {
               right: 0,
               child: Center(
                 child: Container(
-                  height: 40,
+                  height: 44,
+                  padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: const Color(0XFF759EBD),
-                    borderRadius: BorderRadius.circular(25),
+                    color: const Color(0xFFDCFCE7),
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 8,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -491,55 +502,35 @@ class _MapScreenState extends State<MapScreen> {
           // LOG TRASH BUTTON //
           // ============================================================== //
           Positioned(
-            bottom: 30,
+            bottom: 34,
             left: 0,
             right: 0,
             child: Center(
               child: ElevatedButton.icon(
-                onPressed: () async {
-                  if (_currentPosition != null) {
-                    final result = await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => LogTrashScreen(
-                          key: UniqueKey(),
-                          initialPosition: _currentPosition,
-                        ),
-                      ),
-                    );
-
-                    if (result is LatLng) {
-                      if (!mounted) return;
-                      setState(() {
-                        _loggedTrash.add(result);
-                        _mapController.move(result, 16.0);
-                      });
-                    }
-                  }
-                },
+                onPressed: () {},
                 icon: const Icon(
-                  Icons.delete_sweep, // keep your trash icon
-                  color: Colors.white,
+                  Icons.delete_sweep,
+                  color: Colors.black,
                   size: 28,
                 ),
                 label: const Text(
                   'Log Trash',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: Colors.black,
                     fontWeight: FontWeight.w600,
-                    fontSize: 20,
+                    fontSize: 16,
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF759EBD),
+                  backgroundColor:const Color(0xFFDCFCE7),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 10,
+                    horizontal: 20,
+                    vertical: 12,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(22),
                   ),
-                  elevation: 4,
+                  elevation: 6,
                 ),
               ),
             ),
@@ -550,13 +541,21 @@ class _MapScreenState extends State<MapScreen> {
           // ============================================================== //
           Positioned(
             right: 19,
-            bottom: 100,
+            bottom: 114,
             child: Container(
-              width: 48,
-              height: 48,
-              decoration: const BoxDecoration(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white,
+                color: const Color(0xFFDCFCE7),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black26,
+                    blurRadius: 10,
+                    spreadRadius: 1,
+                    offset: Offset(0, 4),
+                  ),
+                ],
               ),
               child: IconButton(
                 icon: const Icon(Icons.my_location, color: Colors.black87),
@@ -572,24 +571,32 @@ class _MapScreenState extends State<MapScreen> {
             right: 16,
             bottom: 30,
             child: Container(
-              width: 54,
-              height: 54,
-              decoration: const BoxDecoration(
+              width: 62,
+              height: 62,
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.black,
+                color: const Color(0xFFDCFCE7),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black26,
+                    blurRadius: 14,
+                    spreadRadius: 1,
+                    offset: Offset(0, 6),
+                  ),
+                ],
               ),
               child: IconButton(
                 icon: Stack(
                   alignment: Alignment.center,
                   children: const [
-                    Icon(Icons.delete, color: Colors.white, size: 32),
+                    Icon(Icons.delete, color: Colors.black, size: 32),
                     Positioned(
                       bottom: -1,
-                      right: -2,
+                      right: -1,
                       child: Icon(
                         Icons.add_circle,
                         size: 14,
-                        color: Colors.white,
+                        color: Colors.black,
                       ),
                     ),
                   ],
@@ -630,7 +637,7 @@ class _MapScreenState extends State<MapScreen> {
 
           if (_nearestDistance != null && !_isLoading)
             Positioned(
-              top: 105,
+              top: 110,
               left: 0,
               right: 0,
               child: Center(
@@ -640,8 +647,15 @@ class _MapScreenState extends State<MapScreen> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.9),
+                    color: Colors.white.withOpacity(0.95),
                     borderRadius: BorderRadius.circular(12),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 10,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: Text(
                     'Nearest trash can: ${_nearestDistance!.toStringAsFixed(1)} meters away',

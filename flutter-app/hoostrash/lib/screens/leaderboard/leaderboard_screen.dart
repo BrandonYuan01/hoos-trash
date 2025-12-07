@@ -240,8 +240,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: GreenHeaderBar(
-        title: showGlobal ? 'Global Leaderboard' : 'Friends Leaderboard',
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0, // Removes shadow
+        title: Text(
+          showGlobal ? 'Global Leaderboard' : 'Friends Leaderboard',
+          style: const TextStyle(color: Colors.black),
+        ),
+        centerTitle: true,
       ),
       body: Stack(
         children: [
@@ -258,10 +264,18 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   children: [
                     // toggle global/friends
                     Container(
-                      height: 40,
+                      height: 44,
+                      padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: const Color(0XFF759EBD),
-                        borderRadius: BorderRadius.circular(25),
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.black12,
+                            blurRadius: 8,
+                            offset: Offset(0, 4),
+                          ),
+                        ],
                       ),
                       child: Row(
                         children: [
@@ -303,14 +317,20 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 ),
               ),
 
-              /// ✅ Leaderboard display section
+              // Divider under control menu
+              const Divider(
+                color: Color(0xFFE5E7EB), 
+                thickness: 2,
+              ),
+
+              /// Leaderboard display section
               Expanded(
                 child: showGlobal
                     ? _buildGlobalLeaderboard()
                     : _buildFriendLeaderboard(),
               ),
             ],
-          ),
+          )
         ],
       ),
     );
@@ -426,12 +446,15 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         width: 60,
         height: 40,
         decoration: BoxDecoration(
-          color: isActive ? const Color(0xFFA3CBEE) : Colors.transparent,
-          borderRadius: BorderRadius.circular(25),
+          color: isActive
+              ? const Color(0xFFDCFCE7).withOpacity(0.15)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Icon(
           icon,
-          color: isActive ? Colors.black : Colors.white,
+          color:
+              isActive ? const Color(0xFF22C55E) : const Color(0xFF9CA3AF),
           size: 22,
         ),
       ),
