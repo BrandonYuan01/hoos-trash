@@ -14,7 +14,8 @@ import '../widgets/pet_animation.dart';
 import '../models/pet_evolution.dart';  
 
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key});
+  final VoidCallback? onProfileTap; 
+  const MapScreen({super.key, this.onProfileTap});
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -467,62 +468,67 @@ class _MapScreenState extends State<MapScreen> {
               //     ), 
               //   ], 
               // ),
+              // USER MARKER
               if (_currentPosition != null)
                 MarkerLayer(
                   markers: [
                     Marker(
                       point: _currentPosition!,
-                      width: 48,
-                      height: 48,
-                      child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-                        stream: FirebaseFirestore.instance
-                            .collection('users')
-                            .doc(FirebaseAuth.instance.currentUser!.uid)
-                            .snapshots(),
-                        builder: (context, userSnapshot) {
-                          if (!userSnapshot.hasData || !userSnapshot.data!.exists) {
-                            return const SizedBox.shrink();
-                          }
-                          final userData = userSnapshot.data!.data()!;
-                          final int xp = (userData['xp'] ?? 0) as int;
+                      width: isLoggedIn ? 48 : 24, // larger if logged in
+                      height: isLoggedIn ? 48 : 24,
+                      child: isLoggedIn
+                          ? StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                              stream: FirebaseFirestore.instance
+                                  .collection('users')
+                                  .doc(FirebaseAuth.instance.currentUser!.uid)
+                                  .snapshots(),
+                              builder: (context, userSnapshot) {
+                                if (!userSnapshot.hasData || !userSnapshot.data!.exists) {
+                                  // fallback if user data isn't ready yet
+                                  return const SizedBox.shrink();
+                                }
 
-                          return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-                            stream: FirebaseFirestore.instance
-                                .collection('users')
-                                .doc(FirebaseAuth.instance.currentUser!.uid)
-                                .collection('pet')
-                                .doc('currentPet')
-                                .snapshots(),
-                            builder: (context, petSnapshot) {
-                              if (!petSnapshot.hasData || !petSnapshot.data!.exists) {
-                                return const SizedBox.shrink();
-                              }
+                                final userData = userSnapshot.data!.data()!;
+                                final int xp = (userData['xp'] ?? 0) as int;
 
-                              final petData = petSnapshot.data!.data()!;
-                              final String petType = petData['type'] ?? 'trashy';
-                              final currentStage = PetEvolutionData.getCurrentStage(petType, xp);
+                                return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                                  stream: FirebaseFirestore.instance
+                                      .collection('users')
+                                      .doc(FirebaseAuth.instance.currentUser!.uid)
+                                      .collection('pet')
+                                      .doc('currentPet')
+                                      .snapshots(),
+                                  builder: (context, petSnapshot) {
+                                    if (!petSnapshot.hasData || !petSnapshot.data!.exists) {
+                                      return const SizedBox.shrink();
+                                    }
 
-                              // Wrap the GameWidget in FittedBox so it scales to marker size
-                              return FittedBox(
-                                fit: BoxFit.contain,
-                                child: SizedBox(
-                                  width: 200, // original GameWidget size
-                                  height: 200,
-                                  child: GameWidget(
-                                    game: PetAnimation(
-                                      spriteFile: currentStage.sprite,
-                                      textureSize: currentStage.spriteSize,
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          );
-                        },
-                      ),
+                                    final petData = petSnapshot.data!.data()!;
+                                    final String petType = petData['type'] ?? 'trashy';
+                                    final currentStage = PetEvolutionData.getCurrentStage(petType, xp);
+
+                                    return FittedBox(
+                                      fit: BoxFit.contain,
+                                      child: SizedBox(
+                                        width: 200,
+                                        height: 200,
+                                        child: GameWidget(
+                                          game: PetAnimation(
+                                            spriteFile: currentStage.sprite,
+                                            textureSize: currentStage.spriteSize,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                            )
+                          : const BlueDot(), // backup marker if not logged in
                     ),
                   ],
                 ),
+
             ]
           ),
 
@@ -573,6 +579,85 @@ class _MapScreenState extends State<MapScreen> {
                 ),
               ),
             ),
+
+          // ============================================================== //
+          // PROFILE AVATAR (TOP RIGHT) //
+          // ============================================================== //
+          if (isLoggedIn)
+          Positioned(
+            top: 45,
+            right: 16,
+            child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+              stream: FirebaseFirestore.instance
+                  .collection('users')
+                  .doc(FirebaseAuth.instance.currentUser!.uid)
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData || !snapshot.data!.exists) {
+                  return Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.25),
+                          spreadRadius: 1,
+                          blurRadius: 5,
+                          offset: const Offset(0, 2), // shadow direction
+                        ),
+                      ],
+                    ),
+                    child: const CircleAvatar(
+                      radius: 22,
+                      backgroundColor: Colors.grey,
+                      child: Icon(Icons.person, color: Colors.white),
+                    ),
+                  );
+                }
+
+                final userData = snapshot.data!.data()!;
+                final photoUrl = userData['photoUrl'] as String?;
+
+                return GestureDetector(
+                  onTap: widget.onProfileTap, // switches to Profile tab
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.25),
+                          spreadRadius: 1,
+                          blurRadius: 5,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: CircleAvatar(
+                      radius: 22,
+                      backgroundColor: Colors.grey.shade200,
+                      backgroundImage: (photoUrl != null &&
+                              photoUrl.isNotEmpty &&
+                              photoUrl.startsWith('http'))
+                          ? NetworkImage(photoUrl)
+                          : null,
+                      child: (photoUrl == null || photoUrl.isEmpty)
+                          ? const Icon(Icons.person, color: Colors.white)
+                          : (!photoUrl.startsWith('http')
+                              ? ClipOval(
+                                  child: Image.asset(
+                                    photoUrl,
+                                    fit: BoxFit.cover,
+                                    width: 44,
+                                    height: 44,
+                                  ),
+                                )
+                              : null),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+
 
           // ============================================================== //
           // LOG TRASH BUTTON //
@@ -753,7 +838,7 @@ class _MapScreenState extends State<MapScreen> {
                     ],
                   ),
                   child: Text(
-                    'Nearest trash can: ${_nearestDistance!.toStringAsFixed(1)} meters away',
+                    'Nearest Trash Can: ${_nearestDistance!.toStringAsFixed(0)}m',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,

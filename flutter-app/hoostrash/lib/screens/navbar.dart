@@ -9,10 +9,7 @@ import 'profile/profile_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-/// This is the HomeScreen page
-/// It shows the Map Page as the landing page
-/// It handles the bottom nav bar logic
-
+/// HomeScreen handles the bottom nav bar logic and shows the map as landing page
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -32,12 +29,10 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         }
 
-        // If user is not logged in, show normal nav without pet tab
         if (authSnapshot.data == null) {
           return const _NavShell(isAuthed: false);
         }
 
-        // User is logged in - use StreamBuilder to watch for pet changes
         final user = authSnapshot.data!;
 
         return StreamBuilder<DocumentSnapshot>(
@@ -54,12 +49,10 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             }
 
-            // If no pet exists, show ChoosePetScreen
             if (!petSnapshot.hasData || !petSnapshot.data!.exists) {
               return const ChoosePetScreen();
             }
 
-            // User has a pet - show main application
             return const _NavShell(isAuthed: true);
           },
         );
@@ -81,17 +74,25 @@ class _NavShellState extends State<_NavShell> {
 
   @override
   Widget build(BuildContext context) {
-    // Pages shown in each tab (order matches destinations below).
+    // Pages for each tab
     final List<Widget> pages = widget.isAuthed
-        ? const <Widget>[
-            MapScreen(),
+        ? <Widget>[
+            MapScreen(
+              onProfileTap: () => setState(() => _index = 3), // Profile tab
+            ),
             LeaderboardScreen(),
             PetScreen(),
             ProfileTab(),
           ]
-        : const <Widget>[MapScreen(), LeaderboardScreen(), ProfileTab()];
+        : <Widget>[
+            MapScreen(
+              onProfileTap: () => setState(() => _index = 2), // Profile tab
+            ),
+            LeaderboardScreen(),
+            ProfileTab(),
+          ];
 
-    // Bottom-nav destinations for each state.
+    // Bottom-nav destinations
     final List<NavigationDestination> destinations = widget.isAuthed
         ? const <NavigationDestination>[
             NavigationDestination(
@@ -122,31 +123,30 @@ class _NavShellState extends State<_NavShell> {
     return Scaffold(
       body: IndexedStack(index: _index, children: pages),
 
-      // ----- UPDATED MODERN NAVBAR -----
+      // Bottom Navigation Bar
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           border: Border(
             top: BorderSide(
-              color: Color(0xFFE5E7EB), 
-              width: 2.0
-            ), // subtle divider
+              color: Color(0xFFE5E7EB),
+              width: 2.0,
+            ),
           ),
         ),
         child: NavigationBarTheme(
           data: NavigationBarThemeData(
-            backgroundColor: Color(0xFFFAFAF9), // clean white
+            backgroundColor: const Color(0xFFFAFAF9),
             indicatorColor: Colors.transparent,
             labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-            iconTheme:
-                WidgetStateProperty.resolveWith<IconThemeData>((states) {
+            iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((states) {
               if (states.contains(WidgetState.selected)) {
                 return const IconThemeData(
-                  color: Color(0xFF22C55E), // modern green accent
+                  color: Color(0xFF22C55E),
                   size: 32,
                 );
               }
               return const IconThemeData(
-                color: Color(0xFF9CA3AF), // soft gray
+                color: Color(0xFF9CA3AF),
                 size: 28,
               );
             }),
