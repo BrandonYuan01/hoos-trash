@@ -63,6 +63,24 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+
+                  child: const Text(
+                    'Tap the map to move the pin location',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
               // Map with draggable marker
               SizedBox(
                 height: 250,
@@ -101,14 +119,8 @@ class _LogTrashScreenState extends State<LogTrashScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 6),
-              const Center(
-                child: Text(
-                  'Tap the map to move the pin location',
-                  style: TextStyle(fontSize: 12, color: Colors.black54),
-                ),
-              ),
-              const SizedBox(height: 16),
+
+              const SizedBox(height: 28),
 
               // Date & time
               const Text(
