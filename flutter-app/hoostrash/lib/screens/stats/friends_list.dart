@@ -711,7 +711,7 @@ class _FriendRequestsCard extends StatelessWidget {
                       (data['fromName'] ?? 'Unknown user') as String;
 
                   return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6.0),
+                    padding: const EdgeInsets.symmetric(vertical: 2.0),
                     child: Row(
                       children: [
                         const Padding(
@@ -728,7 +728,7 @@ class _FriendRequestsCard extends StatelessWidget {
 
                         // Name
                         Expanded(
-                          child: Text(fromName, style: TextStyle(fontSize: 15)),
+                          child: Text(fromName, style: TextStyle(fontSize: 16)),
                         ),
                         TextButton(
                           onPressed: () => onAccept(fromUid),
@@ -892,7 +892,7 @@ class _SentRequestsCard extends StatelessWidget {
                   }
 
                   return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6.0),
+                    padding: const EdgeInsets.symmetric(vertical: 2.0),
                     child: Row(
                       children: [
                         const Padding(
