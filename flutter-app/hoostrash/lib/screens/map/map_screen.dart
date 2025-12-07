@@ -422,37 +422,54 @@ class _MapScreenState extends State<MapScreen> {
 
               // USER + FRIENDS LOGS
               MarkerLayer(
-                markers: [
-                  // Your logs → GREEN
-                  ..._loggedTrash.map(
+              markers: [
+                // Your logs → EMERALD GREEN
+                ..._loggedTrash.map(
+                  (pos) => Marker(
+                    point: pos,
+                    width: 46,
+                    height: 46,
+                    child: const Icon(
+                      Icons.location_on_rounded,
+                      size: 40,
+                      color: Color(0xFF27AE60), // emerald green
+                      shadows: [
+                        Shadow(
+                          color: Colors.black38,
+                          blurRadius: 4,
+                          offset: Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Friends logs → DEEP BLUE
+                if (_showFriends)
+                  ..._friendsTrash.map(
                     (pos) => Marker(
                       point: pos,
-                      width: 40,
-                      height: 40,
+                      width: 42,
+                      height: 42,
                       child: const Icon(
-                        Icons.location_pin,
-                        size: 40,
-                        color: Colors.green,
+                        Icons.location_on_rounded,
+                        size: 36,
+                        color: Color(0xFF1F618D), // deep blue
+                        shadows: [
+                          Shadow(
+                            color: Colors.black38,
+                            blurRadius: 4,
+                            offset: Offset(0, 3),
+                          ),
+                        ],
                       ),
                     ),
                   ),
+              ],
+            ),
 
-                  // Friends logs → BLUE
-                  if (_showFriends)
-                    ..._friendsTrash.map(
-                      (pos) => Marker(
-                        point: pos,
-                        width: 38,
-                        height: 38,
-                        child: const Icon(
-                          Icons.location_pin,
-                          size: 38,
-                          color: Colors.blue,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+
+
 
               // USER MARKER
               // backup
