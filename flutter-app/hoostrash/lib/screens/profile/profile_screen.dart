@@ -295,7 +295,7 @@ class _ProfileTabState extends State<ProfileTab> {
                         return _buildStatCard(
                           icon: Icons.star_border,
                           number: 0,
-                          label: "xp",
+                          label: "XP",
                           color: Colors.blue[50]!,
                           onPressed: () {},
                         );
@@ -306,7 +306,7 @@ class _ProfileTabState extends State<ProfileTab> {
                       return _buildStatCard(
                         icon: Icons.star_border,
                         number: xp,
-                        label: "xp",
+                        label: "XP",
                         color: const Color(0xFF4E588E),
                         onPressed: () {
                           Navigator.push(
