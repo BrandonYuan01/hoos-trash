@@ -9,6 +9,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'log_trash_can_screen.dart';
 import 'dart:async'; 
+import 'package:flame/game.dart';
+import '../widgets/pet_animation.dart'; 
+import '../models/pet_evolution.dart';  
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -336,6 +339,21 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   // ----------------------------------------------------------
+  // RECENTER ON NEAREST TRASH CAN
+  // ----------------------------------------------------------
+  Future<void> _recenterToTrashCan() async {
+  if (_nearestTrashCan != null) {
+    _mapController.move(_nearestTrashCan!, 16.0); // zoom level adjustable
+    return;
+  }
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text('Nearest trash can location not available')),
+  );
+}
+
+
+  // ----------------------------------------------------------
   // CLEAN UP LISTENERS
   // ----------------------------------------------------------
   @override
@@ -377,19 +395,6 @@ class _MapScreenState extends State<MapScreen> {
                     'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
                 subdomains: const ['a', 'b', 'c'],
               ),
-
-              // USER MARKER
-              if (_currentPosition != null)
-                MarkerLayer(
-                  markers: [
-                    Marker(
-                      point: _currentPosition!,
-                      width: 24,
-                      height: 24,
-                      child: const BlueDot(),
-                    ),
-                  ],
-                ),
 
               // TRASH CAN MARKERS, limit to 4
               MarkerLayer(
@@ -448,8 +453,79 @@ class _MapScreenState extends State<MapScreen> {
                     ),
                 ],
               ),
-            ],
+              
+              // USER MARKER
+              // backup
+              // if (_currentPosition != null) 
+              // MarkerLayer( 
+              //   markers: [ 
+              //     Marker( 
+              //       point: _currentPosition!, 
+              //       width: 24, 
+              //       height: 24, 
+              //       child: const BlueDot(), 
+              //     ), 
+              //   ], 
+              // ),
+              if (_currentPosition != null)
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: _currentPosition!,
+                      width: 48,
+                      height: 48,
+                      child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                        stream: FirebaseFirestore.instance
+                            .collection('users')
+                            .doc(FirebaseAuth.instance.currentUser!.uid)
+                            .snapshots(),
+                        builder: (context, userSnapshot) {
+                          if (!userSnapshot.hasData || !userSnapshot.data!.exists) {
+                            return const SizedBox.shrink();
+                          }
+                          final userData = userSnapshot.data!.data()!;
+                          final int xp = (userData['xp'] ?? 0) as int;
+
+                          return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                            stream: FirebaseFirestore.instance
+                                .collection('users')
+                                .doc(FirebaseAuth.instance.currentUser!.uid)
+                                .collection('pet')
+                                .doc('currentPet')
+                                .snapshots(),
+                            builder: (context, petSnapshot) {
+                              if (!petSnapshot.hasData || !petSnapshot.data!.exists) {
+                                return const SizedBox.shrink();
+                              }
+
+                              final petData = petSnapshot.data!.data()!;
+                              final String petType = petData['type'] ?? 'trashy';
+                              final currentStage = PetEvolutionData.getCurrentStage(petType, xp);
+
+                              // Wrap the GameWidget in FittedBox so it scales to marker size
+                              return FittedBox(
+                                fit: BoxFit.contain,
+                                child: SizedBox(
+                                  width: 200, // original GameWidget size
+                                  height: 200,
+                                  child: GameWidget(
+                                    game: PetAnimation(
+                                      spriteFile: currentStage.sprite,
+                                      textureSize: currentStage.spriteSize,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+            ]
           ),
+
 
           if (_isLoading)
             const Center(
@@ -656,16 +732,15 @@ class _MapScreenState extends State<MapScreen> {
           ),
 
           if (_nearestDistance != null && !_isLoading)
-            Positioned(
-              top: isLoggedIn ? 100.0 : 45.0,
-              left: 0,
-              right: 0,
-              child: Center(
+          Positioned(
+            top: isLoggedIn ? 100.0 : 45.0,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: GestureDetector(
+                onTap: _recenterToTrashCan,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.95),
                     borderRadius: BorderRadius.circular(12),
@@ -687,6 +762,7 @@ class _MapScreenState extends State<MapScreen> {
                 ),
               ),
             ),
+          ),
         ],
       ),
     );
