@@ -335,13 +335,6 @@ class _FriendsListState extends State<FriendsList> {
                     final friendName = (data['name'] ?? 'Unknown') as String;
                     final friendEmail = (data['email'] ?? '—') as String;
 
-                    String friendsSince = '—';
-                    final createdAt = data['createdAt'];
-                    if (createdAt is Timestamp) {
-                      final dt = createdAt.toDate().toLocal();
-                      friendsSince = _dateFormatter.format(dt);
-                    }
-
                     rows.add(
                       DataRow2(
                         specificRowHeight: 56,
@@ -372,6 +365,55 @@ class _FriendsListState extends State<FriendsList> {
                         cells: [
                           DataCell(
                             Center(
+                              child:
+                                  StreamBuilder<
+                                    DocumentSnapshot<Map<String, dynamic>>
+                                  >(
+                                    stream: FirebaseFirestore.instance
+                                        .collection('users')
+                                        .doc(friendUid)
+                                        .snapshots(),
+                                    builder: (context, userSnap) {
+                                      String? photoUrl;
+                                      if (userSnap.hasData &&
+                                          userSnap.data!.data() != null) {
+                                        photoUrl =
+                                            userSnap.data!.data()!['photoUrl']
+                                                as String?;
+                                      }
+                                      ImageProvider? imageProvider;
+                                      if (photoUrl != null &&
+                                          photoUrl.isNotEmpty) {
+                                        if (photoUrl.startsWith('http')) {
+                                          imageProvider = NetworkImage(
+                                            photoUrl,
+                                          );
+                                        } else if (photoUrl.startsWith(
+                                          'assets/',
+                                        )) {
+                                          imageProvider = AssetImage(photoUrl);
+                                        }
+                                      }
+
+                                      return CircleAvatar(
+                                        radius: 18,
+                                        backgroundColor: Colors.grey.shade200,
+                                        backgroundImage: imageProvider,
+                                        child: imageProvider == null
+                                            ? const Icon(
+                                                Icons.person,
+                                                size: 18,
+                                                color: Colors.black54,
+                                              )
+                                            : null,
+                                      );
+                                    },
+                                  ),
+                            ),
+                          ),
+
+                          DataCell(
+                            Center(
                               child: Text(
                                 friendName,
                                 style: const TextStyle(fontSize: 15),
@@ -389,14 +431,7 @@ class _FriendsListState extends State<FriendsList> {
                               ),
                             ),
                           ),
-                          DataCell(
-                            Center(
-                              child: Text(
-                                friendsSince,
-                                style: const TextStyle(fontSize: 14),
-                              ),
-                            ),
-                          ),
+
                           DataCell(
                             Center(
                               child: IconButton(
@@ -481,6 +516,19 @@ class _FriendsListState extends State<FriendsList> {
 
                                               columns: const [
                                                 DataColumn2(
+                                                  size: ColumnSize.S,
+                                                  label: Center(
+                                                    child: Text(
+                                                      'Profile',
+                                                      style: TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                        fontSize: 13,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                DataColumn2(
                                                   size: ColumnSize.M,
                                                   label: Center(
                                                     child: Text(
@@ -506,19 +554,7 @@ class _FriendsListState extends State<FriendsList> {
                                                     ),
                                                   ),
                                                 ),
-                                                DataColumn2(
-                                                  size: ColumnSize.L,
-                                                  label: Center(
-                                                    child: Text(
-                                                      'Friends since',
-                                                      style: TextStyle(
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        fontSize: 13,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
+
                                                 DataColumn2(
                                                   size: ColumnSize.S,
                                                   label: Center(
