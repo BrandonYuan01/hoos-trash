@@ -333,7 +333,7 @@ class _ProfileTabState extends State<ProfileTab> {
                       return _buildStatCard(
                         icon: Icons.group,
                         number: friendsCount,
-                        label: "friends",
+                        label: "Friends",
                         color: const Color(0xFFFCB714),
                         onPressed: () {
                           Navigator.push(
@@ -350,7 +350,7 @@ class _ProfileTabState extends State<ProfileTab> {
                   _buildStatCard(
                     icon: Icons.emoji_events,
                     number: 0,
-                    label: "achievements",
+                    label: "Achievements",
                     color: Colors.green,
                     onPressed: () {
                       Navigator.push(
