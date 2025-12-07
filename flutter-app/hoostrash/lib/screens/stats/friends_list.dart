@@ -413,10 +413,13 @@ class _FriendsListState extends State<FriendsList> {
                           ),
 
                           DataCell(
-                            Center(
+                            Align(
+                              alignment: Alignment.center,
+
                               child: Text(
                                 friendName,
                                 style: const TextStyle(fontSize: 15),
+                                textAlign: TextAlign.center,
                               ),
                             ),
                           ),
@@ -522,8 +525,8 @@ class _FriendsListState extends State<FriendsList> {
                                                       'Profile',
                                                       style: TextStyle(
                                                         fontWeight:
-                                                            FontWeight.w600,
-                                                        fontSize: 13,
+                                                            FontWeight.bold,
+                                                        fontSize: 16,
                                                       ),
                                                     ),
                                                   ),
@@ -535,8 +538,8 @@ class _FriendsListState extends State<FriendsList> {
                                                       'Friend',
                                                       style: TextStyle(
                                                         fontWeight:
-                                                            FontWeight.w600,
-                                                        fontSize: 13,
+                                                            FontWeight.bold,
+                                                        fontSize: 16,
                                                       ),
                                                     ),
                                                   ),
@@ -548,8 +551,8 @@ class _FriendsListState extends State<FriendsList> {
                                                       'Email',
                                                       style: TextStyle(
                                                         fontWeight:
-                                                            FontWeight.w600,
-                                                        fontSize: 13,
+                                                            FontWeight.bold,
+                                                        fontSize: 16,
                                                       ),
                                                     ),
                                                   ),
@@ -867,7 +870,7 @@ class _SentRequestsCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Pending Requests',
+                'Requests Sent',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -904,13 +907,19 @@ class _SentRequestsCard extends StatelessWidget {
                           ),
                         ),
                         Expanded(
-                          child: Text(toName, style: TextStyle(fontSize: 15)),
-                        ),
-                        Text(
-                          sentOn,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Colors.black54,
+                          child: Row(
+                            children: [
+                              Text(toName, style: TextStyle(fontSize: 16)),
+                              const SizedBox(width: 6),
+
+                              Text(
+                                "($sentOn)",
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.black54,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(width: 8),
