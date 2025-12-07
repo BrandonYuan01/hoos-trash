@@ -8,13 +8,13 @@ import '../widgets/trash_pin.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'log_trash_can_screen.dart';
-import 'dart:async'; 
+import 'dart:async';
 import 'package:flame/game.dart';
-import '../widgets/pet_animation.dart'; 
-import '../models/pet_evolution.dart';  
+import '../widgets/pet_animation.dart';
+import '../models/pet_evolution.dart';
 
 class MapScreen extends StatefulWidget {
-  final VoidCallback? onProfileTap; 
+  final VoidCallback? onProfileTap;
   const MapScreen({super.key, this.onProfileTap});
 
   @override
@@ -45,7 +45,7 @@ class _MapScreenState extends State<MapScreen> {
 
     _getCurrentLocation();
     _loadUserTrashLogs();
-    
+
     _listenToFriendsTrashLogs();
 
     _loadTrashCans();
@@ -102,45 +102,46 @@ class _MapScreenState extends State<MapScreen> {
         .collection('friends')
         .snapshots()
         .listen((friendsSnapshot) async {
-      final newFriendIds = friendsSnapshot.docs.map((d) => d.id).toSet();
+          final newFriendIds = friendsSnapshot.docs.map((d) => d.id).toSet();
 
-      // REMOVE LISTENERS FOR REMOVED FRIENDS
-      for (final oldId in _friendTrashSubs.keys.toList()) {
-        if (!newFriendIds.contains(oldId)) {
-          _friendTrashSubs[oldId]?.cancel();
-          _friendTrashSubs.remove(oldId);
-          _friendsTrashMap.remove(oldId);
-        }
-      }
+          // REMOVE LISTENERS FOR REMOVED FRIENDS
+          for (final oldId in _friendTrashSubs.keys.toList()) {
+            if (!newFriendIds.contains(oldId)) {
+              _friendTrashSubs[oldId]?.cancel();
+              _friendTrashSubs.remove(oldId);
+              _friendsTrashMap.remove(oldId);
+            }
+          }
 
-      // ADD LISTENERS FOR NEW FRIENDS
-      for (final friendId in newFriendIds) {
-        if (_friendTrashSubs.containsKey(friendId)) continue;
+          // ADD LISTENERS FOR NEW FRIENDS
+          for (final friendId in newFriendIds) {
+            if (_friendTrashSubs.containsKey(friendId)) continue;
 
-        _friendTrashSubs[friendId] =
-            FirebaseFirestore.instance
+            _friendTrashSubs[friendId] = FirebaseFirestore.instance
                 .collection('users')
                 .doc(friendId)
                 .collection('trashLogs')
                 .snapshots()
                 .listen((trashSnapshot) {
-          List<LatLng> logs = [];
+                  List<LatLng> logs = [];
 
-          for (final doc in trashSnapshot.docs) {
-            final data = doc.data();
-            if (data['lat'] is num && data['lng'] is num) {
-              logs.add(LatLng(
-                (data['lat'] as num).toDouble(),
-                (data['lng'] as num).toDouble(),
-              ));
-            }
+                  for (final doc in trashSnapshot.docs) {
+                    final data = doc.data();
+                    if (data['lat'] is num && data['lng'] is num) {
+                      logs.add(
+                        LatLng(
+                          (data['lat'] as num).toDouble(),
+                          (data['lng'] as num).toDouble(),
+                        ),
+                      );
+                    }
+                  }
+
+                  _friendsTrashMap[friendId] = logs;
+                  _updateMergedFriendsTrash();
+                });
           }
-
-          _friendsTrashMap[friendId] = logs;
-          _updateMergedFriendsTrash();
         });
-      }
-    });
   }
 
   // ----------------------------------------------------------
@@ -306,8 +307,7 @@ class _MapScreenState extends State<MapScreen> {
         ),
         child: Icon(
           icon,
-          color:
-              isActive ? const Color(0xFF22C55E) : const Color(0xFF9CA3AF),
+          color: isActive ? const Color(0xFF22C55E) : const Color(0xFF9CA3AF),
           size: 22,
         ),
       ),
@@ -343,16 +343,15 @@ class _MapScreenState extends State<MapScreen> {
   // RECENTER ON NEAREST TRASH CAN
   // ----------------------------------------------------------
   Future<void> _recenterToTrashCan() async {
-  if (_nearestTrashCan != null) {
-    _mapController.move(_nearestTrashCan!, 16.0); // zoom level adjustable
-    return;
+    if (_nearestTrashCan != null) {
+      _mapController.move(_nearestTrashCan!, 16.0); // zoom level adjustable
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Nearest trash can location not available')),
+    );
   }
-
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(content: Text('Nearest trash can location not available')),
-  );
-}
-
 
   // ----------------------------------------------------------
   // CLEAN UP LISTENERS
@@ -454,19 +453,19 @@ class _MapScreenState extends State<MapScreen> {
                     ),
                 ],
               ),
-              
+
               // USER MARKER
               // backup
-              // if (_currentPosition != null) 
-              // MarkerLayer( 
-              //   markers: [ 
-              //     Marker( 
-              //       point: _currentPosition!, 
-              //       width: 24, 
-              //       height: 24, 
-              //       child: const BlueDot(), 
-              //     ), 
-              //   ], 
+              // if (_currentPosition != null)
+              // MarkerLayer(
+              //   markers: [
+              //     Marker(
+              //       point: _currentPosition!,
+              //       width: 24,
+              //       height: 24,
+              //       child: const BlueDot(),
+              //     ),
+              //   ],
               // ),
               // USER MARKER
               if (_currentPosition != null)
@@ -477,13 +476,16 @@ class _MapScreenState extends State<MapScreen> {
                       width: isLoggedIn ? 48 : 24, // larger if logged in
                       height: isLoggedIn ? 48 : 24,
                       child: isLoggedIn
-                          ? StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                          ? StreamBuilder<
+                              DocumentSnapshot<Map<String, dynamic>>
+                            >(
                               stream: FirebaseFirestore.instance
                                   .collection('users')
                                   .doc(FirebaseAuth.instance.currentUser!.uid)
                                   .snapshots(),
                               builder: (context, userSnapshot) {
-                                if (!userSnapshot.hasData || !userSnapshot.data!.exists) {
+                                if (!userSnapshot.hasData ||
+                                    !userSnapshot.data!.exists) {
                                   // fallback if user data isn't ready yet
                                   return const SizedBox.shrink();
                                 }
@@ -491,21 +493,31 @@ class _MapScreenState extends State<MapScreen> {
                                 final userData = userSnapshot.data!.data()!;
                                 final int xp = (userData['xp'] ?? 0) as int;
 
-                                return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                                return StreamBuilder<
+                                  DocumentSnapshot<Map<String, dynamic>>
+                                >(
                                   stream: FirebaseFirestore.instance
                                       .collection('users')
-                                      .doc(FirebaseAuth.instance.currentUser!.uid)
+                                      .doc(
+                                        FirebaseAuth.instance.currentUser!.uid,
+                                      )
                                       .collection('pet')
                                       .doc('currentPet')
                                       .snapshots(),
                                   builder: (context, petSnapshot) {
-                                    if (!petSnapshot.hasData || !petSnapshot.data!.exists) {
+                                    if (!petSnapshot.hasData ||
+                                        !petSnapshot.data!.exists) {
                                       return const SizedBox.shrink();
                                     }
 
                                     final petData = petSnapshot.data!.data()!;
-                                    final String petType = petData['type'] ?? 'trashy';
-                                    final currentStage = PetEvolutionData.getCurrentStage(petType, xp);
+                                    final String petType =
+                                        petData['type'] ?? 'trashy';
+                                    final currentStage =
+                                        PetEvolutionData.getCurrentStage(
+                                          petType,
+                                          xp,
+                                        );
 
                                     return FittedBox(
                                       fit: BoxFit.contain,
@@ -515,7 +527,8 @@ class _MapScreenState extends State<MapScreen> {
                                         child: GameWidget(
                                           game: PetAnimation(
                                             spriteFile: currentStage.sprite,
-                                            textureSize: currentStage.spriteSize,
+                                            textureSize:
+                                                currentStage.spriteSize,
                                           ),
                                         ),
                                       ),
@@ -528,10 +541,8 @@ class _MapScreenState extends State<MapScreen> {
                     ),
                   ],
                 ),
-
-            ]
+            ],
           ),
-
 
           if (_isLoading)
             const Center(
@@ -584,80 +595,80 @@ class _MapScreenState extends State<MapScreen> {
           // PROFILE AVATAR (TOP RIGHT) //
           // ============================================================== //
           if (isLoggedIn)
-          Positioned(
-            top: 40,
-            right: 16,
-            child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-              stream: FirebaseFirestore.instance
-                  .collection('users')
-                  .doc(FirebaseAuth.instance.currentUser!.uid)
-                  .snapshots(),
-              builder: (context, snapshot) {
-                if (!snapshot.hasData || !snapshot.data!.exists) {
-                  return Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.25),
-                          spreadRadius: 1,
-                          blurRadius: 5,
-                          offset: const Offset(0, 2), // shadow direction
-                        ),
-                      ],
-                    ),
-                    child: const CircleAvatar(
-                      radius: 32,
-                      backgroundColor: Colors.grey,
-                      child: Icon(Icons.person, color: Colors.white),
+            Positioned(
+              top: 40,
+              right: 16,
+              child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                stream: FirebaseFirestore.instance
+                    .collection('users')
+                    .doc(FirebaseAuth.instance.currentUser!.uid)
+                    .snapshots(),
+                builder: (context, snapshot) {
+                  if (!snapshot.hasData || !snapshot.data!.exists) {
+                    return Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.25),
+                            spreadRadius: 1,
+                            blurRadius: 5,
+                            offset: const Offset(0, 2), // shadow direction
+                          ),
+                        ],
+                      ),
+                      child: const CircleAvatar(
+                        radius: 32,
+                        backgroundColor: Colors.grey,
+                        child: Icon(Icons.person, color: Colors.white),
+                      ),
+                    );
+                  }
+
+                  final userData = snapshot.data!.data()!;
+                  final photoUrl = userData['photoUrl'] as String?;
+
+                  return GestureDetector(
+                    onTap: widget.onProfileTap, // switches to Profile tab
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.25),
+                            spreadRadius: 1,
+                            blurRadius: 5,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: CircleAvatar(
+                        radius: 32,
+                        backgroundColor: Colors.grey.shade200,
+                        backgroundImage:
+                            (photoUrl != null &&
+                                photoUrl.isNotEmpty &&
+                                photoUrl.startsWith('http'))
+                            ? NetworkImage(photoUrl)
+                            : null,
+                        child: (photoUrl == null || photoUrl.isEmpty)
+                            ? const Icon(Icons.person, color: Colors.white)
+                            : (!photoUrl.startsWith('http')
+                                  ? ClipOval(
+                                      child: Image.asset(
+                                        photoUrl,
+                                        fit: BoxFit.cover,
+                                        width: 64,
+                                        height: 64,
+                                      ),
+                                    )
+                                  : null),
+                      ),
                     ),
                   );
-                }
-
-                final userData = snapshot.data!.data()!;
-                final photoUrl = userData['photoUrl'] as String?;
-
-                return GestureDetector(
-                  onTap: widget.onProfileTap, // switches to Profile tab
-                  child: Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.25),
-                          spreadRadius: 1,
-                          blurRadius: 5,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: CircleAvatar(
-                      radius: 32,
-                      backgroundColor: Colors.grey.shade200,
-                      backgroundImage: (photoUrl != null &&
-                              photoUrl.isNotEmpty &&
-                              photoUrl.startsWith('http'))
-                          ? NetworkImage(photoUrl)
-                          : null,
-                      child: (photoUrl == null || photoUrl.isEmpty)
-                          ? const Icon(Icons.person, color: Colors.white)
-                          : (!photoUrl.startsWith('http')
-                              ? ClipOval(
-                                  child: Image.asset(
-                                    photoUrl,
-                                    fit: BoxFit.cover,
-                                    width: 64,
-                                    height: 64,
-                                  ),
-                                )
-                              : null),
-                    ),
-                  ),
-                );
-              },
+                },
+              ),
             ),
-          ),
-
 
           // ============================================================== //
           // LOG TRASH BUTTON //
@@ -817,37 +828,40 @@ class _MapScreenState extends State<MapScreen> {
           ),
 
           if (_nearestDistance != null && !_isLoading)
-          Positioned(
-            top: isLoggedIn ? 100.0 : 45.0,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: GestureDetector(
-                onTap: _recenterToTrashCan,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.95),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Colors.black12,
-                        blurRadius: 10,
-                        offset: Offset(0, 4),
+            Positioned(
+              top: isLoggedIn ? 100.0 : 45.0,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: GestureDetector(
+                  onTap: _recenterToTrashCan,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.95),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Colors.black12,
+                          blurRadius: 10,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Text(
+                      'Nearest Trash Can: ${(_nearestDistance! * 3.28084).toStringAsFixed(0)}ft',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
                       ),
-                    ],
-                  ),
-                  child: Text(
-                    'Nearest Trash Can: ${_nearestDistance!.toStringAsFixed(0)}m',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );
