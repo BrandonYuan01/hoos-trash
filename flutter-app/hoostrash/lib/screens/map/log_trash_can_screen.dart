@@ -60,36 +60,67 @@ class _LogTrashCanScreenState extends State<LogTrashCanScreen> {
           Expanded(
             child: Stack(
               children: [
-                FlutterMap(
-                  mapController: _mapController,
-                  options: MapOptions(
-                    initialCenter: _pinPosition,
-                    initialZoom: 16,
-                    onTap: (tapPosition, point) {
-                      setState(() => _pinPosition = point);
-                    },
-                  ),
-                  children: [
-                    TileLayer(
-                      urlTemplate:
-                          'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      subdomains: const ['a', 'b', 'c'],
-                    ),
-                    MarkerLayer(
-                      markers: [
-                        Marker(
-                          point: _pinPosition,
-                          width: 38,
-                          height: 38,
-                          child: const TrashPin(
-                            icon: Icons.delete,
-                            iconColor: Colors.white,
-                            size: 38,
-                          ),
+                StreamBuilder<QuerySnapshot>(
+                  stream: FirebaseFirestore.instance
+                      .collection('trashBins')
+                      .snapshots(),
+                  builder: (context, snapshot) {
+                    // Build marker list
+                    final List<Marker> markers = [];
+                    if (snapshot.hasData) {
+                      for (final doc in snapshot.data!.docs) {
+                        final data = doc.data() as Map<String, dynamic>? ?? {};
+                        final lat = data['lat'];
+                        final lng = data['lng'];
+                        if (lat is num && lng is num) {
+                          markers.add(
+                            Marker(
+                              point: LatLng(lat.toDouble(), lng.toDouble()),
+                              width: 32,
+                              height: 32,
+                              child: const TrashPin(
+                                icon: Icons.delete,
+                                iconColor: Colors.white,
+                                size: 32,
+                              ),
+                            ),
+                          );
+                        }
+                      }
+                    }
+                    markers.add(
+                      Marker(
+                        point: _pinPosition,
+                        width: 40,
+                        height: 40,
+                        child: const TrashPin(
+                          pinColor: Colors.green,
+                          icon: Icons.delete,
+                          iconColor: Colors.white,
+                          size: 40,
                         ),
+                      ),
+                    );
+
+                    return FlutterMap(
+                      mapController: _mapController,
+                      options: MapOptions(
+                        initialCenter: _pinPosition,
+                        initialZoom: 16,
+                        onTap: (tapPosition, point) {
+                          setState(() => _pinPosition = point);
+                        },
+                      ),
+                      children: [
+                        TileLayer(
+                          urlTemplate:
+                              'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                          subdomains: const ['a', 'b', 'c'],
+                        ),
+                        MarkerLayer(markers: markers),
                       ],
-                    ),
-                  ],
+                    );
+                  },
                 ),
                 Positioned(
                   top: 30,
