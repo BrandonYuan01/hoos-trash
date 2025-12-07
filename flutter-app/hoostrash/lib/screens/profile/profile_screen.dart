@@ -293,7 +293,7 @@ class _ProfileTabState extends State<ProfileTab> {
                     builder: (context, snapshot) {
                       if (!snapshot.hasData) {
                         return _buildStatCard(
-                          icon: Icons.tag,
+                          icon: Icons.star_border,
                           number: 0,
                           label: "xp",
                           color: Colors.blue[50]!,
@@ -304,7 +304,7 @@ class _ProfileTabState extends State<ProfileTab> {
                           snapshot.data!.data() as Map<String, dynamic>;
                       final xp = data['xp'] ?? 0;
                       return _buildStatCard(
-                        icon: Icons.tag,
+                        icon: Icons.star_border,
                         number: xp,
                         label: "xp",
                         color: const Color(0xFF4E588E),
@@ -348,7 +348,7 @@ class _ProfileTabState extends State<ProfileTab> {
                   ),
                   const SizedBox(height: 20),
                   _buildStatCard(
-                    icon: Icons.star_border,
+                    icon: Icons.emoji_events,
                     number: 0,
                     label: "achievements",
                     color: Colors.green,
