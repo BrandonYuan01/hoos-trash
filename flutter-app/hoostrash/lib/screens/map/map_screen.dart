@@ -507,7 +507,27 @@ class _MapScreenState extends State<MapScreen> {
             right: 0,
             child: Center(
               child: ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: () async {
+                  if (_currentPosition != null) {
+                    final result = await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => LogTrashScreen(
+                          key: UniqueKey(),
+                          initialPosition: _currentPosition,
+                        ),
+                      ),
+                    );
+
+                    if (result is LatLng) {
+                      if (!mounted) return;
+                      setState(() {
+                        _loggedTrash.add(result);
+                        _mapController.move(result, 16.0);
+                      });
+                    }
+                  }
+                },
                 icon: const Icon(
                   Icons.delete_sweep,
                   color: Colors.black,
