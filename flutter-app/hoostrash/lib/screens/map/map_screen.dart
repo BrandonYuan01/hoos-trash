@@ -300,7 +300,7 @@ class _MapScreenState extends State<MapScreen> {
         height: 40,
         decoration: BoxDecoration(
           color: isActive
-              ? const Color(0xFF22C55E).withOpacity(0.15) // soft highlight
+              ? Colors.white.withOpacity(0.15) // soft highlight
               : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
         ),
@@ -551,7 +551,7 @@ class _MapScreenState extends State<MapScreen> {
                   height: 44,
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDCFCE7),
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: const [
                       BoxShadow(
@@ -585,7 +585,7 @@ class _MapScreenState extends State<MapScreen> {
           // ============================================================== //
           if (isLoggedIn)
           Positioned(
-            top: 45,
+            top: 40,
             right: 16,
             child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
               stream: FirebaseFirestore.instance
@@ -607,7 +607,7 @@ class _MapScreenState extends State<MapScreen> {
                       ],
                     ),
                     child: const CircleAvatar(
-                      radius: 22,
+                      radius: 32,
                       backgroundColor: Colors.grey,
                       child: Icon(Icons.person, color: Colors.white),
                     ),
@@ -632,7 +632,7 @@ class _MapScreenState extends State<MapScreen> {
                       ],
                     ),
                     child: CircleAvatar(
-                      radius: 22,
+                      radius: 32,
                       backgroundColor: Colors.grey.shade200,
                       backgroundImage: (photoUrl != null &&
                               photoUrl.isNotEmpty &&
@@ -646,8 +646,8 @@ class _MapScreenState extends State<MapScreen> {
                                   child: Image.asset(
                                     photoUrl,
                                     fit: BoxFit.cover,
-                                    width: 44,
-                                    height: 44,
+                                    width: 64,
+                                    height: 64,
                                   ),
                                 )
                               : null),
@@ -703,7 +703,7 @@ class _MapScreenState extends State<MapScreen> {
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:const Color(0xFFDCFCE7),
+                  backgroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 12,
@@ -728,7 +728,7 @@ class _MapScreenState extends State<MapScreen> {
               height: 50,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFFDCFCE7),
+                color: Colors.white,
                 boxShadow: const [
                   BoxShadow(
                     color: Colors.black26,
@@ -756,7 +756,7 @@ class _MapScreenState extends State<MapScreen> {
               height: 62,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFFDCFCE7),
+                color: Colors.white,
                 boxShadow: const [
                   BoxShadow(
                     color: Colors.black26,
