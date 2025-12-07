@@ -195,6 +195,93 @@ class _FriendsListState extends State<FriendsList> {
     }
   }
 
+  Future<void> _removeFriend(String friendUid) async {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null) return;
+
+    final myUid = currentUser.uid;
+    final firestore = FirebaseFirestore.instance;
+    final usersRef = firestore.collection('users');
+
+    try {
+      final batch = firestore.batch();
+
+      // 1) Remove from friends (both sides)
+      final myFriendRef = usersRef
+          .doc(myUid)
+          .collection('friends')
+          .doc(friendUid);
+      final theirFriendRef = usersRef
+          .doc(friendUid)
+          .collection('friends')
+          .doc(myUid);
+
+      batch.delete(myFriendRef);
+      batch.delete(theirFriendRef);
+
+      // 2) Clean up any old request docs in BOTH directions
+      final myReqRef = usersRef
+          .doc(myUid)
+          .collection('friendRequests')
+          .doc(friendUid);
+      final theirReqRef = usersRef
+          .doc(friendUid)
+          .collection('friendRequests')
+          .doc(myUid);
+
+      final mySentRef = usersRef
+          .doc(myUid)
+          .collection('sentFriendRequests')
+          .doc(friendUid);
+      final theirSentRef = usersRef
+          .doc(friendUid)
+          .collection('sentFriendRequests')
+          .doc(myUid);
+
+      batch.delete(myReqRef);
+      batch.delete(theirReqRef);
+      batch.delete(mySentRef);
+      batch.delete(theirSentRef);
+
+      await batch.commit();
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Friend removed')));
+    } catch (e) {
+      debugPrint('Error removing friend: $e');
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error removing friend: $e')));
+    }
+  }
+
+  Future<void> _confirmRemoveFriend(String friendUid, String friendName) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Remove friend?'),
+        content: Text(
+          'Are you sure you want to remove $friendName as your friend?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Remove', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await _removeFriend(friendUid);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
@@ -244,6 +331,7 @@ class _FriendsListState extends State<FriendsList> {
                     final data = docSnap.data();
                     final isLast = i == docs.length - 1;
 
+                    final friendUid = (data['uid'] ?? docSnap.id) as String;
                     final friendName = (data['name'] ?? 'Unknown') as String;
                     final friendEmail = (data['email'] ?? '—') as String;
 
@@ -306,6 +394,19 @@ class _FriendsListState extends State<FriendsList> {
                               child: Text(
                                 friendsSince,
                                 style: const TextStyle(fontSize: 14),
+                              ),
+                            ),
+                          ),
+                          DataCell(
+                            Center(
+                              child: IconButton(
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  color: Colors.red,
+                                ),
+                                tooltip: 'Remove friend',
+                                onPressed: () =>
+                                    _confirmRemoveFriend(friendUid, friendName),
                               ),
                             ),
                           ),
@@ -386,8 +487,8 @@ class _FriendsListState extends State<FriendsList> {
                                                       'Friend',
                                                       style: TextStyle(
                                                         fontWeight:
-                                                            FontWeight.bold,
-                                                        fontSize: 15,
+                                                            FontWeight.w600,
+                                                        fontSize: 13,
                                                       ),
                                                     ),
                                                   ),
@@ -399,8 +500,8 @@ class _FriendsListState extends State<FriendsList> {
                                                       'Email',
                                                       style: TextStyle(
                                                         fontWeight:
-                                                            FontWeight.bold,
-                                                        fontSize: 15,
+                                                            FontWeight.w600,
+                                                        fontSize: 13,
                                                       ),
                                                     ),
                                                   ),
@@ -412,10 +513,16 @@ class _FriendsListState extends State<FriendsList> {
                                                       'Friends since',
                                                       style: TextStyle(
                                                         fontWeight:
-                                                            FontWeight.bold,
-                                                        fontSize: 15,
+                                                            FontWeight.w600,
+                                                        fontSize: 13,
                                                       ),
                                                     ),
+                                                  ),
+                                                ),
+                                                DataColumn2(
+                                                  size: ColumnSize.S,
+                                                  label: Center(
+                                                    child: Text(''),
                                                   ),
                                                 ),
                                               ],
