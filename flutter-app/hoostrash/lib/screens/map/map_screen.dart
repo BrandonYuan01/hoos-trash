@@ -588,9 +588,7 @@ class _MapScreenState extends State<MapScreen> {
                           height: size,
                           child: TrashPin(
                             icon: Icons.delete,
-                            pinColor: isNearest
-                                ? Colors.orange
-                                : const Color(0xFF759EBD),
+                            pinColor: isNearest ? Colors.orange : Colors.blue,
                             iconColor: Colors.white,
                             size: size,
                           ),
