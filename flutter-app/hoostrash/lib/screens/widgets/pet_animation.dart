@@ -1,5 +1,6 @@
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
+import 'package:flutter/material.dart';
 
 class PetAnimation extends FlameGame {
   late SpriteAnimationComponent pet;
@@ -12,6 +13,9 @@ class PetAnimation extends FlameGame {
     this.textureSize, // If null, defaults to Vector2(46, 44)
     this.frameCount = 4, // Default to 4 frames
   });
+
+  @override
+  Color backgroundColor() => Colors.transparent;
 
   @override
   Future<void> onLoad() async {

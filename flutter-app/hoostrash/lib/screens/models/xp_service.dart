@@ -5,19 +5,14 @@ import '../models/pet_evolution.dart';
 import '../pet/evolution_screen.dart';
 
 // XP Service
-//
 // Handles adding XP to the user and triggering evolution screens
 // when the pet crosses an evolution threshold.
 
 class XpService {
   // Add XP to the current user and check for evolution
-  //
-  // This should be called whenever the user collects trash or completes an action
-  // that awards XP.
-  //
+  // This should be called whenever the user collects trash or completes an action that awards XP.
   // [context] - BuildContext for navigation
   // [xpToAdd] - Amount of XP to add
-  //
   // Returns true if evolution occurred, false otherwise
   static Future<bool> addXp(BuildContext context, int xpToAdd) async {
     final user = FirebaseAuth.instance.currentUser;
