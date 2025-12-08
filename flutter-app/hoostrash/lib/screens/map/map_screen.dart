@@ -293,26 +293,40 @@ class _MapScreenState extends State<MapScreen> {
     required bool isActive,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: 60,
-        height: 40,
-        decoration: BoxDecoration(
-          color: isActive
-              ? Colors.white.withOpacity(0.15) // soft highlight
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Icon(
-          icon,
-          color: isActive ? const Color(0xFF22C55E) : const Color(0xFF9CA3AF),
-          size: 22,
+    final duration = isActive
+        ? const Duration(milliseconds: 200)
+        : Duration.zero;  // DO NOT animate fade-out
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          splashColor: Colors.transparent,
+          highlightColor: Colors.grey.withOpacity(0.15),
+          child: AnimatedContainer(
+            duration: duration,
+            width: 60,
+            height: 40,
+            decoration: BoxDecoration(
+              color: isActive
+                  ? Colors.white.withOpacity(0.15)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Icon(
+              icon,
+              color: isActive ? const Color(0xFF22C55E) : const Color(0xFF9CA3AF),
+              size: 22,
+            ),
+          ),
         ),
       ),
     );
   }
+
+
 
   // ----------------------------------------------------------
   // RE-CENTER TO USER

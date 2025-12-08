@@ -18,6 +18,7 @@ class LeaderboardScreen extends StatefulWidget {
 }
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
+  int? _pressedIndex;
   bool showGlobal = true;
   String period = 'permanent';
 
@@ -174,21 +175,40 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     );
   }
 
-  Widget _toggleButton({required IconData icon, required bool isActive, required VoidCallback onTap}) {
+  Widget _toggleButton({
+    required int index,
+    required IconData icon,
+    required bool isActive,
+    required VoidCallback onTap,
+  }) {
+    final bool isPressed = _pressedIndex == index;
+
     return GestureDetector(
+      onTapDown: (_) => setState(() => _pressedIndex = index),
+      onTapUp: (_) => setState(() => _pressedIndex = null),
+      onTapCancel: () => setState(() => _pressedIndex = null),
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: isActive ? const Duration(milliseconds: 200) : Duration.zero,
         width: 60,
         height: 40,
         decoration: BoxDecoration(
-          color: isActive ? const Color(0xFFDCFCE7).withOpacity(0.15) : Colors.transparent,
+          color: isPressed
+              ? Colors.grey.withOpacity(0.15) // tap-down highlight
+              : isActive
+                  ? const Color(0xFFDCFCE7).withOpacity(0.15) // active state
+                  : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
         ),
-        child: Icon(icon, color: isActive ? const Color(0xFF22C55E) : const Color(0xFF9CA3AF), size: 22),
+        child: Icon(
+          icon,
+          color: isActive ? const Color(0xFF22C55E) : const Color(0xFF9CA3AF),
+          size: 22,
+        ),
       ),
     );
   }
+
 
   // ------------------- UI -------------------
   @override
@@ -247,15 +267,18 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   child: Row(
                     children: [
                       _toggleButton(
+                        index: 0,
                         icon: Icons.public,
                         isActive: showGlobal,
                         onTap: () => setState(() => showGlobal = true),
                       ),
                       _toggleButton(
+                        index: 1,
                         icon: Icons.people,
                         isActive: !showGlobal,
                         onTap: () => setState(() => showGlobal = false),
                       ),
+
                     ],
                   ),
                 ),
