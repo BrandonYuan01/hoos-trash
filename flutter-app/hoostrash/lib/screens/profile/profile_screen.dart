@@ -293,7 +293,7 @@ class _ProfileTabState extends State<ProfileTab> {
                     builder: (context, snapshot) {
                       if (!snapshot.hasData) {
                         return _buildStatCard(
-                          icon: Icons.star_border,
+                          icon: Icons.star,
                           number: 0,
                           label: "XP",
                           color: Colors.blue[50]!,
@@ -304,7 +304,7 @@ class _ProfileTabState extends State<ProfileTab> {
                           snapshot.data!.data() as Map<String, dynamic>;
                       final xp = data['xp'] ?? 0;
                       return _buildStatCard(
-                        icon: Icons.star_border,
+                        icon: Icons.star,
                         number: xp,
                         label: "XP",
                         color: const Color(0xFF4E588E),
@@ -420,9 +420,7 @@ class _ProfileTabState extends State<ProfileTab> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Transform.translate(
-              offset: icon == Icons.star_border
-                  ? const Offset(0, -2)
-                  : Offset.zero,
+              offset: icon == Icons.star ? const Offset(0, -2) : Offset.zero,
               child: Icon(icon, size: 34, color: color),
             ),
             const Spacer(),

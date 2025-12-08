@@ -37,6 +37,31 @@ class _MapScreenState extends State<MapScreen> {
   StreamSubscription? _friendsListSub;
   final Map<String, StreamSubscription> _friendTrashSubs = {};
   final Map<String, List<LatLng>> _friendsTrashMap = {};
+  final Map<String, Color> _friendColors = {};
+
+  final List<Color> _friendColorPalette = [
+    const Color(0xFFF055A5),
+    const Color(0xFF00FFF1),
+    const Color(0xFFFABE37),
+    const Color(0xFFFF3747),
+    const Color(0xFFCCD537),
+    const Color(0xFF7A88FE),
+    const Color(0xFFEF39A7),
+    const Color(0xFFFFED00),
+    const Color(0xFF01D1FF),
+  ];
+
+  Color _colorForFriend(String friendId) {
+    if (_friendColors.containsKey(friendId)) {
+      return _friendColors[friendId]!;
+    }
+
+    // simple deterministic-ish assignment: next free slot in palette
+    final index = _friendColors.length % _friendColorPalette.length;
+    final color = _friendColorPalette[index];
+    _friendColors[friendId] = color;
+    return color;
+  }
 
   @override
   void initState() {
@@ -102,7 +127,13 @@ class _MapScreenState extends State<MapScreen> {
         .collection('friends')
         .snapshots()
         .listen((friendsSnapshot) async {
-          final newFriendIds = friendsSnapshot.docs.map((d) => d.id).toSet();
+          final newFriendIds = friendsSnapshot.docs
+              .map((d) {
+                final data = d.data();
+                return data['uid'] as String?;
+              })
+              .whereType<String>()
+              .toSet();
 
           // REMOVE LISTENERS FOR REMOVED FRIENDS
           for (final oldId in _friendTrashSubs.keys.toList()) {
@@ -410,9 +441,7 @@ class _MapScreenState extends State<MapScreen> {
                           height: size,
                           child: TrashPin(
                             icon: Icons.delete,
-                            pinColor: isNearest
-                                ? Colors.orange
-                                : const Color(0xFF759EBD),
+                            pinColor: isNearest ? Colors.orange : Colors.blue,
                             iconColor: Colors.white,
                             size: size,
                           ),
@@ -433,24 +462,44 @@ class _MapScreenState extends State<MapScreen> {
                         Icons.location_pin,
                         size: 40,
                         color: Colors.green,
+                        shadows: [
+                          Shadow(
+                            color: const Color(0xFF7e7e7e),
+                            blurRadius: 3,
+                            offset: Offset(0, 0),
+                          ),
+                        ],
                       ),
                     ),
                   ),
 
                   // Friends logs → BLUE
                   if (_showFriends)
-                    ..._friendsTrash.map(
-                      (pos) => Marker(
-                        point: pos,
-                        width: 38,
-                        height: 38,
-                        child: const Icon(
-                          Icons.location_pin,
-                          size: 38,
-                          color: Colors.blue,
+                    ..._friendsTrashMap.entries.expand((entry) {
+                      final friendId = entry.key;
+                      final logs = entry.value;
+                      final friendColor = _colorForFriend(friendId);
+
+                      return logs.map(
+                        (pos) => Marker(
+                          point: pos,
+                          width: 38,
+                          height: 38,
+                          child: Icon(
+                            Icons.location_pin,
+                            size: 38,
+                            color: friendColor,
+                            shadows: [
+                              Shadow(
+                                color: const Color(0xFF7e7e7e),
+                                blurRadius: 3,
+                                offset: Offset(0, 0),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    }),
                 ],
               ),
 

@@ -4,7 +4,7 @@ class TrashPin extends StatelessWidget {
   const TrashPin({
     super.key,
     required this.icon,
-    this.pinColor = const Color(0xFF759EBD),
+    this.pinColor = Colors.blue,
     this.iconColor = Colors.white,
     this.size = 40,
   });
@@ -23,7 +23,18 @@ class TrashPin extends StatelessWidget {
         // Slightly inset so it sits inside the pin head
         Positioned(
           top: size * 0.18,
-          child: Icon(icon, size: size * 0.45, color: iconColor),
+          child: Icon(
+            icon,
+            size: size * 0.45,
+            color: iconColor,
+            shadows: [
+              Shadow(
+                color: const Color(0xFF7e7e7e),
+                blurRadius: 3,
+                offset: Offset(0, 0),
+              ),
+            ],
+          ),
         ),
       ],
     );
