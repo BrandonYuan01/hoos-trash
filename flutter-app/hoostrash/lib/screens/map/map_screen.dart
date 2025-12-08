@@ -37,6 +37,35 @@ class _MapScreenState extends State<MapScreen> {
   StreamSubscription? _friendsListSub;
   final Map<String, StreamSubscription> _friendTrashSubs = {};
   final Map<String, List<LatLng>> _friendsTrashMap = {};
+  final Map<String, Color> _friendColors = {};
+  final Map<String, String> _friendNames = {};
+
+  String? _selectedFriendId;
+  LatLng? _selectedFriendPos;
+
+  final List<Color> _friendColorPalette = [
+    const Color(0xFFF055A5),
+    const Color(0xFF00FFF1),
+    const Color(0xFFFABE37),
+    const Color(0xFFFF3747),
+    const Color(0xFFCCD537),
+    const Color(0xFF7A88FE),
+    const Color(0xFFEF39A7),
+    const Color(0xFFFFED00),
+    const Color(0xFF01D1FF),
+  ];
+
+  Color _colorForFriend(String friendId) {
+    if (_friendColors.containsKey(friendId)) {
+      return _friendColors[friendId]!;
+    }
+
+    // simple deterministic-ish assignment: next free slot in palette
+    final index = _friendColors.length % _friendColorPalette.length;
+    final color = _friendColorPalette[index];
+    _friendColors[friendId] = color;
+    return color;
+  }
 
   @override
   void initState() {
@@ -101,16 +130,24 @@ class _MapScreenState extends State<MapScreen> {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
-    // LISTEN TO CHANGES IN YOUR FRIEND LIST
     _friendsListSub = FirebaseFirestore.instance
         .collection('users')
         .doc(user.uid)
         .collection('friends')
         .snapshots()
         .listen((friendsSnapshot) async {
-          final newFriendIds = friendsSnapshot.docs.map((d) => d.id).toSet();
+          final newFriendIds = <String>{};
+          _friendNames.clear(); // rebuild names each time
 
-          // REMOVE LISTENERS FOR REMOVED FRIENDS
+          for (final d in friendsSnapshot.docs) {
+            final data = d.data();
+            final uid = data['uid'] as String?;
+            if (uid == null) continue;
+
+            newFriendIds.add(uid);
+            _friendNames[uid] = (data['name'] as String?) ?? 'Friend';
+          }
+
           for (final oldId in _friendTrashSubs.keys.toList()) {
             if (!newFriendIds.contains(oldId)) {
               _friendTrashSubs[oldId]?.cancel();
@@ -118,8 +155,6 @@ class _MapScreenState extends State<MapScreen> {
               _friendsTrashMap.remove(oldId);
             }
           }
-
-          // ADD LISTENERS FOR NEW FRIENDS
           for (final friendId in newFriendIds) {
             if (_friendTrashSubs.containsKey(friendId)) continue;
 
@@ -127,15 +162,9 @@ class _MapScreenState extends State<MapScreen> {
                 .collection('users')
                 .doc(friendId)
                 .collection('trashLogs')
-                .where(
-                  'dateTime',
-                  isGreaterThanOrEqualTo: DateTime.now().subtract(
-                    const Duration(days: 7),
-                  ),
-                )
                 .snapshots()
                 .listen((trashSnapshot) {
-                  List<LatLng> logs = [];
+                  final logs = <LatLng>[];
 
                   for (final doc in trashSnapshot.docs) {
                     final data = doc.data();
@@ -399,6 +428,123 @@ class _MapScreenState extends State<MapScreen> {
   @override
   Widget build(BuildContext context) {
     final bool isLoggedIn = FirebaseAuth.instance.currentUser != null;
+    Marker? selectedFriendMarker;
+    final List<Marker> friendMarkers = [];
+    if (_showFriends) {
+      _friendsTrashMap.entries.forEach((entry) {
+        final friendId = entry.key;
+        final logs = entry.value;
+        final friendColor = _colorForFriend(friendId);
+        final friendName = _friendNames[friendId] ?? 'Friend';
+
+        for (final pos in logs) {
+          final isSelected =
+              _selectedFriendId == friendId &&
+              _selectedFriendPos?.latitude == pos.latitude &&
+              _selectedFriendPos?.longitude == pos.longitude;
+
+          // Match your emerald pins when unselected, bigger when selected
+          final double iconSize = isSelected ? 54 : 40;
+
+          // Keep layout box constant → no jumping
+          const double markerWidth = 70;
+          const double markerHeight = 60;
+          final marker = Marker(
+            point: pos,
+            width: markerWidth,
+            height: markerHeight,
+            alignment: Alignment.bottomCenter,
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () {
+                setState(() {
+                  if (isSelected) {
+                    _selectedFriendId = null;
+                    _selectedFriendPos = null;
+                  } else {
+                    _selectedFriendId = friendId;
+                    _selectedFriendPos = pos;
+                  }
+                });
+              },
+              child: SizedBox(
+                width: markerWidth,
+                height: markerHeight,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.bottomCenter,
+                  children: [
+                    // PIN ICON — always anchored to the bottom
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Icon(
+                        Icons.location_pin,
+                        size: iconSize,
+                        color: friendColor,
+                        shadows: const [
+                          Shadow(
+                            color: Color(0xFF7e7e7e),
+                            blurRadius: 3,
+                            offset: Offset(0, 0),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // TOOLTIP — draws *above* the pin, without changing layout size
+                    if (isSelected)
+                      Positioned(
+                        bottom: iconSize + 6,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: 60,
+                            maxWidth: 150, // wider rather than tall
+                          ),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Colors.black26,
+                                  blurRadius: 6,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Text(
+                              friendName,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          );
+
+          if (isSelected) {
+            selectedFriendMarker = marker; // drawn in a separate top layer
+          } else {
+            friendMarkers.add(marker); // normal friend markers
+          }
+        }
+      });
+    }
+
     return Scaffold(
       body: Stack(
         children: [
@@ -414,6 +560,12 @@ class _MapScreenState extends State<MapScreen> {
               interactionOptions: const InteractionOptions(
                 flags: InteractiveFlag.all,
               ),
+              onTap: (tapPos, latLng) {
+                setState(() {
+                  _selectedFriendId = null;
+                  _selectedFriendPos = null;
+                });
+              },
             ),
             children: [
               TileLayer(
@@ -456,43 +608,26 @@ class _MapScreenState extends State<MapScreen> {
                       width: 46,
                       height: 46,
                       child: const Icon(
-                        Icons.location_on_rounded,
+                        Icons.location_pin,
                         size: 40,
                         color: Color(0xFF27AE60), // emerald green
                         shadows: [
                           Shadow(
-                            color: Colors.black38,
-                            blurRadius: 4,
-                            offset: Offset(0, 3),
+                            color: Color(0xFF7e7e7e),
+                            blurRadius: 3,
+                            offset: Offset(0, 0),
                           ),
                         ],
                       ),
                     ),
                   ),
 
-                  // Friends logs → DEEP BLUE
-                  if (_showFriends)
-                    ..._friendsTrash.map(
-                      (pos) => Marker(
-                        point: pos,
-                        width: 42,
-                        height: 42,
-                        child: const Icon(
-                          Icons.location_on_rounded,
-                          size: 36,
-                          color: Color(0xFF1F618D), // deep blue
-                          shadows: [
-                            Shadow(
-                              color: Colors.black38,
-                              blurRadius: 4,
-                              offset: Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                  ...friendMarkers,
                 ],
               ),
+              // Friends logs → DEEP BLUE
+              if (selectedFriendMarker != null)
+                MarkerLayer(markers: [selectedFriendMarker!]),
 
               // USER MARKER
               // backup
