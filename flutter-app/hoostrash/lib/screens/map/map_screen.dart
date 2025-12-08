@@ -11,6 +11,7 @@ import 'log_trash_can_screen.dart';
 import 'dart:async';
 import 'package:flame/game.dart';
 import '../widgets/pet_animation.dart';
+import '../widgets/pet_pin.dart';
 import '../models/pet_evolution.dart';
 
 class MapScreen extends StatefulWidget {
@@ -644,6 +645,83 @@ class _MapScreenState extends State<MapScreen> {
               if (_currentPosition != null)
                 MarkerLayer(
                   markers: [
+                    if (isLoggedIn)
+                      Marker(
+                        point: _currentPosition!,
+                        // slightly bigger box to fit the circle + pointer
+                        width: 60,
+                        height: 70,
+                        alignment:
+                            Alignment.bottomCenter, // anchor the tip of the pin
+                        child:
+                            StreamBuilder<
+                              DocumentSnapshot<Map<String, dynamic>>
+                            >(
+                              stream: FirebaseFirestore.instance
+                                  .collection('users')
+                                  .doc(FirebaseAuth.instance.currentUser!.uid)
+                                  .snapshots(),
+                              builder: (context, userSnapshot) {
+                                if (!userSnapshot.hasData ||
+                                    !userSnapshot.data!.exists) {
+                                  return const SizedBox.shrink();
+                                }
+
+                                final userData = userSnapshot.data!.data()!;
+                                final int xp = (userData['xp'] ?? 0) as int;
+
+                                return StreamBuilder<
+                                  DocumentSnapshot<Map<String, dynamic>>
+                                >(
+                                  stream: FirebaseFirestore.instance
+                                      .collection('users')
+                                      .doc(
+                                        FirebaseAuth.instance.currentUser!.uid,
+                                      )
+                                      .collection('pet')
+                                      .doc('currentPet')
+                                      .snapshots(),
+                                  builder: (context, petSnapshot) {
+                                    if (!petSnapshot.hasData ||
+                                        !petSnapshot.data!.exists) {
+                                      return const SizedBox.shrink();
+                                    }
+
+                                    final petData = petSnapshot.data!.data()!;
+                                    final String petType =
+                                        petData['type'] ?? 'trashy';
+                                    final currentStage =
+                                        PetEvolutionData.getCurrentStage(
+                                          petType,
+                                          xp,
+                                        );
+
+                                    return PetPin(
+                                      petAnimation: GameWidget(
+                                        game: PetAnimation(
+                                          spriteFile: currentStage.sprite,
+                                          textureSize: currentStage.spriteSize,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                            ),
+                      )
+                    else
+                      Marker(
+                        point: _currentPosition!,
+                        width: 24,
+                        height: 24,
+                        child: const BlueDot(), // fallback if not logged in
+                      ),
+                  ],
+                ),
+
+              /*if (_currentPosition != null)
+                MarkerLayer(
+                  markers: [
                     Marker(
                       point: _currentPosition!,
                       width: isLoggedIn ? 48 : 24, // larger if logged in
@@ -713,7 +791,7 @@ class _MapScreenState extends State<MapScreen> {
                           : const BlueDot(), // backup marker if not logged in
                     ),
                   ],
-                ),
+                ),*/
             ],
           ),
 
