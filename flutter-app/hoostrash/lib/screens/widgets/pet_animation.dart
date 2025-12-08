@@ -7,11 +7,13 @@ class PetAnimation extends FlameGame {
   final String spriteFile;
   final Vector2? textureSize; // Optional: custom sprite frame size
   final int frameCount; // Optional: number of frames in animation
+  final Vector2? displaySize; // Optional: custom display size
 
   PetAnimation({
     required this.spriteFile,
     this.textureSize, // If null, defaults to Vector2(46, 44)
     this.frameCount = 4, // Default to 4 frames
+    this.displaySize, // If null, defaults to Vector2(200, 200)
   });
 
   @override
@@ -24,6 +26,9 @@ class PetAnimation extends FlameGame {
     // Use provided textureSize or default to (46, 44)
     final effectiveTextureSize = textureSize ?? Vector2(46, 44);
 
+    // Use provided displaySize or default to (200, 200)
+    final effectiveDisplaySize = displaySize ?? Vector2(200, 200);
+
     final animation = SpriteAnimation.fromFrameData(
       spriteSheet,
       SpriteAnimationData.sequenced(
@@ -35,7 +40,7 @@ class PetAnimation extends FlameGame {
 
     pet = SpriteAnimationComponent()
       ..animation = animation
-      ..size = Vector2(200, 200)
+      ..size = effectiveDisplaySize
       ..position = Vector2(0, 0);
 
     add(pet);

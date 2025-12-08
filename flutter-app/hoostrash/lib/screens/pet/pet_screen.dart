@@ -9,27 +9,292 @@ import '../models/pet_evolution.dart';
 class PetScreen extends StatelessWidget {
   const PetScreen({super.key});
 
+  // Function to show dialog for editing pet name
+  Future<void> _showEditNameDialog(
+    BuildContext context,
+    String currentName,
+    String userId,
+  ) async {
+    final TextEditingController nameController = TextEditingController(
+      text: currentName,
+    );
+
+    return showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Change Pet Name'),
+          content: TextField(
+            controller: nameController,
+            decoration: const InputDecoration(
+              hintText: 'Enter new name',
+              border: OutlineInputBorder(),
+            ),
+            maxLength: 20,
+            textCapitalization: TextCapitalization.words,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final newName = nameController.text.trim();
+                if (newName.isNotEmpty) {
+                  try {
+                    // Update the pet's nickname in Firestore
+                    await FirebaseFirestore.instance
+                        .collection('users')
+                        .doc(userId)
+                        .collection('pet')
+                        .doc('currentPet')
+                        .update({'nickname': newName});
+
+                    if (context.mounted) {
+                      Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Pet name changed to $newName!'),
+                          backgroundColor: Colors.green,
+                        ),
+                      );
+                    }
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Error updating name: $e'),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
+                  }
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0XFF759EBD),
+              ),
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // Function to show evolution stages dialog
+  Future<void> _showEvolutionsDialog(
+    BuildContext context,
+    String petType,
+    int currentXp,
+  ) async {
+    final stages = PetEvolutionData.evolutionMap[petType] ?? [];
+    final currentStage = PetEvolutionData.getCurrentStage(petType, currentXp);
+
+    return showDialog(
+      context: context,
+      builder: (context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Evolution Stages',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0XFF759EBD),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: stages.map((stage) {
+                      final bool isUnlocked = currentXp >= stage.xpRequired;
+                      final bool isCurrent = stage.level == currentStage.level;
+
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Column(
+                          children: [
+                            // Evolution stage container
+                            Container(
+                              width: 120,
+                              height: 180,
+                              decoration: BoxDecoration(
+                                color: isCurrent
+                                    ? const Color(0XFFCFE4AC).withOpacity(0.5)
+                                    : Colors.grey.shade200,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: isCurrent
+                                      ? const Color(0XFF759EBD)
+                                      : Colors.grey.shade400,
+                                  width: isCurrent ? 3 : 1,
+                                ),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  // Level badge
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isCurrent
+                                          ? const Color(0XFF759EBD)
+                                          : Colors.grey.shade400,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text(
+                                      'Level ${stage.level}',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Container(
+                                    width: 80,
+                                    height: 80,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Opacity(
+                                      opacity: isUnlocked ? 1.0 : 0.3,
+                                      child: Stack(
+                                        children: [
+                                          Center(
+                                            child: SizedBox(
+                                              width: 80,
+                                              height: 80,
+                                              child: ColoredBox(
+                                                color: Colors.transparent,
+                                                child: GameWidget(
+                                                  game: PetAnimation(
+                                                    spriteFile: stage.sprite,
+                                                    textureSize:
+                                                        stage.spriteSize,
+                                                    displaySize: Vector2(
+                                                      80,
+                                                      80,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          if (!isUnlocked)
+                                            Center(
+                                              child: Icon(
+                                                Icons.lock,
+                                                size: 40,
+                                                color: Colors.grey.shade600,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  // Name
+                                  Text(
+                                    stage.name,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                      color: isUnlocked
+                                          ? const Color(0XFF759EBD)
+                                          : Colors.grey.shade500,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  // XP requirement
+                                  Text(
+                                    stage.xpRequired == 0
+                                        ? 'Start'
+                                        : '${stage.xpRequired} XP',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: Colors.grey.shade600,
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            // Description
+                            SizedBox(
+                              width: 120,
+                              child: Text(
+                                stage.description,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: isUnlocked
+                                      ? Colors.grey.shade700
+                                      : Colors.grey.shade400,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0XFF759EBD),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 30,
+                      vertical: 12,
+                    ),
+                  ),
+                  child: const Text('Close'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-  backgroundColor: Colors.white,
-  appBar: AppBar(
-    backgroundColor: Colors.white,
-    elevation: 0,
-    centerTitle: true,
-    title: const Text(
-      'Pet',
-      style: TextStyle(color: Colors.black),
-    ),
-    bottom: const PreferredSize(
-      preferredSize: Size.fromHeight(2.0),
-      child: Divider(
-        color: Color(0xFFE5E7EB),
-        thickness: 2,
-        height: 2,
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        centerTitle: true,
+        title: const Text('Pet', style: TextStyle(color: Colors.black)),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2.0),
+          child: Divider(color: Color(0xFFE5E7EB), thickness: 2, height: 2),
+        ),
       ),
-    ),
-  ),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -188,14 +453,9 @@ class PetScreen extends StatelessWidget {
                                           child: Text(
                                             "$xpInCurrentLevel / $xpNeededForNextLevel XP to Level ${nextStage.level}",
                                             style: const TextStyle(
-                                              color: Color.fromARGB(
-                                                255,
-                                                30,
-                                                41,
-                                                70,
-                                              ),
                                               fontWeight: FontWeight.bold,
-                                              fontSize: 11,
+                                              fontSize: 12,
+                                              color: Colors.black87,
                                             ),
                                           ),
                                         ),
@@ -203,6 +463,15 @@ class PetScreen extends StatelessWidget {
                                     ],
                                   );
                                 },
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                "Next Evolution: ${nextStage.name}",
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey.shade600,
+                                  fontStyle: FontStyle.italic,
+                                ),
                               ),
                             ],
                           );
@@ -214,9 +483,9 @@ class PetScreen extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 70),
+            const SizedBox(height: 40),
 
-            // pet animation - USES CALCULATED SPRITE FROM EVOLUTION STAGE
+            // PET ANIMATION
             Builder(
               builder: (context) {
                 final user = FirebaseAuth.instance.currentUser;
@@ -281,10 +550,13 @@ class PetScreen extends StatelessWidget {
                             child: SizedBox(
                               height: 200,
                               width: 200,
-                              child: GameWidget(
-                                game: PetAnimation(
-                                  spriteFile: fallbackStage.sprite,
-                                  textureSize: fallbackStage.spriteSize,
+                              child: ColoredBox(
+                                color: Colors.transparent,
+                                child: GameWidget(
+                                  game: PetAnimation(
+                                    spriteFile: fallbackStage.sprite,
+                                    textureSize: fallbackStage.spriteSize,
+                                  ),
                                 ),
                               ),
                             ),
@@ -304,10 +576,13 @@ class PetScreen extends StatelessWidget {
                           child: SizedBox(
                             height: 200,
                             width: 200,
-                            child: GameWidget(
-                              game: PetAnimation(
-                                spriteFile: currentStage.sprite,
-                                textureSize: currentStage.spriteSize,
+                            child: ColoredBox(
+                              color: Colors.transparent,
+                              child: GameWidget(
+                                game: PetAnimation(
+                                  spriteFile: currentStage.sprite,
+                                  textureSize: currentStage.spriteSize,
+                                ),
                               ),
                             ),
                           ),
@@ -357,6 +632,7 @@ class PetScreen extends StatelessWidget {
 
             final String petType = petData['type'] ?? 'unknown';
             final int level = petData['level'] ?? 0;
+            final String? nickname = petData['nickname']; // Get custom nickname
 
             // Get the actual pet name from evolution data based on XP
             return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
@@ -378,6 +654,9 @@ class PetScreen extends StatelessWidget {
                   xp,
                 );
 
+                // Use nickname if available, otherwise use evolution stage name
+                final displayName = nickname ?? currentStage.name;
+
                 return Container(
                   margin: const EdgeInsets.symmetric(horizontal: 20),
                   padding: const EdgeInsets.all(16),
@@ -395,12 +674,35 @@ class PetScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            currentStage.name,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 20,
-                              color: Color(0XFF759EBD),
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    displayName,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 20,
+                                      color: Color(0XFF759EBD),
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                // Edit icon button
+                                InkWell(
+                                  onTap: () => _showEditNameDialog(
+                                    context,
+                                    displayName,
+                                    user.uid,
+                                  ),
+                                  child: const Icon(
+                                    Icons.edit,
+                                    size: 20,
+                                    color: Color(0XFF759EBD),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           Container(
@@ -423,13 +725,45 @@ class PetScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 8),
+                      // Show species name if nickname is used
+                      if (nickname != null)
+                        Text(
+                          '(${currentStage.name})',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade600,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
+                      const SizedBox(height: 12),
                       Text(
                         currentStage.description,
                         style: TextStyle(
                           fontSize: 14,
                           color: Colors.grey.shade700,
                           fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      // Evolutions button
+                      Center(
+                        child: ElevatedButton.icon(
+                          onPressed: () =>
+                              _showEvolutionsDialog(context, petType, xp),
+                          icon: const Icon(Icons.track_changes, size: 18),
+                          label: const Text('Evolutions'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0XFF759EBD),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 10,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                          ),
                         ),
                       ),
                     ],
