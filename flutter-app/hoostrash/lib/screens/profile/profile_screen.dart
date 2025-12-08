@@ -306,11 +306,15 @@ class _ProfileTabState extends State<ProfileTab> {
                           label: "XP",
                           color: Colors.blue[50]!,
                           onPressed: () {},
+                          infoMessage:
+                              "XP is earned every time you log trash.\n"
+                              "Gain XP to evolve your pet and show your positive impact!",
                         );
                       }
-                      final data =
-                          snapshot.data!.data() as Map<String, dynamic>;
+
+                      final data = snapshot.data!.data() as Map<String, dynamic>;
                       final xp = data['xp'] ?? 0;
+
                       return _buildStatCard(
                         icon: Icons.star,
                         number: xp,
@@ -324,31 +328,36 @@ class _ProfileTabState extends State<ProfileTab> {
                             ),
                           );
                         },
+                        infoMessage:
+                            "XP is earned every time you log trash.\n"
+                            "Gain XP to evolve your pet and show your positive impact!", // <-- NEW
                       );
                     },
                   ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Text(
-                      "XP is earned every time you log trash.\n"
-                      "Gain XP to evolve your pet and show your positive impact!",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.black87,
-                        height: 1.3,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
+                                    
+                  // const SizedBox(height: 8),
+                  // Container(
+                  //   padding: const EdgeInsets.symmetric(
+                  //     horizontal: 12,
+                  //     vertical: 10,
+                  //   ),
+                  //   decoration: BoxDecoration(
+                  //     color: Colors.white,
+                  //     borderRadius: BorderRadius.circular(12),
+                  //   ),
+                  //   child: const Text(
+                  //     "XP is earned every time you log trash.\n"
+                  //     "Gain XP to evolve your pet and show your positive impact!",
+                  //     textAlign: TextAlign.center,
+                  //     style: TextStyle(
+                  //       fontSize: 14,
+                  //       color: Colors.black87,
+                  //       height: 1.3,
+                  //     ),
+                  //   ),
+                  // ),
+                  // const SizedBox(height: 24),
+
 
                   const SizedBox(height: 20),
                   StreamBuilder<QuerySnapshot>(
@@ -436,6 +445,7 @@ class _ProfileTabState extends State<ProfileTab> {
     required String label,
     required Color color,
     required VoidCallback onPressed,
+    String? infoMessage,
   }) {
     return InkWell(
       onTap: onPressed,
@@ -447,50 +457,84 @@ class _ProfileTabState extends State<ProfileTab> {
         padding: const EdgeInsets.fromLTRB(26, 22, 26, 22),
         margin: const EdgeInsets.only(bottom: 8),
         height: 140,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Stack(
           children: [
-            Transform.translate(
-              offset: icon == Icons.star ? const Offset(0, -2) : Offset.zero,
-              child: Icon(icon, size: 34, color: color),
-            ),
-            const Spacer(),
-            Row(
+            // Main content
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: number.toString(),
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: color,
-                        ),
-                      ),
-                      const WidgetSpan(child: SizedBox(width: 12)),
-                      TextSpan(
-                        text: label,
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ],
-                  ),
+                Transform.translate(
+                  offset: icon == Icons.star ? const Offset(0, -2) : Offset.zero,
+                  child: Icon(icon, size: 34, color: color),
                 ),
                 const Spacer(),
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: color, width: 2),
-                  ),
-                  child: Icon(Icons.arrow_forward_ios, size: 18, color: color),
+                Row(
+                  children: [
+                    RichText(
+                      text: TextSpan(
+                        children: [
+                          TextSpan(
+                            text: number.toString(),
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: color,
+                            ),
+                          ),
+                          const WidgetSpan(child: SizedBox(width: 12)),
+                          TextSpan(
+                            text: label,
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: color, width: 2),
+                      ),
+                      child: Icon(Icons.arrow_forward_ios, size: 18, color: color),
+                    ),
+                  ],
                 ),
               ],
             ),
+
+            // Tooltip "?" icon
+            if (infoMessage != null)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: GestureDetector(
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (_) => AlertDialog(
+                        title: const Text("XP Info"),
+                        content: Text(infoMessage),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text("OK"),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                  child: Icon(
+                    Icons.help_outline,
+                    color: color,
+                    size: 22,
+                  ),
+                ),
+              ),
           ],
         ),
       ),

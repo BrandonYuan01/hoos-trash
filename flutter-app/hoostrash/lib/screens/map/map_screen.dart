@@ -894,7 +894,7 @@ class _MapScreenState extends State<MapScreen> {
                     child: Text(
                       'Nearest Trash Can: ${(_nearestDistance! * 3.28084).toStringAsFixed(0)}ft',
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
