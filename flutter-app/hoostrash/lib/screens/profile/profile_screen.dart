@@ -131,16 +131,28 @@ class _ProfileTabState extends State<ProfileTab> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: GreenHeaderBar(
-        title: isLoggedIn ? 'Profile' : 'HoosTrash',
-        showClose: false,
-        showSave: false,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        centerTitle: true,
+        title: Text(
+          isLoggedIn ? 'Profile' : 'HoosTrash',
+          style: const TextStyle(color: Colors.black),
+        ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2.0), // height of the divider
+          child: Divider(
+            color: Color(0xFFE5E7EB),
+            thickness: 2,
+            height: 2,
+          ),
+        ),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : isLoggedIn
-          ? _buildProfileView()
-          : _buildLoginPrompt(),
+              ? _buildProfileView()
+              : _buildLoginPrompt(),
     );
   }
 

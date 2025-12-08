@@ -452,16 +452,16 @@ class _MapScreenState extends State<MapScreen> {
               // USER + FRIENDS LOGS
               MarkerLayer(
                 markers: [
-                  // Your logs → GREEN
+                  // Your logs → EMERALD GREEN
                   ..._loggedTrash.map(
                     (pos) => Marker(
                       point: pos,
-                      width: 40,
-                      height: 40,
+                      width: 46,
+                      height: 46,
                       child: const Icon(
-                        Icons.location_pin,
+                        Icons.location_on_rounded,
                         size: 40,
-                        color: Colors.green,
+                        color: Color(0xFF27AE60), // emerald green
                         shadows: [
                           Shadow(
                             color: const Color(0xFF7e7e7e),
