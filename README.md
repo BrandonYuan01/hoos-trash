@@ -19,7 +19,8 @@ Clicking on the link above will download a zip file with debug.apk and a Runner.
 
 If downloading on IOS, you must be signed in with an Apple Certificate or use an ios simlator on a mac and plug an iphone into the mac
 
-If running locally, the user can clone out git repo, cd flutter-app, cd hoostrash, flutter pub get, and flutter run.
+If running locally, the user can clone our git repo, cd flutter-app, cd hoostrash, flutter pub get, and flutter run.
+This is a link to our repo: https://github.com/uva-cs4971-f25/capstone-blue-7
 
 ## User accounts for testing (if applicable)
 
@@ -30,10 +31,11 @@ We do not have a testing user account as it is through google login, so all of u
 2. Enable location access when prompted
 3. Tap Log trash to mark trash collected (move pin if necessary)
 4. Use the nav bar to toggle between user logs and friends logs, or recenter to return to your current location
-5. Use the nav bar to see XP points and pet status to evolve your litter pet
+5. Use the nav bar to see XP points and pet status to evolve your litter pet after choosing one
 6. Use the nav bar to see leaderboard rankings
-7. VIew your achievements and statistics on profile tab
+7. View your achievements and statistics on profile tab
 8. If see a trash can not logged, log it with add trash can icon to crowdsource with others
+
 
 
 ## List of sources used, including generative AI sources
