@@ -8,7 +8,7 @@ class GreenHeaderBar extends StatelessWidget implements PreferredSizeWidget {
     this.onSave,
     this.showClose = false,
     this.showSave = false,
-    this.backgroundColor = const Color(0XFFCFE4AC),
+    this.backgroundColor = Colors.white,
     this.linkColor = const Color(0XFF759EBD),
     this.height = 64,
     this.bottomDivider = true,
@@ -29,9 +29,10 @@ class GreenHeaderBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textStyle = Theme.of(context).textTheme.titleLarge?.copyWith(
+    final titleStyle = const TextStyle(
       color: Colors.black,
-      fontWeight: FontWeight.w700,
+      fontSize: 20,
+      fontWeight: FontWeight.w600,
     );
 
     final linkStyle = TextStyle(
@@ -43,58 +44,64 @@ class GreenHeaderBar extends StatelessWidget implements PreferredSizeWidget {
     return Material(
       color: backgroundColor,
       elevation: 0,
-      child: SafeArea(
-        bottom: false,
-        child: Container(
-          height: height,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              // Center title
-              Center(
-                child: Text(
-                  title,
-                  style: textStyle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-
-              // Leading/trailing "links"
-              Row(
+      child: Column(
+        children: [
+          SafeArea(
+            bottom: false,
+            child: SizedBox(
+              height: height,
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  if (showClose)
-                    TextButton(
-                      onPressed: onClose,
-                      style: TextButton.styleFrom(
-                        foregroundColor: linkColor,
-                        padding: EdgeInsets.zero,
-                      ),
-                      child: Text('Close', style: linkStyle),
-                    )
-                  else
-                    const SizedBox(
-                      width: 64,
-                    ), // reserve space so title stays centered
+                  // Left action
+                  SizedBox(
+                    width: 80,
+                    child: showClose
+                        ? TextButton(
+                            onPressed: onClose,
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              foregroundColor: linkColor,
+                            ),
+                            child: Text("Close", style: linkStyle),
+                          )
+                        : const SizedBox(),
+                  ),
 
-                  if (showSave)
-                    TextButton(
-                      onPressed: onSave,
-                      style: TextButton.styleFrom(
-                        foregroundColor: linkColor,
-                        padding: EdgeInsets.zero,
+                  // Title
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        title,
+                        style: titleStyle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      child: Text('Save', style: linkStyle),
-                    )
-                  else
-                    const SizedBox(width: 64),
+                    ),
+                  ),
+
+                  // Right action
+                  SizedBox(
+                    width: 80,
+                    child: showSave
+                        ? TextButton(
+                            onPressed: onSave,
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              foregroundColor: linkColor,
+                            ),
+                            child: Text("Save", style: linkStyle),
+                          )
+                        : const SizedBox(),
+                  ),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
+
+          if (bottomDivider)
+            const Divider(thickness: 2, color: Color(0xFFE5E7EB),),
+        ],
       ),
     );
   }
