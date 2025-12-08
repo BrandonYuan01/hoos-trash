@@ -54,79 +54,106 @@ class _ChoosePetScreenState extends State<ChoosePetScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: GreenHeaderBar(title: "Choose Your Pet"),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(20),
-        itemCount: pets.length,
-        itemBuilder: (context, index) {
-          final pet = pets[index];
-
-          return Card(
-            margin: const EdgeInsets.only(bottom: 20),
-            elevation: 4,
-            color: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+      body: Column(
+        children: [
+          // Informational blurb
+          Container(
+            margin: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0XFFCFE4AC).withOpacity(0.3),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0XFFCFE4AC), width: 2),
             ),
-            child: InkWell(
-              onTap: () async {
-                final user = FirebaseAuth.instance.currentUser;
-                if (user == null) {
-                  // User is not signed in, pop back
-                  Navigator.pop(context);
-                  return;
-                }
+            child: Text(
+              'Get ready to choose your new litter buddy!\n\nWhether you choose Trashy, Papery, Plasticy, or Metaly, your pet will grow alongside you as you collect XP by throwing away trash in a mindful and sustainable way.\n\nStart as a Mini and evolve all the way to the Ultra evolution!',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, color: Color(0xFF616161)),
+            ),
+          ),
+          // Pet selection list
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              itemCount: pets.length,
+              itemBuilder: (context, index) {
+                final pet = pets[index];
 
-                await FirebaseFirestore.instance
-                    .collection('users')
-                    .doc(user.uid)
-                    .collection('pet')
-                    .doc('currentPet')
-                    .set({
-                      'type': pet['type'],
-                      'sprite': pet['sprite'],
-                      'xp': 0,
-                      'level': 1,
-                      'createdAt': FieldValue.serverTimestamp(),
-                    });
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 20),
+                  elevation: 4,
+                  color: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: InkWell(
+                    onTap: () async {
+                      final user = FirebaseAuth.instance.currentUser;
+                      if (user == null) {
+                        // User is not signed in, pop back
+                        Navigator.pop(context);
+                        return;
+                      }
 
-                // Navigate back after selecting pet
-                if (mounted) {
-                  Navigator.pop(context);
-                }
+                      await FirebaseFirestore.instance
+                          .collection('users')
+                          .doc(user.uid)
+                          .collection('pet')
+                          .doc('currentPet')
+                          .set({
+                            'type': pet['type'],
+                            'sprite': pet['sprite'],
+                            'xp': 0,
+                            'level': 1,
+                            'createdAt': FieldValue.serverTimestamp(),
+                          });
+
+                      // Navigate back after selecting pet
+                      if (mounted) {
+                        Navigator.pop(context);
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        children: [
+                          Center(
+                            child: SizedBox(
+                              height: 200,
+                              width: 200,
+                              child: ColoredBox(
+                                color: Colors.transparent,
+                                child: GameWidget(
+                                  game: PetAnimation(
+                                    spriteFile: pet['sprite']!,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            pet['displayName']!,
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Tap to select',
+                            style: TextStyle(fontSize: 14, color: Colors.grey),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
               },
-              borderRadius: BorderRadius.circular(16),
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  children: [
-                    Center(
-                      child: SizedBox(
-                        height: 200,
-                        width: 200,
-                        child: GameWidget(
-                          game: PetAnimation(spriteFile: pet['sprite']!),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      pet['displayName']!,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Tap to select',
-                      style: TextStyle(fontSize: 14, color: Colors.grey),
-                    ),
-                  ],
-                ),
-              ),
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
