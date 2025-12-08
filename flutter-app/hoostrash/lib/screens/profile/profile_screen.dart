@@ -141,18 +141,14 @@ class _ProfileTabState extends State<ProfileTab> {
         ),
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(2.0), // height of the divider
-          child: Divider(
-            color: Color(0xFFE5E7EB),
-            thickness: 2,
-            height: 2,
-          ),
+          child: Divider(color: Color(0xFFE5E7EB), thickness: 2, height: 2),
         ),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : isLoggedIn
-              ? _buildProfileView()
-              : _buildLoginPrompt(),
+          ? _buildProfileView()
+          : _buildLoginPrompt(),
     );
   }
 
@@ -331,6 +327,29 @@ class _ProfileTabState extends State<ProfileTab> {
                       );
                     },
                   ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Text(
+                      "XP is earned every time you log trash.\n"
+                      "Gain XP to evolve your pet and show your positive impact!",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.black87,
+                        height: 1.3,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
                   const SizedBox(height: 20),
                   StreamBuilder<QuerySnapshot>(
                     stream: FirebaseFirestore.instance
