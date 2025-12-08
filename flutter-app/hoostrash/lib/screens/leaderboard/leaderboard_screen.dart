@@ -19,13 +19,73 @@ class LeaderboardScreen extends StatefulWidget {
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
   bool showGlobal = true;
-  String period = 'weekly';
+  String period = 'permanent';
 
   final _firestore = FirebaseFirestore.instance;
   final _auth = FirebaseAuth.instance;
 
   final Color themeGreen = const Color(0xFFAAD293);
 
+  @override
+  void initState() {
+    super.initState();
+    _globalResetIfNeeded();
+  }
+
+  // ------------------- Global Timed Reset -------------------
+  Future<void> _globalResetIfNeeded() async {
+    final now = DateTime.now();
+    final metaRef = _firestore.collection('metadata').doc('leaderboardReset');
+    final metaDoc = await metaRef.get();
+
+    if (!metaDoc.exists) {
+      await metaRef.set({
+        'lastWeeklyReset': now,
+        'lastMonthlyReset': now,
+      });
+      return;
+    }
+
+    final data = metaDoc.data()!;
+    final lastWeekly = (data['lastWeeklyReset'] as Timestamp).toDate();
+    final lastMonthly = (data['lastMonthlyReset'] as Timestamp).toDate();
+
+    final batch = _firestore.batch();
+    bool didReset = false;
+
+    // Weekly reset
+    if (now.difference(lastWeekly).inDays >= 7) {
+      final usersSnap = await _firestore.collection('users').get();
+      for (final doc in usersSnap.docs) {
+        batch.update(doc.reference, {
+          'weeklyScore': 0,
+          'lastWeeklyReset': now,
+        });
+      }
+      batch.update(metaRef, {'lastWeeklyReset': now});
+      didReset = true;
+    }
+
+    // Monthly reset
+    if (now.month != lastMonthly.month || now.year != lastMonthly.year) {
+      final usersSnap = await _firestore.collection('users').get();
+      for (final doc in usersSnap.docs) {
+        batch.update(doc.reference, {
+          'monthlyScore': 0,
+          'lastMonthlyReset': now,
+        });
+      }
+      batch.update(metaRef, {'lastMonthlyReset': now});
+      didReset = true;
+    }
+
+    if (didReset) {
+      await batch.commit();
+      print("Global leaderboard reset done!");
+    }
+  }
+
+  // ------------------- Leaderboard helpers -------------------
   Widget _trophyForRank(int rank) {
     switch (rank) {
       case 1:
@@ -55,22 +115,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     }
   }
 
-  Query<Map<String, dynamic>> _getLeaderboardQuery() {
-    String field;
-    switch (period) {
-      case 'weekly':
-        field = 'weeklyScore';
-        break;
-      case 'monthly':
-        field = 'monthlyScore';
-        break;
-      default:
-        field = 'xp';
-    }
-
-    return _firestore.collection('users').orderBy(field, descending: true).limit(50);
-  }
-
   Future<List<Map<String, dynamic>>> _fetchFriendsLeaderboard() async {
     final uid = _auth.currentUser!.uid;
 
@@ -80,31 +124,33 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
     if (friendUids.isEmpty) return [];
 
-    final scoreField = switch (period) {
-      'weekly' => 'weeklyScore',
-      'monthly' => 'monthlyScore',
-      _ => 'xp',
-    };
-
     List<Map<String, dynamic>> results = [];
-    for (var i = 0; i < friendUids.length; i += 10) {
-      final chunk = friendUids.sublist(i, (i + 10 > friendUids.length) ? friendUids.length : i + 10);
-      final querySnap = await _firestore.collection('users').where('uid', whereIn: chunk).get();
-      results.addAll(querySnap.docs.map((d) => d.data()));
+
+    for (final fuid in friendUids) {
+      final userDoc = await _firestore.collection('users').doc(fuid).get();
+      final data = userDoc.data() ?? {};
+
+      int score;
+      if (period == 'weekly') {
+        score = data['weeklyScore'] ?? 0;
+      } else if (period == 'monthly') {
+        score = data['monthlyScore'] ?? 0;
+      } else {
+        score = data['xp'] ?? 0;
+      }
+
+      results.add({
+        ...data,
+        'calculatedScore': score,
+      });
     }
 
-    results.sort((a, b) => (b[scoreField] ?? 0).compareTo(a[scoreField] ?? 0));
+    results.sort((a, b) => b['calculatedScore'].compareTo(a['calculatedScore']));
     return results;
   }
 
   Widget _buildUserRankBanner(List<Map<String, dynamic>> leaderboardData) {
     final uid = _auth.currentUser!.uid;
-    final scoreField = switch (period) {
-      'weekly' => 'weeklyScore',
-      'monthly' => 'monthlyScore',
-      _ => 'xp',
-    };
-
     final userIndex = leaderboardData.indexWhere((element) => element['uid'] == uid);
     if (userIndex == -1) return const SizedBox.shrink();
     final userData = leaderboardData[userIndex];
@@ -120,7 +166,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           Text(
-            "${userData[scoreField] ?? 0} xp",
+            "${userData['calculatedScore'] ?? 0} xp",
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
         ],
@@ -128,6 +174,23 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     );
   }
 
+  Widget _toggleButton({required IconData icon, required bool isActive, required VoidCallback onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: 60,
+        height: 40,
+        decoration: BoxDecoration(
+          color: isActive ? const Color(0xFFDCFCE7).withOpacity(0.15) : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Icon(icon, color: isActive ? const Color(0xFF22C55E) : const Color(0xFF9CA3AF), size: 22),
+      ),
+    );
+  }
+
+  // ------------------- UI -------------------
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
@@ -161,13 +224,12 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       ),
       body: Column(
         children: [
-          // Controls
+          // Controls row
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 30),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // Toggle global/friends
                 Container(
                   height: 44,
                   padding: const EdgeInsets.all(4),
@@ -197,26 +259,22 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     ],
                   ),
                 ),
-
-                // Time period dropdown
                 DropdownButton<String>(
                   value: period,
                   underline: Container(),
                   onChanged: (value) => setState(() => period = value!),
                   items: const [
+                    DropdownMenuItem(value: 'permanent', child: Text('All Time')),
                     DropdownMenuItem(value: 'weekly', child: Text('Weekly')),
                     DropdownMenuItem(value: 'monthly', child: Text('Monthly')),
-                    DropdownMenuItem(value: 'permanent', child: Text('Permanent')),
                   ],
                 ),
               ],
             ),
           ),
-
-          // Divider
           const Divider(color: Color(0xFFE5E7EB), thickness: 2),
 
-          // Leaderboard + user rank
+          // Leaderboard
           Expanded(
             child: showGlobal ? _buildGlobalLeaderboard() : _buildFriendLeaderboard(),
           ),
@@ -230,12 +288,25 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       key: ValueKey(period),
       stream: _firestore
           .collection('users')
-          .orderBy(period == 'weekly' ? 'weeklyScore' : period == 'monthly' ? 'monthlyScore' : 'xp', descending: true)
+          .orderBy(period == 'weekly'
+              ? 'weeklyScore'
+              : period == 'monthly'
+                  ? 'monthlyScore'
+                  : 'xp', descending: true)
           .limit(50)
           .snapshots(),
       builder: (context, snapshot) {
         if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-        final docs = snapshot.data!.docs.map((d) => d.data()).toList();
+        final docs = snapshot.data!.docs.map((d) {
+          final data = d.data();
+          data['calculatedScore'] = period == 'weekly'
+              ? data['weeklyScore'] ?? 0
+              : period == 'monthly'
+                  ? data['monthlyScore'] ?? 0
+                  : data['xp'] ?? 0;
+          return data;
+        }).toList();
+
         if (docs.isEmpty) return const Center(child: Text("No leaderboard data yet"));
 
         return Column(
@@ -246,11 +317,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 itemBuilder: (context, index) {
                   final data = docs[index];
                   final isYou = data['uid'] == _auth.currentUser?.uid;
-                  final scoreField = switch (period) {
-                    'weekly' => 'weeklyScore',
-                    'monthly' => 'monthlyScore',
-                    _ => 'xp',
-                  };
+                  final score = data['calculatedScore'] ?? 0;
 
                   return Container(
                     color: _backgroundForRank(index + 1),
@@ -263,7 +330,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                           fontWeight: isYou ? FontWeight.bold : FontWeight.normal,
                         ),
                       ),
-                      trailing: Text("${data[scoreField] ?? 0} xp"),
+                      trailing: Text("$score xp"),
                     ),
                   );
                 },
@@ -285,12 +352,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         final docs = snapshot.data!;
         if (docs.isEmpty) return const Center(child: Text("No friends yet."));
 
-        final scoreField = switch (period) {
-          'weekly' => 'weeklyScore',
-          'monthly' => 'monthlyScore',
-          _ => 'xp',
-        };
-
         return Column(
           children: [
             Expanded(
@@ -299,6 +360,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 itemBuilder: (context, index) {
                   final data = docs[index];
                   final isYou = data['uid'] == _auth.currentUser?.uid;
+                  final score = data['calculatedScore'] ?? 0;
 
                   return Container(
                     color: _backgroundForRank(index + 1),
@@ -311,7 +373,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                           fontWeight: isYou ? FontWeight.bold : FontWeight.normal,
                         ),
                       ),
-                      trailing: Text("${data[scoreField] ?? 0} xp"),
+                      trailing: Text("$score xp"),
                     ),
                   );
                 },
@@ -321,22 +383,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           ],
         );
       },
-    );
-  }
-
-  Widget _toggleButton({required IconData icon, required bool isActive, required VoidCallback onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: 60,
-        height: 40,
-        decoration: BoxDecoration(
-          color: isActive ? const Color(0xFFDCFCE7).withOpacity(0.15) : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Icon(icon, color: isActive ? const Color(0xFF22C55E) : const Color(0xFF9CA3AF), size: 22),
-      ),
     );
   }
 }

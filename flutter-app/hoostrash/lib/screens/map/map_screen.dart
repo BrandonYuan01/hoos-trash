@@ -468,9 +468,6 @@ class _MapScreenState extends State<MapScreen> {
               ],
             ),
 
-
-
-
               // USER MARKER
               // backup
               // if (_currentPosition != null)

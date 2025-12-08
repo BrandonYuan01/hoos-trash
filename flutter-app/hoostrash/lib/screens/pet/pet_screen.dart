@@ -12,8 +12,24 @@ class PetScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: GreenHeaderBar(title: 'Your Pet'),
+  backgroundColor: Colors.white,
+  appBar: AppBar(
+    backgroundColor: Colors.white,
+    elevation: 0,
+    centerTitle: true,
+    title: const Text(
+      'Pet',
+      style: TextStyle(color: Colors.black),
+    ),
+    bottom: const PreferredSize(
+      preferredSize: Size.fromHeight(2.0),
+      child: Divider(
+        color: Color(0xFFE5E7EB),
+        thickness: 2,
+        height: 2,
+      ),
+    ),
+  ),
       body: SingleChildScrollView(
         child: Column(
           children: [
