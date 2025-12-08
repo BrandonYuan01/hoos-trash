@@ -1,6 +1,6 @@
 # HoosTrash
 
-Description of the project:
+Description of the project: HoosTrash os a mobile app designed to reduce litter around the University of Virginia and the Charlottesville ccommunity. Users can log trash they pick up, evolved collectiple pets by collecting xp (experience points), and see how they are competing on a leaderboard with friends. Through GPS mapping, trash can pins and proximity, and trash log maps, our app will encourage clean up!
 
 ## Authors:
 
@@ -10,11 +10,32 @@ Description of the project:
 - Gemma Yi Qi Zhou, gsm3cx
 
 ## Links to any builds of the app, including hosted websits, .APKs, etc...
+https://github.com/uva-cs4971-f25/capstone-blue-7/actions/runs/20012237190/artifacts/4792044010
+
+
 
 ## Installation instructions (if applicable)
+Clicking on the link above will download a zip file with debug.apk and a Runner.app
+
+If downloading on IOS, you must be signed in with an Apple Certificate or use an ios simlator on a mac and plug an iphone into the mac
+
+If running locally, the user can clone out git repo, cd flutter-app, cd hoostrash, flutter pub get, and flutter run.
 
 ## User accounts for testing (if applicable)
 
+We do not have a testing user account as it is through google login, so all of us have used our personal googles. However, with a google login, anyone can test, and delete their profile after on the profile page.
+
 ## Usage instructions
+1. Sign in with google email or using the test user
+2. Enable location access when prompted
+3. Tap Log trash to mark trash collected (move pin if necessary)
+4. Use the nav bar to toggle between user logs and friends logs, or recenter to return to your current location
+5. Use the nav bar to see XP points and pet status to evolve your litter pet
+6. Use the nav bar to see leaderboard rankings
+7. VIew your achievements and statistics on profile tab
+8. If see a trash can not logged, log it with add trash can icon to crowdsource with others
+
 
 ## List of sources used, including generative AI sources
+
+Flutter Documentation, firebase documentation, ChatGPT to help with debugging, map feature improbements, small tweaks, after being reviewed and edited by developers. 
