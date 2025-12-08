@@ -1,6 +1,6 @@
 # HoosTrash
 
-Description of the project: HoosTrash os a mobile app designed to reduce litter around the University of Virginia and the Charlottesville ccommunity. Users can log trash they pick up, evolved collectiple pets by collecting xp (experience points), and see how they are competing on a leaderboard with friends. Through GPS mapping, trash can pins and proximity, and trash log maps, our app will encourage clean up!
+Description of the project: HoosTrash os a mobile app designed to reduce litter around the University of Virginia and the Charlottesville community. Users can log trash they pick up, evolved collectiple pets by collecting xp (experience points), and see how they are competing on a leaderboard with friends. Through GPS mapping, trash can pins and proximity, and trash log maps, our app will encourage clean up!
 
 ## Authors:
 
