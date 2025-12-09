@@ -1,3 +1,6 @@
+Honor Pledge:
+On my honor, we pledge that we have neither given nor received help on this assignment.
+
 # HoosTrash
 
 HoosTrash is a mobile app designed to reduce litter around the University of Virginia and the broader Charlottesville community. Users can log trash they pick up, earn XP to evolve collectible pets, and compete with friends on a leaderboard. Through GPS mapping, visual trash-log and trash-can pins, and built-in social tools, our app encourages users to clean up!
