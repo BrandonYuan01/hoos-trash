@@ -25,7 +25,7 @@ class GreenHeaderBar extends StatelessWidget implements PreferredSizeWidget {
   final bool bottomDivider;
 
   @override
-  Size get preferredSize => Size.fromHeight(height);
+  Size get preferredSize => Size.fromHeight(height + (bottomDivider ? 2 : 0));
 
   @override
   Widget build(BuildContext context) {
@@ -45,54 +45,52 @@ class GreenHeaderBar extends StatelessWidget implements PreferredSizeWidget {
       color: backgroundColor,
       elevation: 0,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           SafeArea(
             bottom: false,
-            child: SizedBox(
+            child: Container(
               height: height,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Stack(
+                alignment: Alignment.center,
                 children: [
-                  // Left action
-                  SizedBox(
-                    width: 80,
-                    child: showClose
-                        ? TextButton(
-                            onPressed: onClose,
-                            style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              foregroundColor: linkColor,
-                            ),
-                            child: Text("Close", style: linkStyle),
-                          )
-                        : const SizedBox(),
-                  ),
-
-                  // Title
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        title,
-                        style: titleStyle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                  // Center Title
+                  Center(
+                    child: Text(
+                      title,
+                      style: titleStyle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
 
-                  // Right action
-                  SizedBox(
-                    width: 80,
-                    child: showSave
-                        ? TextButton(
-                            onPressed: onSave,
-                            style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              foregroundColor: linkColor,
-                            ),
-                            child: Text("Save", style: linkStyle),
-                          )
-                        : const SizedBox(),
+                  // Left + Right Buttons
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      showClose
+                          ? TextButton(
+                              onPressed: onClose,
+                              style: TextButton.styleFrom(
+                                foregroundColor: linkColor,
+                                padding: EdgeInsets.zero,
+                              ),
+                              child: Text('Close', style: linkStyle),
+                            )
+                          : const SizedBox(width: 64),
+
+                      showSave
+                          ? TextButton(
+                              onPressed: onSave,
+                              style: TextButton.styleFrom(
+                                foregroundColor: linkColor,
+                                padding: EdgeInsets.zero,
+                              ),
+                              child: Text('Save', style: linkStyle),
+                            )
+                          : const SizedBox(width: 64),
+                    ],
                   ),
                 ],
               ),
@@ -100,7 +98,7 @@ class GreenHeaderBar extends StatelessWidget implements PreferredSizeWidget {
           ),
 
           if (bottomDivider)
-            const Divider(thickness: 2, color: Color(0xFFE5E7EB),),
+            const Divider(thickness: 2, height: 2, color: Color(0xFFE5E7EB)),
         ],
       ),
     );
