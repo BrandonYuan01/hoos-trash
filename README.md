@@ -35,6 +35,13 @@ cd flutter-app\hoostrash,
 flutter pub get
 flutter run
 
+**Building the APK:**
+Run this command:
+flutter build apk --release
+
+This will get saved to (from root directory): 
+capstone-blue-7\flutter-app\hoostrash\build\app\outputs\flutter-apk\app-release.apk
+
 ## User accounts for testing
 
 We do not have a testing user account as we use Google Sign-In for authentication, so we tested with our personal Google accounts. However, any Google account may be used to test the app. Users can delete their profile at any time through the Profile page.
