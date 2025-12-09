@@ -29,17 +29,17 @@ Our app currently does not work for iOS
 
 ### Running locally
 
-Run the following instructions:
-git clone https://github.com/uva-cs4971-f25/capstone-blue-7
-cd flutter-app\hoostrash,
-flutter pub get
-flutter run
+Run the following instructions:  
+git clone https://github.com/uva-cs4971-f25/capstone-blue-7  
+cd flutter-app\hoostrash  
+flutter pub get  
+flutter run  
 
-**Building the APK:**
-Run this command:
-flutter build apk --release
+**Building the APK:**  
+Run this command:  
+flutter build apk --release  
 
-This will get saved to (from root directory): 
+This will get saved to (from root directory):   
 capstone-blue-7\flutter-app\hoostrash\build\app\outputs\flutter-apk\app-release.apk
 
 ## User accounts for testing
