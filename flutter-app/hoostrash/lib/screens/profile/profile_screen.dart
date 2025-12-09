@@ -131,19 +131,8 @@ class _ProfileTabState extends State<ProfileTab> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: true,
-        title: Text(
-          isLoggedIn ? 'Profile' : 'HoosTrash',
-          style: const TextStyle(color: Colors.black),
-        ),
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(2.0), // height of the divider
-          child: Divider(color: Color(0xFFE5E7EB), thickness: 2, height: 2),
-        ),
-      ),
+      appBar: GreenHeaderBar(title: isLoggedIn ? 'Profile' : 'HoosTrash'),
+
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : isLoggedIn
@@ -312,7 +301,8 @@ class _ProfileTabState extends State<ProfileTab> {
                         );
                       }
 
-                      final data = snapshot.data!.data() as Map<String, dynamic>;
+                      final data =
+                          snapshot.data!.data() as Map<String, dynamic>;
                       final xp = data['xp'] ?? 0;
 
                       return _buildStatCard(
@@ -440,7 +430,9 @@ class _ProfileTabState extends State<ProfileTab> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Transform.translate(
-                  offset: icon == Icons.star ? const Offset(0, -2) : Offset.zero,
+                  offset: icon == Icons.star
+                      ? const Offset(0, -2)
+                      : Offset.zero,
                   child: Icon(icon, size: 34, color: color),
                 ),
                 const Spacer(),
@@ -476,7 +468,11 @@ class _ProfileTabState extends State<ProfileTab> {
                         shape: BoxShape.circle,
                         border: Border.all(color: color, width: 2),
                       ),
-                      child: Icon(Icons.arrow_forward_ios, size: 18, color: color),
+                      child: Icon(
+                        Icons.arrow_forward_ios,
+                        size: 18,
+                        color: color,
+                      ),
                     ),
                   ],
                 ),
@@ -504,11 +500,7 @@ class _ProfileTabState extends State<ProfileTab> {
                       ),
                     );
                   },
-                  child: Icon(
-                    Icons.help_outline,
-                    color: color,
-                    size: 22,
-                  ),
+                  child: Icon(Icons.help_outline, color: color, size: 22),
                 ),
               ),
           ],

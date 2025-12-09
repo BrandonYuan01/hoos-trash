@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:hoostrash/screens/widgets/green_header_bar.dart';
 import '../widgets/login_prompt.dart';
 
 extension DateTimeExtension on DateTime {
@@ -217,12 +218,13 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     if (user == null) {
       return Scaffold(
         backgroundColor: Colors.white,
-        appBar: AppBar(
+        appBar: GreenHeaderBar(title: 'HoosTrash'),
+        /*AppBar(
           backgroundColor: Colors.white,
           elevation: 0,
           title: const Text('HoosTrash', style: TextStyle(color: Colors.black)),
           centerTitle: true,
-        ),
+        ),*/
         body: const LoginPrompt(
           title: 'See how you rank among\nHoosTrash users!',
           message:
