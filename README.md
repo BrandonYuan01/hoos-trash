@@ -1,5 +1,5 @@
 Honor Pledge:
-On my honor, we pledge that we have neither given nor received help on this assignment.
+On our honor, we pledge that we have neither given nor received help on this assignment.
 
 # HoosTrash
 
