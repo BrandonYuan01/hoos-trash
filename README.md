@@ -11,7 +11,7 @@ HoosTrash is a mobile app designed to reduce litter around the University of Vir
 
 ## Links to any builds of the app, including hosted websits, .APKs, etc...
 
-https://github.com/uva-cs4971-f25/capstone-blue-7/actions/runs/20021590782/artifacts/4794911099
+(https://drive.google.com/file/d/1kQ7pY3ulWAhOpr7stX1MpgHSy52VfTTY/view?usp=drive_link)
 
 ## Installation instructions
 
