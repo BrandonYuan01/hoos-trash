@@ -1,3 +1,6 @@
+Honor Pledge:
+On our honor, we pledge that we have neither given nor received help on this assignment.
+
 # HoosTrash
 
 HoosTrash is a mobile app designed to reduce litter around the University of Virginia and the broader Charlottesville community. Users can log trash they pick up, earn XP to evolve collectible pets, and compete with friends on a leaderboard. Through GPS mapping, visual trash-log and trash-can pins, and built-in social tools, our app encourages users to clean up!
@@ -11,38 +14,40 @@ HoosTrash is a mobile app designed to reduce litter around the University of Vir
 
 ## Links to any builds of the app, including hosted websits, .APKs, etc...
 
-https://github.com/uva-cs4971-f25/capstone-blue-7/actions/runs/20021590782/artifacts/4794911099
+(https://drive.google.com/file/d/1kQ7pY3ulWAhOpr7stX1MpgHSy52VfTTY/view?usp=drive_link)
 
 ## Installation instructions
 
-Clicking on the link above will download a .zip file with both the debug.apk (Android) and Runner.app (iOS).
+Clicking on the link above will take you to a Google Drive file, it cannnot be scanned for viruses so click download anyway.
 
 ### Android
 
-Download and install the debug.apk on your Android device.
+Download and install the app-release.apk on your Android device.
 
 ### iOS
-
-iOS apps cannot be installed directly without proper signing. To run Runner.app, you must:
-
-- be signed in with an Apple Certificate, or
-- open the project on Xcode on macOS and run it on an iOS simulator, or
-- connect an iPhone to a macOS device and run the build through Xcode.
+Our app currently does not work for iOS
 
 ### Running locally
 
-Run the following instructions:
-git clone https://github.com/uva-cs4971-f25/capstone-blue-7
-cd flutter-app\hoostrash,
-flutter pub get
-flutter run
+Run the following instructions:  
+git clone https://github.com/uva-cs4971-f25/capstone-blue-7  
+cd flutter-app\hoostrash  
+flutter pub get  
+flutter run  
+
+**Building the APK:**  
+Run this command:  
+flutter build apk --release  
+
+This will get saved to (from root directory):   
+capstone-blue-7\flutter-app\hoostrash\build\app\outputs\flutter-apk\app-release.apk
 
 ## User accounts for testing
 
 We do not have a testing user account as we use Google Sign-In for authentication, so we tested with our personal Google accounts. However, any Google account may be used to test the app. Users can delete their profile at any time through the Profile page.
 
 ## Usage instructions
-
+*Note: This app currently only has data centered around Engineering Way, so when using it, make sure you're around that area/panned to that area.*
 1. Sign in with your Google account.
 2. Enable location access when prompted for map functionality.
 3. Tap Log Trash to record trash collected (move pin if necessary).
